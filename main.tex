@@ -1,0 +1,222 @@
+% =============================================================================
+% Proyecto Integrador - Ingeniería Electrónica - FCEFyN - UNC
+% Diseño, simulación e integración de la cadena de amplificación de un
+% transponder de RF para aplicación en CubeSat
+% Autores: Mendes Rosa, Agustín; Monja, Ernesto Joaquín
+%
+% Formato según el Manual de Estilo para Informe Final del PI (v1.6, 2025).
+% Compilación: latexmk (pdflatex + biber). Ver README.md.
+% =============================================================================
+\documentclass[11pt,a4paper,oneside]{report}
+
+% ---------------------------------------------------------------- Fuente
+% El manual pide Arial 11 o Times New Roman 11. Con \fuentetimestrue se usa
+% Times; con \fuentetimesfalse vuelve a Latin Modern (la fuente de las PS).
+\newif\iffuentetimes
+\fuentetimestrue
+
+% ----------------------------------------------------------------- Codificación
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\iffuentetimes
+    \usepackage{mathptmx}
+\else
+    \usepackage{lmodern}
+\fi
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noquoting]{babel}
+\usepackage{csquotes}
+
+% ---------------------------------------------------------------- Página
+% Márgenes del manual: superior, inferior y derecho 2,5 cm; izquierdo 3 cm.
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,right=2.5cm,left=3cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{etoolbox}
+\AtBeginEnvironment{quote}{\singlespacing}
+\AtBeginEnvironment{quotation}{\singlespacing}
+\usepackage{microtype}
+% Margen extra de estiramiento para evitar renglones desbordados.
+\setlength{\emergencystretch}{1.5em}
+
+% ---------------------------------------------------------------- Títulos
+% Capítulo en negrita 14, sección en negrita 12, subsección normal 12.
+\usepackage{titlesec}
+\titleformat{\part}[display]
+    {\normalfont\bfseries\fontsize{14}{17}\selectfont\centering}
+    {\MakeUppercase{\partname}~\thepart}{1em}{\MakeUppercase}
+\titleformat{\chapter}[hang]
+    {\normalfont\bfseries\fontsize{14}{17}\selectfont}
+    {\chaptertitlename~\thechapter:}{0.5em}{}
+\titleformat{name=\chapter,numberless}[hang]
+    {\normalfont\bfseries\fontsize{14}{17}\selectfont}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{2\baselineskip}
+\titleformat{\section}
+    {\normalfont\bfseries\fontsize{12}{14.5}\selectfont}{\thesection.}{0.5em}{}
+\titleformat{\subsection}
+    {\normalfont\fontsize{12}{14.5}\selectfont}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}
+    {\normalfont\itshape}{\thesubsubsection}{0.5em}{}
+
+% ---------------------------------------------------------------- Matemática
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+
+% ---------------------------------------------------------------- Figuras y tablas
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{pdfpages}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, babel}
+\graphicspath{{Figuras/}}
+\captionsetup{font=small, labelfont=bf, labelsep=colon}
+
+% ---------------------------------------------------------------- Bibliografía
+% Citas numéricas [n] en el texto y entradas con formato autor (año), como
+% piden el manual y el seminario (APA). Dos listas con numeración corrida:
+% Bibliografía (solo libros con ISBN, keywords = {libro}) y Referencias.
+\usepackage[backend=biber, bibstyle=authoryear, citestyle=numeric-comp,
+            labelnumber, defernumbers=true, sorting=nyt, sortcites=true,
+            giveninits=true, uniquename=false, uniquelist=false,
+            maxbibnames=20, minbibnames=19, dashed=false, urldate=short]{biblatex}
+\addbibresource{bibliografia.bib}
+\DeclareNameAlias{sortname}{family-given}
+\DeclareNameAlias{default}{family-given}
+\DeclareFieldFormat{labelnumberwidth}{\mkbibbrackets{#1}}
+\defbibenvironment{bibliography}
+    {\list{\printtext[labelnumberwidth]{\printfield{labelprefix}\printfield{labelnumber}}}
+        {\setlength{\labelwidth}{\labelnumberwidth}%
+         \setlength{\leftmargin}{\labelwidth}%
+         \setlength{\labelsep}{\biblabelsep}%
+         \addtolength{\leftmargin}{\labelsep}%
+         \setlength{\itemsep}{\bibitemsep}%
+         \setlength{\parsep}{\bibparsep}}%
+     \renewcommand*{\makelabel}[1]{\hss##1}}
+    {\endlist}
+    {\item}
+% Espacio simple dentro de cada entrada y separación entre entradas.
+\setlength{\bibitemsep}{0.75\baselineskip}
+\AtBeginBibliography{\singlespacing}
+% Textos de acceso como en el ejemplo del manual: «Link: ... (accedido el ...)».
+\DefineBibliographyStrings{spanish}{url = {Link}, urlseen = {accedido el}}
+% Permite cortar las URL largas en cualquier carácter (evita renglones desbordados).
+\setcounter{biburlnumpenalty}{100}
+\setcounter{biburlucpenalty}{100}
+\setcounter{biburllcpenalty}{100}
+
+% ---------------------------------------------------------------- Hipervínculos
+% Vínculos en negro (el informe va en escala de grises).
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Proyecto Integrador - Transponder CubeSat},
+            pdfauthor={Mendes Rosa, Agustín; Monja, Ernesto Joaquín}}
+
+% ---------------------------------------------------------------- Comandos propios
+% Datos que todavía no están definidos (en negrita, sin color).
+\newcommand{\pendiente}[1]{\textbf{[#1]}}
+% Término del glosario: \gl{texto que se muestra}{clave}. Agrega una cruz que
+% enlaza con la definición. La clave debe existir en el Glosario
+% (secciones/preliminares/07_simbolos_convenciones.tex).
+\newcommand{\gl}[2]{#1\hyperlink{gl:#2}{\textsuperscript{\dag}}}
+% Entrada del glosario: \glentrada{clave}{término}{definición}.
+\newcommand{\glentrada}[3]{\item[\hypertarget{gl:#1}{#2}:] #3}
+% Nombre de archivo o script.
+\newcommand{\archivo}[1]{\texttt{#1}}
+% Encabezado institucional de las hojas del Tribunal y del Director.
+\newcommand{\encabezadoUNC}{%
+    \thispagestyle{plain}%
+    \noindent\begin{minipage}[c]{0.32\textwidth}
+        \includegraphics[width=\textwidth]{portada/unc_fcefyn_logo.png}
+    \end{minipage}\hfill
+    \begin{minipage}[c]{0.62\textwidth}\raggedleft
+        {\bfseries UNIVERSIDAD NACIONAL DE CÓRDOBA}\\
+        Facultad de Ciencias Exactas, Físicas y Naturales\\
+        Escuela de Ingeniería Electrónica
+    \end{minipage}\par}
+
+% Datos del documento.
+\newcommand{\titulo}{Diseño, simulación e integración de la cadena de amplificación de un transponder de RF para aplicación en CubeSat}
+\newcommand{\fecha}{\pendiente{Mes} / 2027}
+
+% Nombres de las listas y de los anexos según el manual.
+\addto\captionsspanish{%
+    \renewcommand{\contentsname}{Índice}%
+    \renewcommand{\listtablename}{Lista de Tablas}%
+    \renewcommand{\listfigurename}{Lista de Figuras}%
+    \renewcommand{\appendixname}{Anexo}%
+}
+
+\begin{document}
+
+% ============================================================== Preliminares
+% Numeración romana desde la portada (que se cuenta pero no se numera).
+\pagenumbering{roman}
+\input{secciones/preliminares/01_portada}
+\input{secciones/preliminares/02_tribunal}
+\input{secciones/preliminares/03_director}
+\input{secciones/preliminares/04_dedicatoria}
+\input{secciones/preliminares/05_agradecimientos}
+\input{secciones/preliminares/06_resumen}
+
+\tableofcontents
+\listoftables
+\addcontentsline{toc}{chapter}{Lista de Tablas}
+\listoffigures
+\addcontentsline{toc}{chapter}{Lista de Figuras}
+\input{secciones/preliminares/07_simbolos_convenciones}
+
+% ======================================================================= Cuerpo
+\clearpage
+\pagenumbering{arabic}
+
+\input{secciones/01_introduccion}
+
+% ------------------------------------------------------------ Parte I
+\part{Marco Teórico}
+\label{part:mt}
+\input{secciones/parte1_marco_teorico/02_cubesat_pc104}
+\input{secciones/parte1_marco_teorico/03_transpondedores_amplificadores}
+\input{secciones/parte1_marco_teorico/04_redes_filtros_polarizacion}
+\input{secciones/parte1_marco_teorico/05_pcb_rf_espacio}
+
+% ------------------------------------------------------------ Parte II
+\part{Marco Metodológico}
+\label{part:mm}
+\input{secciones/parte2_marco_metodologico/06_etapas_previas}
+\input{secciones/parte2_marco_metodologico/07_requerimientos}
+\input{secciones/parte2_marco_metodologico/08_arquitectura}
+\input{secciones/parte2_marco_metodologico/09_redes}
+\input{secciones/parte2_marco_metodologico/10_componentes}
+\input{secciones/parte2_marco_metodologico/11_simulacion}
+\input{secciones/parte2_marco_metodologico/12_integracion}
+\input{secciones/parte2_marco_metodologico/13_pcb}
+\input{secciones/parte2_marco_metodologico/14_modelo_experimental}
+
+% ------------------------------------------------------------ Parte III
+\part{Resultados y Conclusiones}
+\label{part:rc}
+\input{secciones/parte3_resultados_conclusiones/resultados}
+\input{secciones/parte3_resultados_conclusiones/conclusiones}
+
+% ================================================ Bibliografía y Referencias
+\printbibliography[keyword=libro, heading=bibintoc, title={Bibliografía}]
+\printbibliography[notkeyword=libro, heading=bibintoc, title={Referencias}]
+
+% ======================================================================= Anexos
+\appendix
+\renewcommand{\thechapter}{\Roman{chapter}}
+\input{anexos/IV_glosario}
+\input{anexos/I_hojas_de_datos}
+\input{anexos/II_presupuesto}
+\input{anexos/III_esquematicos}
+\input{anexos/anexo_pi}
+
+\end{document}

@@ -1,0 +1,1031 @@
+% =============================================================================
+% Bibliografía del Proyecto Integrador (biblatex + biber).
+% Según el Manual de Estilo, en «Bibliografía» van SOLO los libros con ISBN:
+% marcarlos con  keywords = {libro}  e incluir el campo isbn. Todo lo demás
+% (incluido un libro sin ISBN, como Matthaei 1964) va en «Referencias».
+% Reúne las referencias de los informes de las PS de Mendes Rosa y de Monja,
+% sin duplicados. Agrupadas por tema; el orden en el PDF lo da la cita.
+% =============================================================================
+
+% -------------------------------------------------------------- Documentos del proyecto
+@manual{sat,
+  author       = {Mendes Rosa, Agustín and Monja, Ernesto Joaquín},
+  title        = {Solicitud de Aprobación de Tema ({SAT}): Diseño, simulación e integración de la cadena de amplificación de un transponder de {RF} para aplicación en {CubeSat}},
+  organization = {Escuela de Ingeniería Electrónica, FCEFyN, Universidad Nacional de Córdoba},
+  note         = {Documento interno},
+  year         = {2026}
+}
+
+@manual{monja_plan,
+  author       = {Monja, Ernesto Joaquín},
+  title        = {Plan de Trabajo de Práctica Supervisada: Estado del arte de transponders y teoría de amplificadores de potencia {RF} en {UHF} orientados a nanosatélites {CubeSat}},
+  organization = {Facultad de Ciencias Exactas, Físicas y Naturales, Universidad Nacional de Córdoba},
+  note         = {Documento interno},
+  year         = {2026}
+}
+
+@report{mendesrosa_ps,
+  author      = {Mendes Rosa, Agustín},
+  title       = {Relevamiento técnico y normativo, estándares espaciales y técnicas de diseño de {PCB} orientadas a nanosatélites {CubeSat}},
+  type        = {Informe de Práctica Profesional Supervisada},
+  institution = {Laboratorio de Investigación Aplicada y Desarrollo, FCEFyN, Universidad Nacional de Córdoba},
+  year        = {2026}
+}
+
+@report{monja_ps,
+  author      = {Monja, Ernesto Joaquín},
+  title       = {Estado del arte de transponders y teoría de amplificadores de potencia {RF} en {UHF} orientados a nanosatélites {CubeSat}},
+  type        = {Informe de Práctica Profesional Supervisada},
+  institution = {Laboratorio de Investigación Aplicada y Desarrollo, FCEFyN, Universidad Nacional de Córdoba},
+  year        = {2026}
+}
+
+% -------------------------------------------------------------- Libros de referencia
+@book{pozar2011,
+  isbn      = {978-0-470-63155-3},
+  keywords  = {libro},
+  author    = {Pozar, David M.},
+  title     = {Microwave Engineering},
+  edition   = {4},
+  publisher = {John Wiley \& Sons},
+  location  = {Hoboken, NJ},
+  year      = {2011}
+}
+
+@book{gonzalez1996,
+  isbn      = {978-0-13-254335-4},
+  keywords  = {libro},
+  author    = {Gonzalez, Guillermo},
+  title     = {Microwave Transistor Amplifiers: Analysis and Design},
+  edition   = {2},
+  publisher = {Prentice Hall},
+  location  = {Upper Saddle River, NJ},
+  year      = {1996}
+}
+
+@book{maral2020,
+  isbn      = {978-1-119-38208-9},
+  keywords  = {libro},
+  author    = {Maral, Gérard and Bousquet, Michel and Sun, Zhili},
+  title     = {Satellite Communications Systems: Systems, Techniques and Technology},
+  edition   = {6},
+  publisher = {John Wiley \& Sons},
+  location  = {Chichester},
+  year      = {2020}
+}
+
+@book{cripps2006,
+  isbn      = {978-1-59693-018-6},
+  keywords  = {libro},
+  author    = {Cripps, Steve C.},
+  title     = {{RF} Power Amplifiers for Wireless Communications},
+  edition   = {2},
+  publisher = {Artech House},
+  location  = {Norwood, MA},
+  year      = {2006}
+}
+
+@book{matthaei1964,
+  author    = {Matthaei, George L. and Young, Leo and Jones, E. M. T.},
+  title     = {Microwave Filters, Impedance-Matching Networks, and Coupling Structures},
+  publisher = {McGraw-Hill},
+  location  = {New York},
+  year      = {1964},
+  note      = {Edición sin ISBN}
+}
+
+@book{johnson1993,
+  isbn      = {978-0-13-395724-2},
+  keywords  = {libro},
+  author    = {Johnson, Howard and Graham, Martin},
+  title     = {High-Speed Digital Design: A Handbook of Black Magic},
+  publisher = {Prentice Hall},
+  year      = {1993}
+}
+
+% -------------------------------------------------------------- Estándar CubeSat y dispensadores
+@manual{cds_rev14_1,
+  author       = {{California Polytechnic State University}},
+  title        = {{CubeSat} Design Specification ({CDS}) Rev. 14.1 (1U--12U)},
+  number       = {CP-CDS-R14.1},
+  date         = {2022-02},
+  url          = {https://www.nasa.gov/wp-content/uploads/2018/01/cubesatdesignspecificationrev14_12022-02-09.pdf},
+  urldate      = {2026-10-18}
+}
+
+@online{calpoly_cds_announcement,
+  author       = {{Cal Poly CubeSat Laboratory}},
+  title        = {What's changing in the new {CDS} revision?},
+  organization = {CubeSat Program, Cal Poly SLO},
+  url          = {https://cubesat.org/cds-announcement},
+  urldate      = {2026-10-18}
+}
+
+@online{calpoly_cubesatinfo,
+  author       = {{Cal Poly CubeSat Laboratory}},
+  title        = {{CubeSat} Info (Developer Resources)},
+  organization = {CubeSat Program, Cal Poly SLO},
+  url          = {https://cubesat.org/cubesatinfo},
+  urldate      = {2026-10-18}
+}
+
+@online{nasa_outgassing_db,
+  author  = {{NASA}},
+  title   = {Outgassing Database},
+  url     = {https://etd.gsfc.nasa.gov/capabilities/outgassing-database/},
+  urldate = {2026-10-18}
+}
+
+@online{calpoly_cifp,
+  author  = {{Cal Poly CubeSat Laboratory}},
+  title   = {{CubeSat} Inspection and Fit-Check Procedure ({CIFP})},
+  url     = {https://static1.squarespace.com/static/5418c831e4b0fa4ecac1bacd/t/61427114e437672c6d7ae677/1631744277134/CP-CIFP-2.0W+%28Public+Version%29.pdf},
+  urldate = {2026-10-18}
+}
+
+@online{rocketlab_dispensers,
+  author  = {{Rocket Lab}},
+  title   = {Satellite Dispensers},
+  url     = {https://rocketlabcorp.com/space-systems/separation-systems/satellite-dispensers/},
+  urldate = {2026-10-20}
+}
+
+@inproceedings{hevner2011,
+  author    = {Hevner, Ryan and Holemans, Walter and Puig-Suari, Jordi and Twiggs, Robert},
+  title     = {An Advanced Standard for {CubeSats}},
+  booktitle = {25th Annual AIAA/USU Conference on Small Satellites},
+  note      = {Paper SSC11-II-3},
+  year      = {2011},
+  url       = {https://rocketlabcorp.com/assets/Uploads/PSC/SSC11-II-3-An-Advanced-Standard-for-CubeSats.pdf},
+  urldate   = {2026-10-20}
+}
+
+@manual{psc_payload_spec,
+  author       = {{Planetary Systems Corporation}},
+  title        = {Payload Specification for 3U, 6U and 12U},
+  number       = {2002367F},
+  version      = {Rev. F},
+  date         = {2018-08},
+  url          = {https://rocketlabcorp.com/assets/Uploads/PSC/Rocket%20Lab%20PSC%20-%202002367F%20Payload%20Spec%20for%203U%206U%2012U.pdf},
+  urldate      = {2026-10-20}
+}
+
+@manual{psc_csd_datasheet,
+  author       = {{Planetary Systems Corporation}},
+  title        = {Canisterized Satellite Dispenser ({CSD}) Data Sheet},
+  number       = {2002337G},
+  version      = {Rev. G},
+  date         = {2022-05},
+  url          = {https://rocketlabcorp.com/assets/Uploads/2002337G-CSD-Data-Sheet-compressed2.pdf},
+  urldate      = {2026-10-20}
+}
+
+% -------------------------------------------------------------- PC/104
+@manual{pc104_spec_v24,
+  author       = {{PC/104 Embedded Consortium}},
+  title        = {{PC/104} Specification},
+  version      = {2.4},
+  organization = {PC/104 Embedded Consortium},
+  note         = {Copia alojada por la Universidad de Sevilla},
+  date         = {2001-08},
+  url          = {https://biblus.us.es/bibing/proyectos/use/abreproy/10654/fichero/DOCUMENTOS%252FPC104SPECV246.pdf},
+  urldate      = {2026-10-18}
+}
+
+@online{wiki_pc104,
+  title        = {{PC/104}},
+  organization = {Wikipedia},
+  url          = {https://en.wikipedia.org/wiki/PC/104},
+  urldate      = {2026-10-18}
+}
+
+@online{cubesatshop_faq,
+  author  = {{CubeSatShop}},
+  title   = {Frequently Asked Questions},
+  note    = {Copia archivada en la Wayback Machine, consultada el 24/10/2026},
+  url     = {https://www.cubesatshop.com/frequently-asked-questions/},
+  urldate = {2026-10-24}
+}
+
+@online{amsat_pacsatdev_pc104,
+  title        = {Hilo de discusión sobre el uso de {PC/104} en {CubeSats}},
+  organization = {Lista de correo pacsat-dev, AMSAT},
+  note         = {Fuente informal (comentario de un participante)},
+  url          = {https://mailman.amsat.org/hyperkitty/list/pacsat-dev@amsat.org/thread/TSFK4L4TMMFEUTVG2WK52TQ5GRALC7RW},
+  urldate      = {2026-10-18}
+}
+
+@manual{pumpkin_protoboard,
+  author  = {{Pumpkin, Inc.}},
+  title   = {{CubeSat} Kit Protoboard},
+  type    = {Datasheet},
+  year    = {2007},
+  url     = {http://www.cubesatkit.com/docs/datasheet/DS_CSK_Protoboard_711-00303-B.pdf},
+  urldate = {2026-10-18}
+}
+
+@online{littlebird_ardusat,
+  author  = {{Little Bird Electronics}},
+  title   = {{ArduSat} Prototyping Module},
+  note    = {Página de producto de un distribuidor},
+  url     = {https://littlebirdelectronics.com.au/products/ardusat-prototyping-module},
+  urldate = {2026-10-18}
+}
+
+@manual{pumpkin_mb,
+  author  = {{Pumpkin, Inc.}},
+  title   = {{CubeSat} Kit Motherboard ({MB}) Rev. E},
+  type    = {Datasheet},
+  year    = {2012},
+  url     = {https://catalog.orbitaltransports.com/content/brands/pumpkin/spec_MBM.pdf},
+  urldate = {2026-10-18}
+}
+
+@manual{pumpkin_db,
+  author  = {{Pumpkin, Inc.}},
+  title   = {{CubeSat} Kit Development Board Rev. E},
+  type    = {Datasheet},
+  year    = {2012},
+  url     = {https://www.pumpkininc.com/space/datasheet/710-00297-E_DS_DB.pdf},
+  urldate = {2026-10-18}
+}
+
+% -------------------------------------------------------------- Líneas de transmisión y sustratos
+@online{steer_microstrip,
+  author       = {Steer, Michael},
+  title        = {Microstrip Transmission Lines},
+  organization = {Engineering LibreTexts},
+  note         = {Sección 4.4 de \emph{Fundamentals of Microwave and RF Design}},
+  url          = {https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Fundamentals_of_Microwave_and_RF_Design_(Steer)/04:_Planar_Transmission_Lines/4.04:_Microstrip_Transmission_Lines},
+  urldate      = {2026-10-19}
+}
+
+@online{steer_microstrip_design,
+  author       = {Steer, Michael},
+  title        = {Microstrip Design Formulas},
+  organization = {Engineering LibreTexts},
+  note         = {Sección 3.6 de \emph{Microwave and RF Design II -- Transmission Lines}},
+  url          = {https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_II_-_Transmission_Lines_(Steer)/03:_Planar_Transmission_Lines/3.06:_Microstrip_Design_Formulas},
+  urldate      = {2026-10-19}
+}
+
+@online{rogers_ro4000,
+  author  = {{Rogers Corporation}},
+  title   = {{RO4000} Series Laminates},
+  url     = {https://www.rogerscorp.com/advanced-electronics-solutions/ro4000-series-laminates},
+  urldate = {2026-10-30}
+}
+
+@manual{rogers_ro4000_ds,
+  author  = {{Rogers Corporation}},
+  title   = {{RO4000} Series High Frequency Circuit Materials},
+  type    = {Data Sheet},
+  number  = {92-004},
+  year    = {2022},
+  url     = {https://www.rogerscorp.com/advanced-electronics-solutions/ro4000-series-laminates/ro4003c-laminates},
+  urldate = {2026-10-30}
+}
+
+@manual{rogers_ro4360g2,
+  author  = {{Rogers Corporation}},
+  title   = {{RO4360G2} High Frequency Laminates},
+  type    = {Data Sheet},
+  number  = {92-143},
+  year    = {2022},
+  url     = {https://www.rogerscorp.com/advanced-electronics-solutions/ro4000-series-laminates/ro4360g2-laminates},
+  urldate = {2026-10-30}
+}
+
+@manual{isola_fr406,
+  author  = {{Isola Group}},
+  title   = {{FR406} Standard Loss, High {Tg} Epoxy Laminate and Prepreg},
+  type    = {Hoja de datos},
+  version = {Rev. C (enero de 2023)},
+  note    = {Copia alojada por un distribuidor},
+  url     = {https://www.epectec.com/downloads/Isola-FR406-Data-Sheet.pdf},
+  urldate = {2026-10-19}
+}
+
+@online{rfe_gcpw,
+  author       = {{RF Essentials}},
+  title        = {Grounded Coplanar Waveguide (glosario de {RF})},
+  organization = {RF Essentials, RF Glossary},
+  note         = {Fuente divulgativa, sin referencias},
+  url          = {https://rfessentials.com/resources/rf-glossary/grounded-coplanar-waveguide/},
+  urldate      = {2026-10-19}
+}
+
+@article{ghione1983,
+  author       = {Ghione, Giovanni and Naldi, Carlo},
+  title        = {Parameters of coplanar waveguides with lower common planes},
+  journaltitle = {Electronics Letters},
+  volume       = {19},
+  number       = {18},
+  pages        = {734--735},
+  year         = {1983},
+  note         = {Citado en el código fuente de KiCad; no consultado directamente}
+}
+
+@online{flexcompute_gcpw,
+  author       = {{Flexcompute}},
+  title        = {Grounded co-planar waveguide with via fence},
+  organization = {Tidy3D documentation},
+  url          = {https://docs.flexcompute.com/rf/latest/examples/grounded-cpw-via-fence/},
+  urldate      = {2026-10-19}
+}
+
+@article{sain2015,
+  author       = {Sain, Arghya and Melde, Kathleen L.},
+  title        = {Impact of ground via placement in grounded coplanar waveguide interconnects},
+  journaltitle = {IEEE Transactions on Components, Packaging and Manufacturing Technology},
+  volume       = {6},
+  number       = {1},
+  pages        = {136--144},
+  year         = {2015},
+  note         = {Citado en la documentación de Flexcompute; no consultado directamente}
+}
+
+@online{rogers_ro4350b,
+  author  = {{Rogers Corporation}},
+  title   = {{RO4350B} Laminates},
+  url     = {https://rogerscorp.com/advanced-electronics-solutions/ro4000-series-laminates/ro4350b-laminates},
+  urldate = {2026-10-19}
+}
+
+@manual{rogers_outgassing,
+  author  = {{Rogers Corporation}},
+  title   = {Low Outgassing Characteristics of Rogers Laminates Approved for Spacecraft Applications},
+  number  = {92-304},
+  url     = {https://www.rogerscorp.com/-/media/project/rogerscorp/documents/advanced-electronics-solutions/english/properties---detailed-characteristics/low-outgassing-characteristics-of-rogers-laminates-approved-for-spacecraft-applications.pdf},
+  urldate = {2026-10-19}
+}
+
+@manual{ecss_q_st_70_60c,
+  organization = {{European Cooperation for Space Standardization}},
+  title        = {{ECSS-Q-ST-70-60C} Rev.1: Qualification and procurement of printed circuit boards},
+  note         = {Se consultó la página descriptiva, no el texto completo},
+  date         = {2025-04},
+  url          = {https://ecss.nl/standard/ecss-q-st-70-60c-rev-1-qualification-and-procurement-of-printed-circuit-boards-30-april-2025/},
+  urldate      = {2026-10-19}
+}
+
+@manual{ipc_6012fs,
+  organization = {{IPC}},
+  title        = {{IPC-6012FS-2024}: Space and Military Avionics Applications Addendum to {IPC-6012F}, Qualification and Performance Specification for Rigid Printed Boards},
+  note         = {Se consultó la página de la tienda, no el texto completo},
+  year         = {2024},
+  url          = {https://webstore.ansi.org/standards/ipc/ipc6012fs2024},
+  urldate      = {2026-10-19}
+}
+
+@online{johnson_via,
+  author       = {Johnson, Howard},
+  title        = {Via Inductance},
+  organization = {High-Speed Digital Design Online Newsletter},
+  note         = {Vol.~6, n.º~4},
+  url          = {https://www.sigcon.com/Pubs/news/6_04.htm},
+  urldate      = {2026-10-19}
+}
+
+@online{spacematdb_n205,
+  title        = {{SPACEMATDB}: Space Materials Database, {N-205} Epoxy/Glass {FL-GF} {FR-4} laminate},
+  organization = {SPACEMATDB},
+  note         = {Datos de la base de desgasificación de la NASA (GSFC7625, 1976)},
+  url          = {https://www.spacematdb.com/spacemat/datasearchID.php?name=16534},
+  urldate      = {2026-11-02}
+}
+
+@manual{ecss_q_st_70_02c,
+  organization = {{European Cooperation for Space Standardization}},
+  title        = {{ECSS-Q-ST-70-02C}: Thermal vacuum outgassing test for the screening of space materials},
+  note         = {Se consultó la página descriptiva, no el texto completo},
+  date         = {2008-11},
+  url          = {https://ecss.nl/standard/ecss-q-st-70-02c-thermal-vacuum-outgassing-test-for-the-screening-of-space-materials/},
+  urldate      = {2026-10-19}
+}
+
+@online{brusse_tin,
+  author       = {Brusse, Jay},
+  title        = {Tin Whiskers: Revisiting an Old Problem},
+  organization = {NASA Electronic Parts and Packaging Program},
+  url          = {https://nepp.nasa.gov/DocUploads/2B1FC8E9-4AF1-4F2F-837213A632C25CE9/Tin-Whiskers.pdf},
+  urldate      = {2026-10-19}
+}
+
+% -------------------------------------------------------------- Térmica y blindaje
+@online{nasa_soa_thermal,
+  author       = {{NASA}},
+  title        = {State-of-the-Art of Small Spacecraft Technology, capítulo 7: Thermal Control},
+  organization = {NASA Small Spacecraft Systems Virtual Institute},
+  note         = {La edición (circa 2022) se deduce del texto del capítulo},
+  url          = {https://www.nasa.gov/wp-content/uploads/2023/05/7.-soa-thermal-2022.pdf},
+  urldate      = {2026-10-19}
+}
+
+@online{guerra_thermal,
+  author     = {Guerra, A. G. C. and Nodar-López, D. and Tubío-Pardavila, R.},
+  title      = {Thermal analysis of the electronics of a {CubeSat} mission},
+  note       = {Publicado en \emph{Applied Thermal Engineering}; el año surge del identificador de arXiv},
+  eprint     = {1803.10468},
+  eprinttype = {arXiv},
+  url        = {https://arxiv.org/abs/1803.10468},
+  urldate    = {2026-10-19}
+}
+
+@manual{kummerl_powerpad,
+  author       = {Kummerl, Steven},
+  title        = {{PowerPAD} Thermally Enhanced Package},
+  number       = {SLMA002H},
+  organization = {Texas Instruments},
+  date         = {2018-07},
+  url          = {https://ti.com/lit/pdf/slma002},
+  urldate      = {2026-10-19}
+}
+
+@online{steinfeld_tfaws,
+  author       = {Steinfeld, David and Robinson, Franklin},
+  title        = {Interface Conductance Under a Real Electronics Box},
+  organization = {Thermal and Fluids Analysis Workshop (TFAWS), NASA Goddard},
+  url          = {https://tfaws.nasa.gov/wp-content/uploads/TFAWS23-PT-5-Presentation.pdf},
+  urldate      = {2026-10-19}
+}
+
+@manual{ecss_e_st_20_07c,
+  organization = {{European Cooperation for Space Standardization}},
+  title        = {{ECSS-E-ST-20-07C} Rev.2: Electromagnetic compatibility},
+  note         = {Se consultó la página descriptiva, no el texto completo},
+  date         = {2022-01},
+  url          = {https://ecss.nl/standard/ecss-e-st-20-07c-rev-2-electromagnetic-compatibility-3-january-2022/},
+  urldate      = {2026-10-19}
+}
+
+@online{rosehulman_shielding,
+  author       = {{Rose-Hulman Institute of Technology}},
+  title        = {Lecture 24 outline: shielding (apuntes de clase)},
+  note         = {Apuntes sin autor ni fecha en la página consultada},
+  url          = {https://www.rose-hulman.edu/class/ee/HTML/NSF/CCLI_EMD_DUE_0088904/PDFS/lecture_notes_24.pdf},
+  urldate      = {2026-10-19}
+}
+
+@article{dawson2023,
+  author       = {Dawson, John F. and Marvin, Andrew C. and Catrysse, Johan and Ariën, Yves and Pissoort, Davy},
+  title        = {An Overview of the New {IEEE P2716} Guide to Board Level Shielding},
+  journaltitle = {IEEE Electromagnetic Compatibility Magazine},
+  pages        = {85--93},
+  year         = {2023}
+}
+
+@online{rfe_shielded_compartment,
+  author       = {{RF Essentials}},
+  title        = {How do I design a shielded compartment on a {PCB} to isolate sensitive {RF} stages?},
+  organization = {RF Essentials, RF Knowledge Base},
+  note         = {Fuente divulgativa, sin referencias},
+  url          = {https://rfessentials.com/rf-knowledge-base/how-do-i-design-a-shielded-compartment-on-a-pcb-to-isolate-sensitive-rf-stages/},
+  urldate      = {2026-10-19}
+}
+
+% -------------------------------------------------------------- Transpondedores y misiones
+@online{ncvec_e2a,
+  author       = {{NCVEC Question Pool Committee}},
+  title        = {Amateur Extra Class Question Pool, subelement {E2A}: Amateur radio in space},
+  organization = {HamStudy.org},
+  url          = {https://hamstudy.org/browse/E4_2024/E2A},
+  urldate      = {2026-10-19}
+}
+
+@online{amsat_ao73,
+  author       = {{AMSAT}},
+  title        = {{AO-73} ({FUNcube-1})},
+  organization = {AMSAT},
+  url          = {https://www.amsat.org/two-way-satellites/ao-73-funcube-1/},
+  urldate      = {2026-10-19}
+}
+
+@online{amsat_ao109,
+  author       = {{AMSAT}},
+  title        = {{AO-109} ({RadFxSat-2}/{AMSAT} {Fox-1E}) Open For Amateur Use},
+  organization = {AMSAT},
+  url          = {https://www.amsat.org/ao-109-radfxsat-2-amsat-fox-1e-open-for-amateur-use/},
+  urldate      = {2026-10-19}
+}
+
+@article{jordan2015fox1,
+  author       = {Jordan, Dan},
+  title        = {{Fox-1}: The New Era of Amateur Radio Satellites},
+  journaltitle = {QST},
+  date         = {2015-07},
+  url          = {https://www.arrl.org/files/file/QST/This%20Month%20in%20QST/July2015/JORDAN.pdf},
+  urldate      = {2026-10-19}
+}
+
+@online{krebs_lilacsat2,
+  author       = {Krebs, Gunter D.},
+  title        = {{LilacSat 2} ({CAS 3H}, Zidingxiang 2)},
+  organization = {Gunter's Space Page},
+  url          = {https://space.skyrocket.de/doc_sdat/lilacsat-2.htm},
+  urldate      = {2026-10-19}
+}
+
+@online{hb9ryz_io117,
+  author  = {{HB9RYZ}},
+  title   = {Digitaler Satellit in der {MEO}-Umlaufbahn: {IO-117} ({Greencube})},
+  url     = {https://www.hb9ryz.ch/assets/hbradio_artikel_hb9ryz_io-117-sat_2023.pdf},
+  urldate = {2026-10-19}
+}
+
+@online{amsatuk_jy1sat,
+  author       = {{AMSAT-UK}},
+  title        = {{JY1SAT} {CubeSat} information},
+  organization = {AMSAT-UK},
+  url          = {https://wordpress.amsat-uk.org/2018/11/16/jy1sat-cubesat-information},
+  urldate      = {2026-10-19}
+}
+
+@online{arrl_huskysat1,
+  author       = {{ARRL}},
+  title        = {{HuskySat-1} with {VHF/UHF} Linear Transponder Set to Deploy Soon},
+  organization = {American Radio Relay League},
+  url          = {https://www.arrl.org/news/huskysat-1-with-vhf-uhf-linear-transponder-set-to-deploy-soon},
+  urldate      = {2026-10-19}
+}
+
+@online{weggelaar_funcube,
+  author       = {Weggelaar, W. J.},
+  title        = {{FUNcube} {RF} Board Block Diagram v2.1},
+  organization = {AMSAT-UK / AMSAT-NL},
+  url          = {https://funcube.org.uk/wp-content/uploads/2010/11/funcube_rf_board_block_diagramv2-1_pa3weg_open-1.pdf},
+  urldate      = {2026-10-19}
+}
+
+@online{wiki_funcube1,
+  title        = {{FUNcube-1}},
+  organization = {Wikipedia},
+  url          = {https://en.wikipedia.org/wiki/FUNcube-1},
+  urldate      = {2026-10-19}
+}
+
+@online{krebs_funcube1,
+  author       = {Krebs, Gunter D.},
+  title        = {{FUNcube 1} ({AO 73}, {AMSAT-OSCAR 73})},
+  organization = {Gunter's Space Page},
+  url          = {https://space.skyrocket.de/doc_sdat/funcube-1.htm},
+  urldate      = {2026-10-18}
+}
+
+@online{krebs_jy1sat,
+  author       = {Krebs, Gunter D.},
+  title        = {{JY1-Sat} ({FUNcube 6}, {JO 97})},
+  organization = {Gunter's Space Page},
+  url          = {https://space.skyrocket.de/doc_sdat/jy1-sat.htm},
+  urldate      = {2026-10-19}
+}
+
+@online{amsatuk_xw2,
+  author       = {{AMSAT-UK}},
+  title        = {New {XW-2} satellites: linear transponders active},
+  organization = {AMSAT-UK},
+  url          = {https://amsat-uk.org/2015/09/20/new-xw-2-satellites-linear-transponders-active/},
+  urldate      = {2026-10-19}
+}
+
+@online{satnogs_xw2e,
+  author       = {{SatNOGS}},
+  title        = {{XW-2E} ({CAS-3E}): Mission information},
+  organization = {SatNOGS DB},
+  url          = {https://db.satnogs.org/satellite/40909},
+  urldate      = {2026-10-19}
+}
+
+@online{kung_xw2,
+  author       = {Kung, Alan},
+  title        = {{XW-2} ({CAS-3}) Satellites Frequency Allocation},
+  organization = {CAMSAT, publicado por ARRL},
+  url          = {https://www.arrl.org/attachments/view/News/80664},
+  urldate      = {2026-10-19}
+}
+
+@online{wiki_fox1e,
+  title        = {{Fox-1E}},
+  organization = {Wikipedia},
+  url          = {https://en.wikipedia.org/wiki/Fox-1E},
+  urldate      = {2026-10-19}
+}
+
+@online{arrl_fox1e,
+  author       = {{ARRL}},
+  title        = {{RadFxSat-2/Fox-1E} Designated {AMSAT-OSCAR} 109 as Troubleshooting Continues},
+  organization = {American Radio Relay League},
+  url          = {https://www.arrl.org/news/radfxsat-2-fox-1e-designated-amsat-oscar-109-as-troubleshooting-continues},
+  urldate      = {2026-10-19}
+}
+
+@online{camsat_cas9,
+  author       = {{CAMSAT}},
+  title        = {{XW-3} ({CAS-9}) Amateur Radio Satellite Users Manual, V2.0},
+  organization = {Chinese Amateur Satellite Group},
+  url          = {https://www.amsat.org/wordpress/wp-content/uploads/2022/01/XW-3_CAS-9_Amateur_-Radio_Satellite_Users_Manual_V2.0.pdf},
+  urldate      = {2026-10-19}
+}
+
+@online{amsat_fox_guide,
+  author       = {{AMSAT}},
+  title        = {{AMSAT} Fox Satellites Operating Guide},
+  organization = {AMSAT},
+  url          = {https://www.amsat.org/wordpress/wp-content/uploads/2018/04/FoxOperatingGuide_2018_Hi.pdf},
+  urldate      = {2026-10-19}
+}
+
+@online{amsatitalia_io117,
+  author       = {{AMSAT Italia}},
+  title        = {{AMSAT} Italia acquires the {IO-117} {Greencube} satellite},
+  organization = {AMSAT Italia},
+  url          = {https://www.amsat.org/wordpress/wp-content/uploads/2024/05/AMSAT_Italia_acquires_the_IO-117_Greencube_satellite.pdf},
+  urldate      = {2026-10-19}
+}
+
+@online{brno_psat,
+  author       = {{Brno University of Technology}},
+  title        = {P-sat Transponder: {WEB} Specification},
+  organization = {Department of Radio Electronics, FEEC, Brno University of Technology},
+  url          = {https://www.radio.feec.vutbr.cz/esl/files/Projects/PSAT/P%20sat%20transponder%20WEB%20spec02.htm},
+  urldate      = {2026-10-19}
+}
+
+@inproceedings{yagci2013,
+  author    = {Yağcı, H. B. and Cam, Z. G. and Ceylan, O. and Özen, O. E. and Canbey, H. H.},
+  title     = {High gain, linear, low cost digitally controlled {VHF-UHF} analog transponder for nano satellites},
+  booktitle = {2013 Asia-Pacific Microwave Conference Proceedings (APMC)},
+  publisher = {IEEE},
+  location  = {Seúl},
+  pages     = {1027--1029},
+  year      = {2013},
+  doi       = {10.1109/APMC.2013.6695013}
+}
+
+@inproceedings{duman2013,
+  author    = {Duman, M. and Yağcı, H. B.},
+  title     = {{UHF} Power Amplifier Design for Small Satellites},
+  booktitle = {21st Signal Processing and Communications Applications Conference (SIU)},
+  publisher = {IEEE},
+  location  = {Chipre},
+  year      = {2013},
+  doi       = {10.1109/SIU.2013.6531385}
+}
+
+@online{iaru_short_info,
+  author       = {{IARU}},
+  title        = {Amateur satellites: short info paper},
+  organization = {International Amateur Radio Union},
+  url          = {https://www.iaru.org/wp-content/uploads/2019/12/short_info_paper.pdf},
+  urldate      = {2026-10-19}
+}
+
+@online{iaru_requirements2010,
+  author       = {{IARU}},
+  title        = {Revised requirements for the Amateur and Amateur Satellite Services},
+  organization = {International Amateur Radio Union},
+  note         = {Anuncio difundido en la lista AMSAT-BB el 5 de mayo de 2010},
+  url          = {https://mail.amsat.org/archives/pipermail/amsat-bb/2010-May/027360.html},
+  urldate      = {2026-10-19}
+}
+
+@online{uit_rr_ap3,
+  author       = {{Unión Internacional de Telecomunicaciones}},
+  title        = {Reglamento de Radiocomunicaciones, Apéndice 3: Niveles máximos permitidos de emisiones no deseadas en el dominio no esencial (Rev. CMR-12)},
+  organization = {UIT},
+  url          = {https://life.itu.int/radioclub/rr/ap03.pdf},
+  urldate      = {2026-10-19}
+}
+
+% -------------------------------------------------------------- Mezcladores y presupuesto de energía
+@online{long_mixers,
+  author       = {Long, Stephen I.},
+  title        = {Mixers: Lecture Notes for {ECE} 145A},
+  organization = {University of California, Santa Barbara},
+  url          = {https://web.ece.ucsb.edu/~long/ece145a/Mixer1.pdf},
+  urldate      = {2026-10-18}
+}
+
+@patent{patente_7184724,
+  title   = {System and method for frequency translation using an image reject mixer},
+  number  = {7184724},
+  type    = {patentus},
+  url     = {https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7184724},
+  urldate = {2026-10-18}
+}
+
+@inproceedings{arnold2012,
+  author    = {Arnold, Shawn S. and Nuzzaci, Robert and Gordon-Ross, Ann},
+  title     = {Energy Budgeting for {CubeSats} with an Integrated {FPGA}},
+  booktitle = {2012 IEEE Aerospace Conference},
+  location  = {Big Sky, MT},
+  year      = {2012},
+  url       = {https://www.space.pitt.edu/sites/default/files/2024-10/Arnold_AERO12.pdf},
+  urldate   = {2026-10-19}
+}
+
+% -------------------------------------------------------------- Amplificadores de potencia
+@online{epfl_pa,
+  author       = {{EPFL}},
+  title        = {{RF} Power Amplifiers (diapositivas de curso)},
+  organization = {École Polytechnique Fédérale de Lausanne},
+  url          = {https://moodlearchive.epfl.ch/2021-2022/pluginfile.php/2641425/mod_resource/content/4/11.RF_Power_Amplifiers_2022.pdf},
+  urldate      = {2026-10-18}
+}
+
+@online{orban_classes,
+  author       = {{Orban Microwave}},
+  title        = {Amplifier Alphabet Soup, Part {I}: Basics of Power Amplifier Classes {A}, {AB}, {B} and {C}},
+  organization = {Orban Microwave},
+  url          = {https://www.orbanmicrowave.com/wp-content/uploads/2024/07/Basics-of-Power-Amplifiers-Part-1.pdf},
+  urldate      = {2026-10-19}
+}
+
+@online{long_pa_notes3,
+  author       = {Long, Stephen I.},
+  title        = {Power Amplifiers: Lecture Notes \#3, {ECE} 145B/218B},
+  organization = {University of California, Santa Barbara},
+  url          = {https://web.ece.ucsb.edu/~long/ece145b/PA_notes3.pdf},
+  urldate      = {2026-10-19}
+}
+
+@online{rfe_amp_classes,
+  author       = {{RF Essentials}},
+  title        = {Amplifier Classes},
+  organization = {RF Essentials, RF Glossary},
+  url          = {https://rfessentials.com/resources/rf-glossary/amplifier-classes/},
+  urldate      = {2026-10-19}
+}
+
+@online{doubior_classes,
+  author       = {Doubior, M.},
+  title        = {Understanding {RF} Power Amplifier Classes},
+  organization = {MCDI Ltd.},
+  url          = {https://www.mcdi-ltd.com/?p=37142},
+  urldate      = {2026-10-19}
+}
+
+@online{ametek_tn0111,
+  author       = {{AMETEK CTS}},
+  title        = {Amplifier Selection: What You Need to Know (Technical Note 0111)},
+  organization = {AMETEK CTS},
+  url          = {https://www.ametek-cts.com/-/media/ametekcts/documents/applicationnotes/tn0111_amplifier-selection_what-you-need-to-know.pdf},
+  urldate      = {2026-10-19}
+}
+
+@report{granberg_eb38,
+  author      = {Granberg, Helge},
+  title       = {Measuring the Intermodulation Distortion of Linear Amplifiers},
+  type        = {Engineering Bulletin},
+  number      = {EB38},
+  institution = {Motorola / Freescale Semiconductor},
+  year        = {1993},
+  url         = {https://www.nxp.com.cn/docs/en/engineering-bulletin/EB38.pdf},
+  urldate     = {2026-10-19}
+}
+
+@online{kundert_ip3,
+  author       = {Kundert, Ken S.},
+  title        = {Accurate and Rapid Measurement of {IP2} and {IP3}},
+  organization = {Designer's Guide Consulting},
+  note         = {Versión 1b, actualizada en 2024},
+  url          = {https://designers-guide.org/analysis/intercept-point.pdf},
+  urldate      = {2026-10-19}
+}
+
+@online{rogers_rfconcepts,
+  author       = {Rogers, John},
+  title        = {{RF} Concepts {II}, Lecture 3},
+  organization = {Carleton University},
+  url          = {https://www.doe.carleton.ca/~jrogers/RF_Design_files/RFConceptsII_Lecture_3_v2.pdf},
+  urldate      = {2026-10-19}
+}
+
+@online{adi_mt053,
+  author       = {{Analog Devices}},
+  title        = {Op Amp Distortion: {HD}, {THD}, {THD} + {N}, {IMD}, {SFDR}, {MTPR} (Tutorial {MT-053})},
+  organization = {Analog Devices},
+  url          = {https://www.analog.com/media/en/training-seminars/tutorials/MT-053.pdf},
+  urldate      = {2026-10-19}
+}
+
+@online{arrl_qst_imd,
+  author       = {{ARRL}},
+  title        = {Comparativa de mediciones de {QST} Product Review: intermodulación de tercer orden en transmisión},
+  organization = {American Radio Relay League, recopilación de datos de QST},
+  url          = {https://ja3ook.lsv.jp/toshi/ham3/QST-productreview-Mar2016.pdf},
+  urldate      = {2026-10-19}
+}
+
+% -------------------------------------------------------------- Transistores de RF
+@article{vacca2006,
+  author       = {Vacca, G.},
+  title        = {Power Amplifiers for Microwaves and {RF} Applications with {LDMOS} Transistors},
+  journaltitle = {Microwave Journal},
+  date         = {2006-06},
+  url          = {https://microwavejournal.com/articles/1451-power-amplifiers-for-microwaves-and-rf-applications-with-ldmos-transistors},
+  urldate      = {2026-10-19}
+}
+
+@online{baker_gan,
+  author       = {Baker, R. and Milligan, J. and Wood, S.},
+  title        = {Comparing {GaN-on-SiC} Power Transistor Technology with {GaAs} and {Si}},
+  organization = {5G Technology World},
+  url          = {https://www.5gtechnologyworld.com/?p=3928},
+  urldate      = {2026-10-19}
+}
+
+@online{rfe_breakdown,
+  author       = {{RF Essentials}},
+  title        = {Breakdown ({PA})},
+  organization = {RF Essentials, RF Glossary},
+  url          = {https://rfessentials.com/resources/rf-glossary/breakdown-pa/},
+  urldate      = {2026-10-19}
+}
+
+@manual{mitsubishi_rd02mus1,
+  author       = {{Mitsubishi Electric}},
+  title        = {{RD02MUS1}: Silicon {MOSFET} Power Transistor, 175 {MHz}, 520 {MHz}, 2 {W}},
+  type         = {Hoja de datos},
+  organization = {Mitsubishi Electric},
+  url          = {https://www.rfparts.com/old_site/pdf_docs/RD/rd02mus1.pdf},
+  urldate      = {2026-10-19}
+}
+
+@online{nxp_aft05ms004n,
+  author       = {{NXP Semiconductors}},
+  title        = {{AFT05MS004N}: 136-941 {MHz}, 4 {W}, 7.5 {V} Wideband {RF} Power {LDMOS} Transistor},
+  organization = {NXP Semiconductors},
+  url          = {https://nxp.com/products/rf/rf-power/rf-mobile-radio/136-941-mhz-4-w-7-5-v-wideband-rf-power-ldmos-transistor:AFT05MS004N},
+  urldate      = {2026-10-19}
+}
+
+@online{rfe_hbt,
+  author       = {{RF Essentials}},
+  title        = {{HBT} (Heterojunction Bipolar Transistor)},
+  organization = {RF Essentials, RF Glossary},
+  url          = {https://rfessentials.com/resources/rf-glossary/hbt/},
+  urldate      = {2026-10-19}
+}
+
+@online{rfparts_rd02mus1b,
+  author       = {{RF Parts Company}},
+  title        = {{RD02MUS1B-T112} Mitsubishi {RF} Transistor},
+  organization = {RF Parts Company},
+  url          = {https://www.rfparts.com/rd02mus1b-t112.html},
+  urldate      = {2026-10-19}
+}
+
+@online{nxp_aft05ms003n,
+  author       = {{NXP Semiconductors}},
+  title        = {{AFT05MS003N}: 3 {W} {CW} over 1.8-941 {MHz}, 7.5 {V} Wideband {RF} Power {LDMOS} Transistor},
+  organization = {NXP Semiconductors},
+  url          = {https://nxp.com/products/no-longer-manufactured/3-w-cw-over-1-8-941-mhz-7-5-v-wideband-rf-power-ldmos-transistor:AFT05MS003N},
+  urldate      = {2026-10-19}
+}
+
+% -------------------------------------------------------------- Redes de adaptación
+@online{anu_matching,
+  author       = {{Australian National University}},
+  title        = {Matching Networks, {Q}, Smith Charts ({ENGN4545/ENGN6545} Radiofrequency Engineering, Lecture 9)},
+  organization = {Australian National University},
+  url          = {https://users.cecs.anu.edu.au/~Gerard.Borg/engn4545_borg/lectures/lecture9.pdf},
+  urldate      = {2026-10-19}
+}
+
+@online{rfe_lmatch,
+  author       = {{RF Essentials}},
+  title        = {How do I design an {L}-match network and what are its limitations?},
+  organization = {RF Essentials, RF Knowledge Base},
+  url          = {https://rfessentials.com/rf-knowledge-base/how-do-i-design-an-l-match-network-and-what-are-its-limitations/},
+  urldate      = {2026-10-19}
+}
+
+@online{rfe_smith_matching,
+  author       = {{RF Essentials}},
+  title        = {How do I use a Smith chart to design an impedance matching network?},
+  organization = {RF Essentials, RF Knowledge Base},
+  url          = {https://rfessentials.com/rf-knowledge-base/how-do-i-use-a-smith-chart-to-design-an-impedance-matching-network-for-a-specifi/},
+  urldate      = {2026-10-19}
+}
+
+@online{arar_tpi,
+  author       = {Arar, Steve},
+  title        = {Using the Smith Chart to Design a {T} and {Pi} Matching Network},
+  organization = {All About Circuits},
+  url          = {https://www.allaboutcircuits.com/technical-articles/using-the-smith-chart-to-design-a-t-and-pi-matching-network/},
+  urldate      = {2026-10-19}
+}
+
+@online{usimmics_smith,
+  title        = {Carta de Smith interactiva: simulador {RF} con {uSimmics}},
+  organization = {denki-sim.blog},
+  note         = {Tutorial de uSimmics (QucsStudio), actualizado el 27 de agosto de 2026},
+  url          = {https://denki-sim.blog/es/smith_es/},
+  urldate      = {2026-10-19}
+}
+
+@online{rfe_series_shunt,
+  author       = {{RF Essentials}},
+  title        = {What is the difference between a series and a shunt matching element on the Smith chart?},
+  organization = {RF Essentials, RF Knowledge Base},
+  url          = {https://rfessentials.com/rf-knowledge-base/what-is-the-difference-between-a-series-and-a-shunt-matching-element-on-the-smit/},
+  urldate      = {2026-10-19}
+}
+
+@online{rs_loadpull,
+  author       = {{Rohde \& Schwarz}},
+  title        = {Amplifier characterization using load pull},
+  organization = {Rohde \& Schwarz},
+  url          = {https://www.rohde-schwarz.com/se/_56279-922304.html},
+  urldate      = {2026-10-19}
+}
+
+% -------------------------------------------------------------- Filtros
+@online{steer_filters,
+  author       = {Steer, Michael},
+  title        = {Butterworth and Chebyshev Filters (Microwave and {RF} Design {IV}: Modules, sección 2.7)},
+  organization = {LibreTexts Engineering},
+  url          = {https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_IV%3A_Modules_(Steer)/02%3A_Filters/2.07%3A_Butterworth_and_Chebyshev_Filters},
+  urldate      = {2026-10-19}
+}
+
+@article{wetherhold1999,
+  author       = {Wetherhold, Ed},
+  title        = {Second-Harmonic Optimized Low-Pass Filters},
+  journaltitle = {QST},
+  pages        = {44--46},
+  date         = {1999-02},
+  url          = {https://www.arrl.org/files/file/Technology/tis/info/pdf/9902044.pdf},
+  urldate      = {2026-10-19}
+}
+
+@report{lammers1976,
+  author      = {Lammers, H. W. and Stroutz, M. I.},
+  title       = {Varactor-Tuned Helical Resonators at {UHF}},
+  type        = {Informe técnico},
+  number      = {RADC-TR-76-138},
+  institution = {Rome Air Development Center},
+  year        = {1976},
+  url         = {https://apps.dtic.mil/sti/pdfs/ADA031421.pdf},
+  urldate     = {2026-10-19}
+}
+
+@online{akoustis_sf2446e,
+  author       = {{Akoustis-RFMi}},
+  title        = {{SF2446E}: 435 {MHz} {SAW} Filter, 23 {MHz} Bandwidth},
+  organization = {DigiKey},
+  note         = {Ficha de producto en DigiKey},
+  url          = {https://www.digikey.at/en/products/detail/akoustis-rfmi/SF2446E/25677067},
+  urldate      = {2026-10-19}
+}
+
+@manual{minicircuits_zcbp6,
+  author       = {{Mini-Circuits}},
+  title        = {{ZCBP6-416R5-S+}: Coaxial Ceramic Resonator Bandpass Filter, 403-430 {MHz}},
+  type         = {Hoja de datos},
+  organization = {Mini-Circuits},
+  url          = {https://www.minicircuits.com/pdfs/ZCBP6-416R5-S+.pdf},
+  urldate      = {2026-10-19}
+}
+
+% -------------------------------------------------------------- Polarización y estabilidad
+@online{long_bias,
+  author       = {Long, Stephen I.},
+  title        = {Bias and Implementation: Lecture Notes, {ECE} 145A/218A},
+  organization = {University of California, Santa Barbara},
+  url          = {https://web.ece.ucsb.edu/~long/ece145a/Bias_and_Implementation_f04.pdf},
+  urldate      = {2026-10-19}
+}
+
+@online{rfe_bias_mmic,
+  author       = {{RF Essentials}},
+  title        = {How do I design the bias network for a {MMIC} amplifier to ensure stability?},
+  organization = {RF Essentials, RF Knowledge Base},
+  url          = {https://rfessentials.com/rf-knowledge-base/how-do-i-design-the-bias-network-for-a-mmic-amplifier-to-ensure-stability-across/},
+  urldate      = {2026-10-19}
+}
+
+@online{rfe_stability,
+  author       = {{RF Essentials}},
+  title        = {Stability},
+  organization = {RF Essentials, RF Glossary},
+  url          = {https://rfessentials.com/resources/rf-glossary/stability/},
+  urldate      = {2026-10-19}
+}
+
+@online{rfe_aux_stability,
+  author       = {{RF Essentials}},
+  title        = {Auxiliary Stability Analysis},
+  organization = {RF Essentials, RF Glossary},
+  url          = {https://rfessentials.com/resources/rf-glossary/auxiliary-stability-analysis/},
+  urldate      = {2026-10-19}
+}
+
+@online{rfe_oscillation,
+  author       = {{RF Essentials}},
+  title        = {How do I identify the source of an oscillation in my {RF} amplifier circuit?},
+  organization = {RF Essentials, RF Knowledge Base},
+  url          = {https://rfessentials.com/rf-knowledge-base/how-do-i-identify-the-source-of-an-oscillation-in-my-rf-amplifier-circuit/},
+  urldate      = {2026-10-19}
+}

@@ -1,0 +1,186 @@
+% =============================================================================
+% Capítulo 7: Requerimientos de la cadena de amplificación
+% Objetivo específico 3 de la SAT. Contenido inicial: PS Monja (Secciones 2.5, 2.6, 3.2, 3.6, 5.4, 5.5, 5.7 y 8.2) y síntesis de ambas PS.
+% =============================================================================
+\chapter{Requerimientos de la cadena de amplificación}
+\label{cap:requerimientos}
+
+Este capítulo define los requerimientos que debe cumplir la cadena de amplificación del transponder. Parte de los requisitos fijados por la SAT y de las lecciones de los antecedentes relevados en el Capítulo~\ref{cap:mt_amplificadores}, y desarrolla los requerimientos de banda, de consumo, de linealidad y de emisiones no deseadas, las restricciones que impone el estándar CubeSat (Capítulo~\ref{cap:mt_cubesat}) y los datos que todavía deben definirse antes de diseñar.
+
+\section{Requerimientos funcionales}
+\label{sec:req_funcionales}
+
+\section{Requisitos de partida}
+\label{sec:mm_requisitos_partida}
+
+La Tabla~\ref{tab:requisitos_partida} reúne los requisitos de la cadena de salida que están definidos al momento de redactar este capítulo. La impedancia de interfaz y los objetivos de linealidad y consumo surgen de la solicitud de tema del Proyecto Integrador \cite{sat}; la potencia de salida de 1\,W surge del plan de trabajo de la PS de Monja \cite{monja_plan}, y el rango de 1 a 1,5\,W fue acordado por el equipo de trabajo con los responsables de la etapa de mezclado.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.8cm}}
+        \toprule
+        Parámetro & Valor & Origen \\
+        \midrule
+        Impedancia a la salida del mezclador y en la carga & 50\,$\Omega$ & \cite{sat} \\
+        Potencia de salida & No menor a 1\,W (30\,dBm); objetivo de 1 a 1,5\,W (30 a 31,8\,dBm) & \cite{monja_plan}; acuerdo del equipo \\
+        Linealidad & La máxima posible & \cite{sat} \\
+        Consumo & El mínimo posible & \cite{sat} \\
+        Banda de salida & Segmento de aficionados por satélite, 435--438\,MHz & \cite{iaru_short_info} \\
+        Intermodulación de tercer orden & No mayor que $-30$\,dBc por tono ($-36$\,dB respecto de la PEP), con dos tonos y 1\,W PEP & Propuesta (Sección~\ref{sec:mm_imd_propuesto}) \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Requisitos de partida de la cadena de salida (Fuente: Propia, a partir de \cite{sat, monja_plan, iaru_short_info})}
+    \label{tab:requisitos_partida}
+\end{table}
+
+Para un transpondedor lineal, el requisito de potencia debe precisarse indicando si se trata de potencia de pico de envolvente (PEP) o de potencia media, porque con varias señales simultáneas ambas difieren. Por ejemplo, con dos tonos de igual amplitud la PEP es el doble de la potencia media (cálculo propio). Las misiones relevadas especifican la potencia de sus transpondedores lineales en PEP \cite{amsat_ao73}, y se propone adoptar la misma convención. Esta definición repercute en la elección del dispositivo, cuyo punto de compresión debe superar la PEP con margen (Sección~\ref{sec:mt_gran_senal}).
+
+\section{Antecedentes que condicionan los requerimientos}
+\label{sec:mm_observaciones_transp}
+
+De los antecedentes relevados se desprenden los siguientes puntos, que condicionan la definición de requisitos del transpondedor:
+
+\begin{enumerate}
+    \item \textbf{Sentido del enlace:} la mayoría de los transpondedores lineales en 1U operan en modo U/V. El único antecedente V/U lineal en 1U relevado, Fox-1E, tuvo un funcionamiento degradado \cite{wiki_fox1e}, mientras que los demás transpondedores V/U lineales corresponden a plataformas de 3U y 6U \cite{arrl_huskysat1, camsat_cas9}. La configuración que plantea este proyecto tiene, por lo tanto, pocos antecedentes directos en 1U.
+    \item \textbf{Nivel de potencia:} las potencias de salida documentadas van de 100\,mW (XW-2, CAS-9) a 300\,mW PEP (FUNcube-1) en transpondedores lineales, y alcanzan entre 400 y 800\,mW en el transpondedor FM de Fox-1 \cite{amsat_ao73, jordan2015fox1, kung_xw2, camsat_cas9}. Entre las misiones en órbita relevadas no se encontró un transpondedor de CubeSat con 1\,W de salida documentado; el único antecedente de 1\,W es el transpondedor V/U publicado en APMC 2013, presentado como diseño para nanosatélites y ensayado en condiciones de vacío y temperatura \cite{yagci2013}. El objetivo de 1 a 1,5\,W de este proyecto se ubica en el extremo superior de los antecedentes, lo que es coherente con la mayor pérdida de propagación del enlace descendente en UHF (Sección~\ref{sec:mt_arquitecturas_transp}), pero exige revisar con cuidado el presupuesto de energía (Sección~\ref{sec:mm_energia}).
+    \item \textbf{Gestión de energía:} FUNcube-1 limita la operación del transpondedor a períodos específicos \cite{amsat_ao73, wiki_funcube1}. La eficiencia del amplificador y el ciclo de trabajo del transpondedor forman parte del diseño desde el inicio.
+    \item \textbf{Control de nivel antes del amplificador:} el ejemplo de FUNcube muestra un lazo de control automático de nivel que regula la excitación del amplificador de salida \cite{weggelaar_funcube}. En un transpondedor lineal, la potencia recibida varía con la cantidad y el nivel de las estaciones que usan la ventana, por lo que un control de este tipo protege al amplificador de la sobreexcitación.
+    \item \textbf{Dispositivos disponibles:} el transpondedor de PSAT muestra que una sola etapa con un MOSFET de RF comercial alcanza unos 500\,mW en 435\,MHz \cite{brno_psat}, y el transpondedor de APMC 2013 muestra que 1\,W en 437\,MHz es alcanzable en una placa del tamaño de un nanosatélite \cite{yagci2013}. Para 1 a 1,5\,W lineales será necesario evaluar dispositivos de mayor potencia o una cadena de dos etapas (\emph{driver} y PA), como prevé la arquitectura del proyecto \cite{sat}.
+\end{enumerate}
+
+\subsection{Síntesis}
+\label{sec:mm_sint_transpondedor}
+
+\begin{itemize}
+    \item \textbf{Antecedentes.} La mayoría de los transpondedores lineales en formato 1U operan en modo U/V, y el único antecedente V/U lineal en 1U relevado, Fox-1E, tuvo un funcionamiento degradado. Las potencias de salida documentadas en órbita van de 100\,mW a 800\,mW, y el antecedente más cercano a este proyecto es un transpondedor V/U de 1\,W para nanosatélites publicado en 2013. El objetivo de 1 a 1,5\,W se ubica en el extremo superior de lo documentado, lo que resulta coherente con la mayor pérdida de propagación del enlace descendente en UHF (Secciones~\ref{sec:mt_misiones} y \ref{sec:mm_observaciones_transp}).
+    \item \textbf{Presupuesto de energía.} Con eficiencias de 30 a 50\,\%, una salida de 1\,W requiere entre 2 y 3,3\,W de continua solo en el PA, un valor comparable o superior a la potencia total de un CubeSat 1U. El transpondedor deberá operar con un ciclo de trabajo limitado, como ocurre en las misiones relevadas, y la eficiencia del amplificador determinará cuánto tiempo puede estar activo (Sección~\ref{sec:mm_energia}).
+    \item \textbf{Interfaz con la etapa de mezclado.} Solo está definida la impedancia de 50\,$\Omega$; el nivel de salida del mezclador, sus espurias, el tipo de transpondedor y el control de nivel de excitación quedan como incógnitas a acordar con los responsables de esa etapa (Tabla~\ref{tab:datos_previo}). Con cualquier nivel razonable de $P_\text{mix}$, la ganancia necesaria supera la de una sola etapa, lo que justifica la arquitectura de \emph{driver} y PA (Tabla~\ref{tab:ganancia_total}).
+\end{itemize}
+
+\section{Banda de frecuencias}
+\label{sec:req_banda}
+
+El plan de trabajo de la PS de Monja menciona la banda de 70\,cm para radioaficionados (430--440\,MHz) \cite{monja_plan}. Dentro de ella, la frecuencia de bajada del transpondedor deberá ubicarse en el segmento de 435--438\,MHz, que es el que corresponde al servicio de aficionados por satélite. El ancho de banda que deberán cubrir las redes de adaptación y los filtros de salida queda definido por ese segmento.
+
+\section{Restricción impuesta por el presupuesto de energía}
+\label{sec:mm_energia}
+
+La eficiencia de drenador (o de colector) de un amplificador se define como la relación entre la potencia de RF entregada a la carga en la frecuencia fundamental y la potencia que consume de la fuente de continua \cite{epfl_pa}. Por lo tanto, la potencia de continua que requiere el amplificador es $P_\text{DC} = P_\text{out}/\eta$. La Tabla~\ref{tab:potencia_dc} muestra el resultado para los dos extremos del rango de potencia de salida. Los valores son un cálculo directo de esa definición y no incluyen el consumo del \emph{driver}, de la polarización ni de las etapas previas.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{ccc}
+        \toprule
+        Eficiencia $\eta$ & $P_\text{DC}$ para 1\,W & $P_\text{DC}$ para 1,5\,W \\
+        \midrule
+        50\,\% & 2,0\,W & 3,0\,W \\
+        40\,\% & 2,5\,W & 3,8\,W \\
+        30\,\% & 3,3\,W & 5,0\,W \\
+        25\,\% & 4,0\,W & 6,0\,W \\
+        \bottomrule
+    \end{tabular}
+    \caption[Potencia de continua requerida según la eficiencia del amplificador.]{Potencia de continua requerida según la eficiencia del amplificador (cálculo propio) (Fuente: Propia)}
+    \label{tab:potencia_dc}
+\end{table}
+
+Estos valores deben compararse con la capacidad de generación de un CubeSat 1U. Se reporta que los presupuestos de potencia máximos de los CubeSat 1U, 2U y 3U varían aproximadamente entre 1 y 2,5\,W, entre 2 y 5\,W y entre 7 y 20\,W, respectivamente \cite{arnold2012}, y la potencia de FUNcube-1 se informa en 2,2\,W \cite{wiki_funcube1}. Una salida de 1\,W con eficiencias del orden del 30 al 50\,\% demanda entonces una potencia de continua comparable o superior a la potencia total de un 1U, por lo que el transpondedor solo podría operar durante una fracción del tiempo, alimentado en parte por las baterías. Esta práctica ya aparece en las misiones relevadas, como FUNcube-1, que activa el transpondedor en períodos determinados \cite{amsat_ao73, wiki_funcube1}.
+
+El consumo medio del amplificador resulta del producto entre $P_\text{DC}$ y el ciclo de trabajo $D$ del transpondedor ($\overline{P}_\text{DC} = D \cdot P_\text{DC}$), y ese producto debe ser compatible con el balance energético de la plataforma. Por esta razón, en un CubeSat la eficiencia del amplificador no solo reduce la disipación de calor, sino que determina directamente cuánto tiempo puede estar activo el transpondedor.
+
+\section{Linealidad y emisiones no deseadas}
+\label{sec:req_linealidad}
+
+\subsection{Ejemplo de dimensionamiento}
+\label{sec:mm_ejemplo_imd}
+
+Para ilustrar cómo se combinan estas relaciones, se considera el requisito de 1\,W PEP de la Sección~\ref{sec:mm_requisitos_partida} con una señal de dos tonos de igual amplitud. Como la PEP es el doble de la potencia media, cada tono tiene 0,25\,W, es decir, 24\,dBm. La Tabla~\ref{tab:ejemplo_imd} estima, con la relación $\mathrm{OIP3} \approx \mathrm{oCP}_\text{1dB} + 10{,}6$\,dB y la ecuación~\eqref{eq:imd3}, el nivel de los productos de tercer orden para tres dispositivos hipotéticos.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{cccc}
+        \toprule
+        oCP$_\text{1dB}$ & Margen respecto de la PEP & OIP3 estimado & IMD$_3$ estimado \\
+        \midrule
+        31\,dBm & 1\,dB & 41,6\,dBm & $-35$\,dBc \\
+        33\,dBm & 3\,dB & 43,6\,dBm & $-39$\,dBc \\
+        35\,dBm & 5\,dB & 45,6\,dBm & $-43$\,dBc \\
+        \bottomrule
+    \end{tabular}
+    \caption[Estimación de primer orden de la intermodulación para 1\,W PEP.]{Estimación de primer orden de la intermodulación para 1\,W PEP con dos tonos de 24\,dBm (dispositivos hipotéticos, cálculo propio) (Fuente: Propia)}
+    \label{tab:ejemplo_imd}
+\end{table}
+
+La tabla muestra el mecanismo de selección: fijado un nivel admisible de IMD$_3$, se obtiene el OIP3 necesario y, a partir de él, el punto de compresión mínimo del dispositivo. Cada dB de margen adicional mejora la intermodulación en 2\,dB, pero exige un dispositivo de mayor potencia que opera con más \emph{back-off} y, por lo tanto, con menor eficiencia (Sección~\ref{sec:mt_backoff}).
+\subsection{Requisito de intermodulación propuesto}
+\label{sec:mm_imd_propuesto}
+
+El proyecto no tiene definido un requisito de intermodulación, por lo que se propone uno a partir de referencias de la industria y del servicio de aficionados. Al comparar especificaciones hay que tener en cuenta la referencia: la intermodulación puede medirse respecto de uno de los dos tonos o respecto de la PEP, que está 6\,dB por encima, de modo que $-30$\,dB respecto de un tono equivale a $-36$\,dB respecto de la PEP \cite{granberg_eb38}. Para amplificadores lineales de SSB, algunas especificaciones de equipos piden unos $-35$\,dB respecto de un tono, y en aplicaciones industriales el requisito de tercer orden suele relajarse a $-30$\,dB \cite{granberg_eb38}. En transceptores comerciales de radioaficionado, las mediciones publicadas de intermodulación de tercer orden en transmisión se ubican mayormente entre $-25$ y $-35$\,dB respecto de la PEP \cite{arrl_qst_imd}.
+
+Con estas referencias, se propone como requisito inicial una intermodulación de tercer orden no mayor que $-30$\,dBc respecto de cada tono ($-36$\,dB respecto de la PEP), con dos tonos de igual amplitud y 1\,W PEP. Este valor coincide con el criterio industrial y es más exigente que el de la mayoría de los transceptores de aficionado relevados, lo que es razonable para un transpondedor compartido por varias estaciones. Según la Tabla~\ref{tab:ejemplo_imd}, un dispositivo con oCP$_\text{1dB}$ de 31\,dBm ya cumpliría con margen en la estimación de primer orden; sin embargo, como esa estimación puede ser optimista y la compresión con dos tonos aparece antes (Sección~\ref{sec:mt_p1db_ip3}), se recomienda partir de un punto de compresión de al menos 33\,dBm (2\,W). Este requisito es una propuesta y debe validarse con los docentes del proyecto.
+\subsection{Límite de emisiones no esenciales}
+\label{sec:req_emisiones}
+
+Para la potencia de este proyecto, el término $43 + 10\log_{10} P$ es el menos exigente: resulta una atenuación de 43\,dB para 1\,W y de 44,8\,dB para 1,5\,W (cálculo propio). En ambos casos equivale a un nivel absoluto de $-43$\,dBW, es decir, $-13$\,dBm, para cada emisión no esencial. Este es el requisito que debe cumplir el conjunto formado por el PA y el filtro de salida.
+
+Si $H_n$ es el nivel del armónico $n$ a la salida del PA, en dBc (un valor negativo), la atenuación que debe aportar el filtro de salida en esa frecuencia es
+\begin{equation}
+    A_\text{LPF}(n f_0) \geq 43\ \text{dB} + 10\log_{10} P + H_n + M,
+    \label{eq:atenuacion_lpf}
+\end{equation}
+donde $M$ es un margen de diseño (cálculo propio a partir de \cite{uit_rr_ap3}). El nivel $H_n$ depende del dispositivo, de la clase de operación y de la red de adaptación de salida, y debe obtenerse por simulación o medición. Por ejemplo, con un segundo armónico hipotético de $-20$\,dBc, 1\,W de salida y 6\,dB de margen, el filtro debería atenuar al menos 29\,dB en 870\,MHz.
+
+\subsection{Consecuencias para el diseño de la cadena}
+\label{sec:mm_consecuencias_gran_senal}
+
+\begin{itemize}
+    \item El requisito de potencia debe expresarse en PEP, y el punto de compresión del PA debe superar esa PEP con un margen que surge del nivel admisible de intermodulación.
+    \item El \emph{back-off} mejora la linealidad a costa de la eficiencia \cite{epfl_pa}, y en un CubeSat esa eficiencia es un recurso limitado (Sección~\ref{sec:mm_energia}). El requisito de IMD$_3$ propuesto en la Sección~\ref{sec:mm_imd_propuesto} cierra ese compromiso.
+    \item Las estimaciones basadas en la ecuación~\eqref{eq:p1db_ip3} son de primer orden; la intermodulación se debe verificar con el ensayo de dos tonos, primero en simulación y luego en el laboratorio con un analizador de espectro, instrumento previsto en el plan del proyecto \cite{sat}.
+\end{itemize}
+
+\section{Restricciones del estándar CubeSat}
+\label{sec:mm_sint_cubesat}
+\label{sec:req_cubesat}
+
+\begin{itemize}
+    \item \textbf{Masa y centro de gravedad.} Un CubeSat 1U tiene una masa máxima de 2\,kg y su centro de gravedad debe estar a $\pm 2$\,cm del centro geométrico en cada eje (Tabla~\ref{tab:masa_cg}).
+    \item \textbf{Materiales.} Todo material debe cumplir TML $\leq 1{,}0\,\text{\%}$ y CVCM $\leq 0{,}1\,\text{\%}$ (Sección~\ref{sec:mt_cds_generales}). Esto alcanza al laminado de la placa, la máscara, los recubrimientos, los adhesivos, las juntas de blindaje y los rellenos térmicos (Secciones~\ref{sec:mt_entorno_espacial} y \ref{sec:mt_blindaje_placa}).
+    \item \textbf{Inhibiciones de RF.} El satélite debe tener al menos tres inhibiciones independientes que impidan una transmisión involuntaria, y no puede transmitir antes de 45\,min desde el despliegue (Secciones~\ref{sec:mt_cds_inhibiciones} y \ref{sec:mt_cds_operativas}). La cadena de RF debe poder bloquearse de esa forma.
+    \item \textbf{Estado apagado.} Mientras el conmutador de despliegue esté accionado o el pin RBF insertado, no debe haber alimentación en ninguna función, incluida la RF (Secciones~\ref{sec:mt_cds_apagado} y \ref{sec:mt_cds_rbf}).
+    \item \textbf{Licencias y frecuencias.} Si se usan frecuencias de radioaficionados, se requiere la coordinación de la IARU, además de la licencia del país (Sección~\ref{sec:mt_cds_operativas}). La bajada debe ubicarse en el segmento de 435--438\,MHz atribuido al servicio de aficionados por satélite (Sección~\ref{sec:mt_frecuencias}).
+    \item \textbf{Ensayos.} Vibración y horneado en vacío térmico; los niveles los fija el proveedor de lanzamiento, cuyos requisitos prevalecen sobre los de la CDS (Secciones~\ref{sec:mt_cds_jerarquia} y \ref{sec:mt_cds_ensayos}).
+    \item \textbf{Dispensador.} Conviene definir temprano si el satélite saldrá de un dispensador de rieles o de pestañas: la especificación de PSC cubre los tamaños 3U, 6U y 12U (Sección~\ref{sec:mt_cds_pestanas}).
+\end{itemize}
+
+\section{Datos que deben definirse antes de diseñar}
+\label{sec:mm_sint_datos}
+
+El relevamiento deja abiertos los datos que dependen del proyecto y no de la bibliografía. La Tabla~\ref{tab:datos_pendientes} los lista, con la sección que los necesita.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+        \toprule
+        Dato & Se usa en \\
+        \midrule
+        Nivel, frecuencia, banda ocupada y espurias de la salida del mezclador; tipo de transpondedor (lineal o FM); estrategia de control de nivel & Interfaz, clase de operación y filtro de entrada (Tabla~\ref{tab:datos_previo}) \\
+        Tensión del bus de alimentación del CubeSat & Tecnología del transistor y polarización (Secciones~\ref{sec:mt_transistores} y \ref{sec:mt_polarizacion}) \\
+        Potencia de salida y ganancia de la etapa de potencia & Aislación y blindaje (Sección~\ref{sec:mt_aislacion}); térmica (Sección~\ref{sec:mt_camino_estructura}) \\
+        Temperatura máxima admisible del amplificador & Térmica (Sección~\ref{sec:mt_camino_estructura}) \\
+        Requisitos de EMC y de emisiones espurias del proveedor de lanzamiento y de la licencia de frecuencias & Blindaje (Sección~\ref{sec:mt_emc_normas}); filtro de salida (Sección~\ref{sec:mt_emisiones}) \\
+        Apilado y material de PCB del fabricante (espesores, $\varepsilon_r$, $\tan\delta$, acabado) & Anchos de pista y pérdidas (Sección~\ref{sec:mt_microstrip}) \\
+        Asignación de pines del bus y alturas máximas de componentes acordadas con quien arma la pila & Pila PC/104 (Sección~\ref{sec:mt_pc104}) \\
+        Encapsulado del amplificador y su \emph{pad} térmico & Vías térmicas (Sección~\ref{sec:mt_conduccion_placa}) \\
+        Si la estructura admite un material de interfaz térmico entre la placa y los rieles & Camino hasta la estructura (Sección~\ref{sec:mt_camino_estructura}) \\
+        TML y CVCM de los materiales de blindaje y de interfaz que se elijan & Desgasificación (Sección~\ref{sec:mt_entorno_espacial}) \\
+        \bottomrule
+    \end{tabularx}
+    \caption[Datos de entrada pendientes para el diseño.]{Datos de entrada pendientes para el diseño y sección que los usa (Fuente: Propia)}
+    \label{tab:datos_pendientes}
+\end{table}
+
+Con esos datos se podrá cerrar el balance de ganancia, seleccionar los dispositivos y comenzar el diseño y la simulación de la cadena de amplificación; los anchos de pista, las vías térmicas y el paso del vallado de vías podrán recalcularse con datos reales y confirmarse por simulación electromagnética y térmica, y luego por medición sobre un prototipo.
+
+\section{Resumen de requerimientos}
+\label{sec:req_resumen}

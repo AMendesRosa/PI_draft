@@ -1,0 +1,95 @@
+% -----------------------------------------------------------------------------
+% Redes de adaptación de impedancia.
+% Origen: PS Monja, Sección 7.
+% -----------------------------------------------------------------------------
+\section{Redes de adaptación de impedancia}
+\label{sec:mt_adaptacion}
+
+\subsection{Necesidad de la adaptación}
+\label{sec:mt_adaptacion_necesidad}
+
+Las redes de adaptación son necesarias cuando las impedancias de fuente y de carga difieren o contienen una reactancia apreciable, como ocurre con transistores, antenas y osciladores \cite{anu_matching}. En la cadena de este proyecto la impedancia de referencia es de 50\,$\Omega$, tanto a la salida de la etapa de mezclado como en la carga \cite{sat}. Los transistores LDMOS presentan impedancias de entrada y de salida bajas \cite{baker_gan}, por lo que se necesitan redes que transformen esos valores a 50\,$\Omega$ en la entrada del \emph{driver}, entre etapas y a la salida del PA.
+
+Una red de adaptación funciona en torno a una frecuencia, aunque puede diseñarse para cubrir una banda \cite{anu_matching}. En este proyecto la banda necesaria es angosta: el segmento de 435--438\,MHz (Sección~\ref{sec:mt_frecuencias}) y, dentro de él, una ventana de 20 a 30\,kHz para un transpondedor lineal (Tabla~\ref{tab:misiones}).
+
+\subsection{Red en L}
+\label{sec:mt_red_l}
+
+La red en L, de dos elementos reactivos, es el punto de partida del diseño con elementos concentrados. El elemento en paralelo se ubica del lado de la resistencia mayor y el elemento en serie del lado de la menor \cite{anu_matching}. Para transformar una resistencia mayor $R_H$ en una menor $R_B$, el factor de calidad de la red queda fijado por la relación de resistencias \cite{anu_matching, rfe_lmatch}:
+\begin{equation}
+    Q = \sqrt{\frac{R_H}{R_B} - 1},
+    \label{eq:q_red_l}
+\end{equation}
+y el ancho de banda resulta del orden de $f_0/Q$ \cite{rfe_lmatch}. Por lo tanto, en una red en L no es posible elegir el ancho de banda de manera independiente de la relación de transformación \cite{rfe_lmatch}.
+
+En la configuración pasabajos, con una inductancia en serie y un capacitor en paralelo, las reactancias resultan $X_s = Q\,R_B$ y $X_p = R_H/Q$ \cite{rfe_lmatch}, de donde se obtienen
+\begin{equation}
+    L = \frac{X_s}{2\pi f_0}, \qquad C = \frac{1}{2\pi f_0 X_p}.
+    \label{eq:lc_red_l}
+\end{equation}
+El desarrollo general para elementos concentrados se encuentra en \cite{pozar2011}.
+
+\subsubsection{Ejemplo ilustrativo}
+
+Se transforma una resistencia hipotética de 5\,$\Omega$ a 50\,$\Omega$ en 435\,MHz. Con la ecuación~\eqref{eq:q_red_l}, $Q = 3$; las reactancias son $X_s = 15\,\Omega$ y $X_p = 16{,}7\,\Omega$, y con la ecuación~\eqref{eq:lc_red_l} resultan $L \approx 5{,}5$\,nH y $C \approx 22$\,pF (cálculo propio). El ancho de banda estimado es del orden de 145\,MHz, muy superior a los 3\,MHz del segmento de aficionados por satélite. El valor de 5\,$\Omega$ es solo ilustrativo: las impedancias reales de gran señal deben tomarse de la hoja de datos del transistor elegido (Sección~\ref{sec:mt_adaptacion_practica}).
+
+\subsection{Redes en \texorpdfstring{$\pi$}{π} y en T}
+\label{sec:mt_red_pi_t}
+
+Cuando se necesita fijar el factor de calidad de manera independiente de la relación de impedancias, se usan redes de tres elementos, en $\pi$ o en T \cite{anu_matching, rfe_lmatch}. Ambas pueden interpretarse como dos redes en L enfrentadas que pasan por una resistencia virtual intermedia: en la red en $\pi$ esa resistencia es menor que las de fuente y carga, y en la red en T es mayor que ambas \cite{anu_matching}. En la red en $\pi$, cuanto menor es la impedancia virtual, mayor es el $Q$ y más angosto el ancho de banda \cite{rfe_smith_matching}. Estas redes solo permiten aumentar el $Q$ respecto de la red en L equivalente \cite{arar_tpi}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics{marco_teorico/redes_l_pi_t.pdf}
+    \caption[Redes de adaptación en L, en $\pi$ y en T.]{Redes de adaptación con elementos concentrados en su configuración pasabajos: (a) red en L de dos elementos, con el elemento serie del lado de la resistencia menor $R_B$ y el elemento en paralelo del lado de la mayor $R_H$; (b) red en $\pi$ y (c) red en T, de tres elementos, equivalentes a dos redes en L enfrentadas a través de una resistencia virtual intermedia (elaboración propia a partir de \cite{anu_matching, rfe_lmatch}).}
+    \label{fig:redes_l_pi_t}
+\end{figure}
+
+Un $Q$ mayor da más selectividad, pero también más pérdidas y más sensibilidad a las tolerancias de los componentes, por lo que se recomienda el $Q$ mínimo compatible con la aplicación \cite{rfe_smith_matching}. En el contexto de un amplificador de potencia, las redes $\pi$ y T en configuración pasabajos (Figura~\ref{fig:redes_l_pi_t}) tienen una ventaja adicional: transforman la impedancia y atenúan simultáneamente los armónicos \cite{rfe_smith_matching}. Esta propiedad es especialmente útil a la salida del PA, donde el diseño prevé un filtro de supresión de armónicos \cite{sat}, y donde el segundo y el tercer armónico caen en torno a 870 y 1305\,MHz (Sección~\ref{sec:mt_armonicos}). La Tabla~\ref{tab:topologias} compara las tres topologías.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{c c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+        \toprule
+        Topología & Elementos & Control del $Q$ & Características \\
+        \midrule
+        L & 2 & No: queda fijado por $R_H/R_B$ \cite{rfe_lmatch} & Punto de partida del diseño; menor $Q$ posible para una transformación dada \cite{arar_tpi} \\
+        $\pi$ & 3 & Sí, mediante la resistencia virtual, menor que las de fuente y carga \cite{anu_matching} & En forma pasabajos atenúa armónicos \cite{rfe_smith_matching} \\
+        T & 3 & Sí, mediante la resistencia virtual, mayor que las de fuente y carga \cite{anu_matching} & En forma pasabajos atenúa armónicos \cite{rfe_smith_matching} \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Comparación de topologías de adaptación con elementos concentrados.}
+    \label{tab:topologias}
+\end{table}
+
+\subsection{Diseño sobre la Carta de Smith}
+\label{sec:mt_smith}
+
+La Carta de Smith (Figura~\ref{fig:carta_smith}) permite diseñar las redes de adaptación de manera gráfica.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{marco_teorico/carta_smith.png}
+    \caption[Carta de Smith.]{Carta de Smith. Fuente: \cite{usimmics_smith}.}
+    \label{fig:carta_smith}
+\end{figure}
+
+Un elemento en serie modifica solo la reactancia, por lo que desplaza la impedancia sobre una circunferencia de resistencia constante: en sentido horario si es una inductancia y antihorario si es un capacitor \cite{rfe_series_shunt}. Un elemento en paralelo modifica solo la susceptancia y desplaza la impedancia sobre una circunferencia de conductancia constante \cite{rfe_series_shunt}. El procedimiento consiste en ubicar la impedancia de carga sobre la carta y aplicar elementos en serie y en paralelo en secuencia, trazando una trayectoria hacia el centro de la carta, que corresponde a la impedancia de referencia de 50\,$\Omega$ \cite{pozar2011}.
+
+\subsection{Consideraciones prácticas}
+\label{sec:mt_adaptacion_practica}
+
+\begin{itemize}
+    \item \textbf{Pérdidas:} una red de adaptación no es gratuita: la resistencia serie de los inductores y la resistencia equivalente de los capacitores introducen pérdidas \cite{rfe_lmatch}. El $Q$ de los componentes debe ser muy superior al $Q$ cargado de la red; por ejemplo, para mantener las pérdidas por debajo de 0,5\,dB con un $Q$ cargado de 10 se recomienda un $Q$ de componente de al menos 50, y preferentemente mayor que 100 \cite{rfe_smith_matching}. En un amplificador con restricción de energía, esas pérdidas reducen directamente la potencia útil y la eficiencia.
+    \item \textbf{Modelos de los componentes:} los inductores tienen capacidad parásita y los capacitores inductancia serie; se recomienda diseñar con los modelos o parámetros S del fabricante en lugar de valores ideales \cite{rfe_lmatch}.
+    \item \textbf{Plano de referencia:} los tramos de línea de transmisión entre la red y el dispositivo rotan la impedancia sobre la Carta de Smith \cite{pozar2011}, por lo que la impedancia del transistor debe referirse al plano en el que efectivamente se conecta la red. Esto es crítico en el diseño del PCB.
+    \item \textbf{Adaptación de potencia:} los parámetros S describen el comportamiento de pequeña señal y no representan adecuadamente un amplificador que opera cerca de la compresión \cite{rs_loadpull}. Para la salida del PA se utilizan las impedancias de carga óptimas de gran señal, que se obtienen con la técnica de \emph{load-pull}: se varían las impedancias presentadas al dispositivo y se miden la potencia de salida, la ganancia y la eficiencia \cite{rs_loadpull}. Los parámetros S, en cambio, se usan para el análisis de estabilidad (Sección~\ref{sec:mt_estabilidad}). La Figura~\ref{fig:parametros_s} resume su definición.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics{marco_teorico/parametros_s.pdf}
+    \caption[Definición de los parámetros S de una red de dos puertos.]{Definición de los parámetros S de una red de dos puertos. $a_1$ y $a_2$ son las ondas incidentes y $b_1$ y $b_2$ las ondas salientes en cada puerto; cada parámetro se define con el otro puerto terminado en una carga adaptada, de modo que no haya onda incidente en él. $S_{11}$ y $S_{22}$ son coeficientes de reflexión, y $S_{21}$ y $S_{12}$ son transmisiones directa e inversa (elaboración propia a partir de \cite{pozar2011}).}
+    \label{fig:parametros_s}
+\end{figure}

@@ -1,0 +1,156 @@
+% -----------------------------------------------------------------------------
+% Clases de operación de amplificadores de potencia de RF.
+% Origen: PS Monja, Sección 4.
+% -----------------------------------------------------------------------------
+\section{Clases de operación de amplificadores de potencia de RF}
+\label{sec:mt_clases}
+
+\subsection{Ángulo de conducción}
+\label{sec:mt_angulo}
+
+Las clases A, AB, B y C se definen por la fracción del ciclo de la señal de RF durante la cual el transistor conduce corriente, es decir, por su ángulo de conducción $\theta$ \cite{orban_classes, long_pa_notes3}.
+
+\begin{itemize}
+    \item Un amplificador que conduce durante todo el ciclo ($\theta = 360^\circ$) opera en clase A.
+    \item Un amplificador que conduce durante medio ciclo ($\theta = 180^\circ$) opera en clase B.
+    \item Un amplificador que conduce menos de medio ciclo ($\theta < 180^\circ$) opera en clase C \cite{long_pa_notes3, rfe_amp_classes}.
+    \item La clase AB corresponde a ángulos intermedios, entre $180^\circ$ y $360^\circ$ \cite{rfe_amp_classes}, y algunas fuentes ubican su operación típica en torno a $270^\circ$ \cite{doubior_classes}.
+\end{itemize}
+
+El ángulo de conducción queda fijado por el punto de polarización del transistor respecto de su umbral de conducción \cite{cripps2006}, y en clase AB depende además del nivel de excitación, ya que la fracción del ciclo en la que el dispositivo conduce cambia con la amplitud de la señal \cite{cripps2006}.
+
+Existen además clases conmutadas (D, E y F), en las que el transistor opera como llave y la eficiencia teórica puede llegar al 100\,\%, pero no preservan la amplitud de la señal \cite{rfe_amp_classes}. Por esa razón quedan fuera de este análisis, cuyo objetivo es una cadena lineal.
+
+Un ángulo de conducción mayor implica mayor linealidad, pero a costa de menor eficiencia y de mayor disipación \cite{ametek_tn0111}. Estos dos atributos son contradictorios, y la elección de la clase es el compromiso central del diseño de un amplificador de potencia \cite{epfl_pa, orban_classes}.
+
+\subsection{Eficiencia teórica y potencia de salida}
+\label{sec:mt_eficiencia_teorica}
+
+Con una carga sintonizada que cortocircuita los armónicos, máxima excursión de tensión y la misma corriente de pico en todos los casos, la eficiencia de drenador teórica en función del ángulo de conducción $\theta$ (en radianes) resulta \cite{cripps2006}:
+\begin{equation}
+    \eta(\theta) = \frac{\theta - \sin\theta}{4\left[\sin(\theta/2) - (\theta/2)\cos(\theta/2)\right]},
+    \label{eq:eficiencia_theta}
+\end{equation}
+y la componente fundamental de la corriente de drenador, que determina la potencia de salida, está dada por la ecuación~\eqref{eq:corriente_fundamental} \cite{cripps2006}:
+\begin{equation}
+    \frac{I_1}{I_\text{max}} = \frac{\theta - \sin\theta}{2\pi\left[1 - \cos(\theta/2)\right]}.
+    \label{eq:corriente_fundamental}
+\end{equation}
+
+Ambas expresiones se obtienen del análisis de Fourier de los pulsos de corriente del transistor, y el desarrollo completo se encuentra en \cite{cripps2006} y en \cite{epfl_pa}. Evaluándolas se verifican los valores límite reportados en la bibliografía:
+
+\begin{itemize}
+    \item \textbf{Clase A:} la eficiencia teórica máxima de esta clase es de $\eta = 50\,\%$ para un ángulo de conducción de $\theta = 2\pi$ \cite{orban_classes, long_pa_notes3}.
+    \item \textbf{Clase B:} la eficiencia en este caso está dada en $\eta = \pi/4 \approx 78{,}5\,\%$ \cite{orban_classes, rfe_amp_classes}, con la misma potencia de salida que la clase A para un $\theta = \pi$ \cite{long_pa_notes3}.
+    \item \textbf{Clase AB:} la eficiencia máxima queda entre 50\,\% y 78,5\,\% \cite{rfe_amp_classes}. Con $\theta = 270^\circ$ la ecuación~\eqref{eq:eficiencia_theta} da 60,2\,\%, y la potencia de salida resulta incluso algo mayor que en clase A.
+    \item \textbf{Clase C:} la eficiencia tiende a 100\,\% cuando $\theta \to 0$, pero la potencia de salida tiende simultáneamente a cero \cite{long_pa_notes3, rfe_amp_classes}.
+\end{itemize}
+
+La Figura~\ref{fig:eficiencia_angulo} muestra la ecuación~\eqref{eq:eficiencia_theta}, y la Tabla~\ref{tab:eficiencia_angulo} resume los valores de ambas ecuaciones.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]{marco_teorico/eficiencia_angulo.png}
+    \caption[Eficiencia de drenador teórica en función del ángulo de conducción.]{Eficiencia de drenador teórica en función del ángulo de conducción (cálculo propio a partir de la ecuación~\eqref{eq:eficiencia_theta}).}
+    \label{fig:eficiencia_angulo}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{cccc}
+        \toprule
+        Ángulo de conducción & Clase & $\eta$ teórica & $P_\text{out}$ relativa \\
+        \midrule
+        $360^\circ$ & A  & 50,0\,\% & 0\,dB \\
+        $270^\circ$ & AB & 60,2\,\% & $+0{,}55$\,dB \\
+        $180^\circ$ & B  & 78,5\,\% & 0\,dB \\
+        $120^\circ$ & C  & 89,7\,\% & $-2{,}1$\,dB \\
+        $90^\circ$  & C  & 94,0\,\% & $-4{,}2$\,dB \\
+        \bottomrule
+    \end{tabular}
+    \caption[Eficiencia y potencia de salida teóricas según el ángulo de conducción.]{Eficiencia y potencia de salida teóricas según el ángulo de conducción (cálculo propio con las ecuaciones~\eqref{eq:eficiencia_theta} y \eqref{eq:corriente_fundamental}; la potencia se expresa relativa a la clase A).}
+    \label{tab:eficiencia_angulo}
+\end{table}
+
+Estos valores son límites teóricos de un dispositivo ideal. En un diseño real la eficiencia depende además de las pérdidas de las redes de adaptación y de las características del transistor. Una referencia práctica indica eficiencias de drenador de entre 50\,\% y 70\,\% para amplificadores clase AB \cite{doubior_classes}.
+
+\subsection{Linealidad de cada clase}
+\label{sec:mt_linealidad_clases}
+
+La clase A es la de mayor linealidad y, por ello, se utiliza en bloques de baja potencia: casi todos los amplificadores de bajo ruido y de ganancia de baja potencia en RF se basan en ella \cite{orban_classes}. En el otro extremo, la clase C presenta la linealidad más pobre y solo es adecuada para señales de envolvente constante, como FM o FSK \cite{orban_classes, rfe_amp_classes}. La clase B pura sufre distorsión de cruce en el punto en que se encuentran los dos semiciclos, por lo que en general no resulta adecuada para amplificación lineal de RF, y la mayoría de los amplificadores de RF de onda continua se polarizan en clase A o AB \cite{ametek_tn0111}.
+
+La clase AB se presenta como el compromiso práctico: agrega una pequeña corriente de reposo respecto de la clase B, lo que mejora la linealidad a costa de algo de eficiencia \cite{orban_classes}, y ofrece un desempeño razonablemente lineal con mejor eficiencia que la clase A \cite{ametek_tn0111}.
+
+\subsection{Eficiencia en \emph{back-off}}
+\label{sec:mt_backoff}
+
+Un amplificador lineal no opera siempre a su potencia máxima. En un transpondedor lineal la potencia de salida varía con la cantidad y el nivel de las señales de la ventana, y para limitar la distorsión se trabaja por debajo del máximo (\emph{back-off}, Sección~\ref{sec:mt_gran_senal}). Por eso interesa cómo cae la eficiencia al reducir la potencia de salida, y no solo su valor máximo.
+
+En clase A la corriente de continua es constante, mientras que la potencia de salida es proporcional al cuadrado de la amplitud de la señal; en clase B la corriente de continua es proporcional a la amplitud \cite{epfl_pa, cripps2006}. Llamando $r$ a la amplitud de salida normalizada respecto de su máximo, resulta
+\begin{equation}
+    \begin{cases}
+        \eta_A = 0{,}5\,r^2, \\[2pt]
+        \eta_B = \dfrac{\pi}{4}\,r,
+    \end{cases}
+    \label{eq:eficiencia_backoff}
+\end{equation}
+de modo que la eficiencia de la clase B decae más lentamente que la de la clase A \cite{epfl_pa}. La Figura~\ref{fig:eficiencia_backoff} y la Tabla~\ref{tab:eficiencia_backoff} muestran el resultado: con 6\,dB de \emph{back-off}, la clase A cae al 12,6\,\% y la clase B se mantiene en 39,4\,\%. La clase AB queda entre ambas curvas, más cerca de la clase B cuanto menor es su corriente de reposo \cite{cripps2006}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]{marco_teorico/eficiencia_backoff.png}
+    \caption[Eficiencia de drenador teórica en función del \emph{back-off}.]{Eficiencia de drenador teórica en función del \emph{back-off} para las clases A y B (cálculo propio con la ecuación~\eqref{eq:eficiencia_backoff}).}
+    \label{fig:eficiencia_backoff}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{ccc}
+        \toprule
+        \emph{Back-off} & $\eta_A$ & $\eta_B$ \\
+        \midrule
+        0\,dB  & 50,0\,\% & 78,5\,\% \\
+        3\,dB  & 25,1\,\% & 55,6\,\% \\
+        6\,dB  & 12,6\,\% & 39,4\,\% \\
+        10\,dB &  5,0\,\% & 24,8\,\% \\
+        \bottomrule
+    \end{tabular}
+    \caption[Eficiencia teórica en \emph{back-off}.]{Eficiencia teórica en \emph{back-off} (cálculo propio con la ecuación~\eqref{eq:eficiencia_backoff}).}
+    \label{tab:eficiencia_backoff}
+\end{table}
+
+Este resultado tiene consecuencias directas para el proyecto. En la Tabla~\ref{tab:potencia_dc} de la Sección~\ref{sec:mt_energia} se calculó la potencia de continua para eficiencias entre 25\,\% y 50\,\%; una etapa en clase A operando con varios dB de \emph{back-off} quedaría muy por debajo de ese rango.
+
+\subsection{Resumen comparativo}
+\label{sec:mt_resumen_clases}
+
+La Tabla~\ref{tab:resumen_clases} resume las características de cada clase de operación.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+        \toprule
+        Clase & Ángulo de conducción & $\eta$ máx.\ teórica & Linealidad & Uso típico \\
+        \midrule
+        A  & $360^\circ$ & 50\,\% & La mejor de las clases clásicas \cite{orban_classes} & Bloques de baja potencia \cite{orban_classes} \\
+        AB & entre $180^\circ$ y $360^\circ$ & entre 50\,\% y 78,5\,\% & Buena, cercana a la clase A \cite{ametek_tn0111} & PA lineales \cite{ametek_tn0111} \\
+        B  & $180^\circ$ & 78,5\,\% & Moderada; distorsión de cruce \cite{ametek_tn0111} & Configuraciones \emph{push-pull} \cite{orban_classes} \\
+        C  & menor que $180^\circ$ & hasta 100\,\% (con $P_\text{out} \to 0$) & La más pobre \cite{rfe_amp_classes} & Señales de envolvente constante (FM, FSK) \cite{rfe_amp_classes} \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Resumen comparativo de las clases de operación.}
+    \label{tab:resumen_clases}
+\end{table}
+
+\subsection{Implicancias para el transpondedor}
+\label{sec:mt_implicancias_clase}
+
+La elección de la clase queda condicionada por el tipo de transpondedor, que todavía es una incógnita del proyecto (Tabla~\ref{tab:datos_previo}):
+
+\begin{itemize}
+    \item Un transpondedor \textbf{lineal} para SSB/CW traslada una ventana de espectro completa (20 a 30\,kHz en los antecedentes de la Tabla~\ref{tab:misiones}), dentro de la cual conviven varias señales de amplitud variable. La cadena de amplificación debe preservar la forma de onda de todas ellas, lo que lleva a las clases A o AB con \emph{back-off}.
+    \item Un transpondedor \textbf{FM} procesa un único canal de envolvente constante. En ese caso podría evaluarse una clase de mayor eficiencia, como la clase C \cite{rfe_amp_classes}.
+\end{itemize}
+
+El requisito de máxima linealidad del proyecto \cite{sat} y el criterio de los docentes, que descarta la clase C, orientan el diseño hacia las clases A y AB. Entre ellas, la Sección~\ref{sec:mt_backoff} muestra que la clase A es poco compatible con el requisito de bajo consumo cuando se opera en \emph{back-off}. La clase AB, en cambio, combina una linealidad cercana a la de la clase A con una eficiencia sensiblemente mayor, por lo que resulta el punto de partida natural para el \emph{driver} y el PA. Una opción a evaluar es polarizar el \emph{driver} en clase A, ya que su eficiencia tiene menos peso en el consumo total \cite{granberg_eb38}, y el PA en clase AB.

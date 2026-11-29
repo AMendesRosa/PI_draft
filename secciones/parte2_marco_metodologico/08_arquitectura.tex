@@ -1,0 +1,70 @@
+% =============================================================================
+% Capítulo 8: Selección de la arquitectura de amplificación
+% Objetivo específico 4 de la SAT. Contenido inicial: PS Monja (Secciones 3.5, 4.4 y 4.6) y síntesis.
+% =============================================================================
+\chapter{Selección de la arquitectura de amplificación}
+\label{cap:arquitectura}
+
+Este capítulo compara las arquitecturas de amplificación posibles y selecciona la que mejor cumple los requerimientos del Capítulo~\ref{cap:requerimientos}. Analiza las implicancias del tipo de transpondedor sobre la clase de operación, a partir de la teoría del Capítulo~\ref{cap:mt_amplificadores}, y la distribución de la ganancia y la potencia entre las etapas.
+
+\section{Alternativas de arquitectura}
+\label{sec:arq_alternativas}
+
+\section{Criterios de comparación}
+\label{sec:arq_criterios}
+% Linealidad, eficiencia energética, estabilidad y complejidad de implementación.
+
+\section{Implicancias del tipo de transpondedor en la clase de operación}
+\label{sec:mm_implicancias_clase}
+
+La elección de la clase queda condicionada por el tipo de transpondedor, que todavía es una incógnita del proyecto (Tabla~\ref{tab:datos_previo}):
+
+\begin{itemize}
+    \item Un transpondedor \textbf{lineal} para SSB/CW traslada una ventana de espectro completa (20 a 30\,kHz en los antecedentes de la Tabla~\ref{tab:misiones}), dentro de la cual conviven varias señales de amplitud variable. La cadena de amplificación debe preservar la forma de onda de todas ellas, lo que lleva a las clases A o AB con \emph{back-off}.
+    \item Un transpondedor \textbf{FM} procesa un único canal de envolvente constante. En ese caso podría evaluarse una clase de mayor eficiencia, como la clase C \cite{rfe_amp_classes}.
+\end{itemize}
+
+El requisito de máxima linealidad del proyecto \cite{sat} y el criterio de los docentes, que descarta la clase C, orientan el diseño hacia las clases A y AB. Entre ellas, la Sección~\ref{sec:mt_backoff} muestra que la clase A es poco compatible con el requisito de bajo consumo cuando se opera en \emph{back-off}. La clase AB, en cambio, combina una linealidad cercana a la de la clase A con una eficiencia sensiblemente mayor, por lo que resulta el punto de partida natural para el \emph{driver} y el PA. Una opción a evaluar es polarizar el \emph{driver} en clase A, ya que su eficiencia tiene menos peso en el consumo total \cite{granberg_eb38}, y el PA en clase AB.
+
+Este resultado tiene consecuencias directas para el proyecto. En la Tabla~\ref{tab:potencia_dc} de la Sección~\ref{sec:mm_energia} se calculó la potencia de continua para eficiencias entre 25\,\% y 50\,\%; una etapa en clase A operando con varios dB de \emph{back-off} quedaría muy por debajo de ese rango.
+
+\section{Arquitectura seleccionada}
+\label{sec:arq_seleccionada}
+
+\section{Distribución de ganancia y potencia entre etapas}
+\label{sec:mm_balance}
+\label{sec:arq_balance}
+
+Si $P_\text{mix}$ es el nivel de señal que entrega el mezclador (en dBm) y $L$ son las pérdidas de inserción del filtro de entrada y de las redes de adaptación previas al \emph{driver} (en dB), la ganancia total que debe aportar la cadena de amplificación para obtener una potencia de salida $P_\text{out}$ es:
+\begin{equation}
+    G_\text{total} = P_\text{out,dBm} - P_\text{mix,dBm} + L.
+    \label{eq:ganancia_total}
+\end{equation}
+
+Esta ganancia se reparte entre el \emph{driver} y el PA, y determina cuántas etapas son necesarias. Como $P_\text{mix}$ todavía no está definido, la Tabla~\ref{tab:ganancia_total} muestra el resultado para algunos valores hipotéticos, con $L = 3$\,dB también supuesto.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{ccc}
+        \toprule
+        $P_\text{mix}$ & $G_\text{total}$ para 1\,W (30\,dBm) & $G_\text{total}$ para 1,5\,W (31,8\,dBm) \\
+        \midrule
+        $-20$\,dBm & 53,0\,dB & 54,8\,dB \\
+        $-10$\,dBm & 43,0\,dB & 44,8\,dB \\
+        0\,dBm     & 33,0\,dB & 34,8\,dB \\
+        \bottomrule
+    \end{tabular}
+    \caption[Ganancia total requerida según el nivel de salida del mezclador.]{Ganancia total requerida según el nivel de salida del mezclador, con $L = 3$\,dB (valores hipotéticos, cálculo propio con la ecuación~\eqref{eq:ganancia_total}) (Fuente: Propia)}
+    \label{tab:ganancia_total}
+\end{table}
+
+En todos los casos la ganancia necesaria supera la que suele aportar una sola etapa de potencia, siendo coherente con la arquitectura de \emph{driver} y PA prevista en el proyecto \cite{sat}.
+
+\section{Síntesis para el diseño}
+\label{sec:mm_sint_clase}
+
+\begin{itemize}
+    \item \textbf{Clase de operación.} Descartada la clase C por recomendación de los docentes, el diseño se mueve entre las clases A y AB. La clase A cae al 12,6\,\% con 6\,dB de \emph{back-off}, mientras que la clase B se mantiene en 39,4\,\% (Sección~\ref{sec:mt_backoff}). La clase AB es, en consecuencia, el punto de partida natural para el PA, y el \emph{driver} puede evaluarse en clase A (Sección~\ref{sec:mm_implicancias_clase}).
+    \item \textbf{Linealidad.} El requisito de potencia debe expresarse en PEP, y la linealidad debe especificarse mediante la intermodulación de tercer orden con el ensayo de dos tonos. Se propone un requisito inicial de $-30$\,dBc por tono ($-36$\,dB respecto de la PEP) para 1\,W PEP, que según las estimaciones de primer orden lleva a un dispositivo con un punto de compresión de al menos 33\,dBm (Sección~\ref{sec:mm_imd_propuesto}). Este valor debe validarse con los docentes del proyecto.
+    \item \textbf{Dispositivos.} Los MOSFET y LDMOS de silicio para radios portátiles, que operan con 7,2 a 7,5\,V y entregan de 2 a 5\,W saturados en UHF, aparecen como los candidatos naturales para el PA. Los MMIC de GaAs son una alternativa para el \emph{driver}, y el GaN no aporta ventajas claras a este nivel de potencia. La disponibilidad del componente es un criterio tan importante como su desempeño, ya que varios de los dispositivos relevados están discontinuados o en fin de vida (Sección~\ref{sec:mm_criterios_seleccion}).
+\end{itemize}

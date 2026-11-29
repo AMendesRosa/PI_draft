@@ -1,0 +1,81 @@
+% =============================================================================
+% Capítulo 13: Diseño de la placa de circuito impreso del transponder
+% Objetivo específico 9 de la SAT.
+% Proyecto de la placa: carpeta pcb/.
+% Contenido inicial: síntesis de la PS de Mendes Rosa (Capítulo 6).
+% =============================================================================
+\chapter{Diseño de la placa de circuito impreso}
+\label{cap:pcb}
+
+Este capítulo desarrolla el diseño de la placa del transponder en formato PC/104, con las técnicas de layout, gestión térmica y blindaje del Capítulo~\ref{cap:mt_pcb}.
+
+\section{Formato PC/104 y restricciones mecánicas}
+\label{sec:pcb_formato}
+
+\subsection{Consideraciones de partida}
+\label{sec:mm_sint_pc104}
+
+\begin{itemize}
+    \item La placa y su patrón de agujeros de fijación siguen el Apéndice~A de la especificación PC/104; la placa mide $90{,}2\,\text{mm} \times 95{,}9\,\text{mm}$ (Sección~\ref{sec:mt_pc104_dimensiones}).
+    \item Las placas comerciales varían levemente su contorno entre fabricantes, y la altura máxima de componentes por encima y por debajo de la placa depende del resto de la pila (Sección~\ref{sec:mt_pc104_variaciones}).
+    \item El conector del CubeSat Kit Bus (H1 y H2, de $2 \times 26$ pines cada uno) admite hasta 3\,A por pin, pero la asignación de pines no es un estándar formal: hay que acordar con quien arma la pila qué pines se usan para alimentación, masa y datos (Secciones~\ref{sec:mt_pc104_cskb} y \ref{sec:mt_pc104_pines}).
+\end{itemize}
+
+
+\section{Apilado y sustrato}
+\label{sec:pcb_apilado}
+
+\section{Ubicación de componentes y aislamiento entre etapas}
+\label{sec:pcb_ubicacion}
+
+\section{Distribución de masa y alimentación}
+\label{sec:pcb_masa}
+
+\section{Ruteo de RF e integridad de señal}
+\label{sec:pcb_ruteo}
+
+\subsection{Consideraciones de partida}
+\label{sec:mm_sint_layout}
+
+\begin{itemize}
+    \item \textbf{Elementos discretos.} A 435\,MHz, $\lambda_g/4$ mide unos 98\,mm, el tamaño de la placa; los filtros y las redes de adaptación conviene realizarlos con componentes discretos, no con líneas (Sección~\ref{sec:mt_layout_vhf}).
+    \item \textbf{Ancho de pista.} El ancho de 50\,$\Omega$ depende del apilado: sobre FR-4 de 1,6\,mm es de 3,29\,mm, sobre FR-4 de 0,2\,mm es de 0,41\,mm y sobre RO4350B de 0,508\,mm es de 1,11\,mm (Tabla~\ref{tab:ancho_microstrip}). Una pista de 3,3\,mm no entra en un \emph{pad} 0603: hace falta una transición cónica o un \emph{prepreg} fino (Tabla~\ref{tab:reglas_layout}).
+    \item \textbf{Tolerancias.} Un error de $\pm 0{,}05$\,mm en el ancho de la pista de 3,29\,mm cambia la impedancia en $\pm 0{,}47\,\Omega$, y una permitividad de 4,6 en lugar de 4,0 la lleva a 47,0\,$\Omega$ (pérdida de retorno de 30,2\,dB) (Sección~\ref{sec:mt_microstrip}).
+    \item \textbf{Elección del sustrato.} Las pérdidas de línea a 435\,MHz van de 0,79\,dB/m a 3,31\,dB/m entre todos los casos de la Tabla~\ref{tab:perdidas_microstrip}, es decir, de 0,04\,dB a 0,17\,dB para una pista de 5\,cm. Por eso el sustrato se elige más por la estabilidad de $\varepsilon_r$, el comportamiento térmico, la desgasificación y la disponibilidad que por la pérdida de la pista (Tablas~\ref{tab:perdidas_microstrip} y \ref{tab:fr4_rogers}).
+    \item \textbf{Vías de masa.} Una vía de 0,3\,mm en una placa de 1,6\,mm tiene unos 1,3\,nH y una reactancia de 3,6\,$\Omega$ a 435\,MHz; hay que poner varias vías junto a cada terminal de masa de RF (Sección~\ref{sec:mt_vias_masa}).
+    \item \textbf{Costura de masas.} Con una CPWG o con masas laterales anchas, las vías de costura deben tener un paso menor que $\lambda_g/20$ (unos 20\,mm); en una CPWG de 50\,$\Omega$ las brechas de entre 0,06\,mm y 0,12\,mm están en el límite de lo que muchos fabricantes garantizan (Sección~\ref{sec:mt_cpwg}).
+    \item \textbf{Calificación y materiales.} Si se busca calificar la placa, las normas de referencia son la ECSS-Q-ST-70-60C y la IPC-6012FS (Sección~\ref{sec:mt_normas_pcb}); hay que evitar los acabados de estaño puro (Sección~\ref{sec:mt_entorno_espacial}).
+\end{itemize}
+
+
+\section{Compatibilidad electromagnética}
+\label{sec:pcb_emc}
+
+\subsection{Consideraciones de partida}
+\label{sec:mm_sint_emc}
+
+\begin{itemize}
+    \item \textbf{El material no limita.} Una lámina de cobre o aluminio de 0,2\,mm da cientos de decibeles de absorción a 435\,MHz; lo que limita son las aberturas y las costuras (Tabla~\ref{tab:blindaje_lamina} y Sección~\ref{sec:mt_aberturas}).
+    \item \textbf{Vallado de vías.} Un paso de $\lambda/20$ (unos 34\,mm a 435\,MHz) da apenas 20\,dB; con 5\,mm se llega a 36,8\,dB y con 2\,mm, a 44,7\,dB. A 870\,MHz, el segundo armónico, los valores son menores (Tabla~\ref{tab:vallado_vias}).
+    \item \textbf{Aislación entre etapas.} Hace falta $I > G +$ margen: con una ganancia de 20\,dB y un margen de 10\,dB, la aislación necesaria es de 30\,dB. Una fuente divulgativa estima una aislación natural de 30\,dB a 50\,dB para etapas separadas por más de 20\,mm, que debe confirmarse con simulación o medición (Sección~\ref{sec:mt_aislacion}).
+    \item \textbf{Carcasa y líneas de continua.} La carcasa debe evitar el estaño puro (por ejemplo, de alpaca), filtrar las líneas de alimentación y control que la atraviesan, no ser el único camino de calor y usar juntas con TML y CVCM aceptables (Sección~\ref{sec:mt_blindaje_placa}).
+    \item \textbf{Armónicos y espurias.} El filtro de salida debe atenuar los armónicos del amplificador. La UIT fija para las estaciones espaciales un nivel de $-13$\,dBm por emisión no esencial a estas potencias (Sección~\ref{sec:mt_emisiones}); los requisitos de EMC adicionales dependerán del proveedor de lanzamiento y de la licencia de frecuencias (Secciones~\ref{sec:mt_emc_normas} y \ref{sec:mt_cds_operativas}).
+\end{itemize}
+
+
+\section{Gestión térmica}
+\label{sec:pcb_termica}
+
+\subsection{Consideraciones de partida}
+\label{sec:mm_sint_termica}
+
+\begin{itemize}
+    \item \textbf{El calor sale por conducción.} En vacío no hay convección, y la radiación interna (unos 0,095\,W/K para toda la placa con emisividad de 0,9) solo redistribuye calor dentro del satélite (Sección~\ref{sec:mt_radiacion_conduccion}).
+    \item \textbf{Vías térmicas.} El cobre reparte el calor en el plano de la placa (de 17,3 a 68,1\,W/(m\,K)) pero no lo pasa en espesor (cerca de 0,4\,W/(m\,K)) (Tabla~\ref{tab:k_equivalente}). Bajo el \emph{pad} térmico del amplificador se recomiendan entre cinco y nueve vías de 0,33\,mm o menos, con conexión continua al plano; nueve vías bajan la resistencia térmica bajo un \emph{pad} de $5\,\text{mm} \times 5\,\text{mm}$ de 183\,K/W a 19\,K/W (Figura~\ref{fig:vias_rtermica}).
+    \item \textbf{Separadores.} Los cuatro separadores de la pila conducen entre 0,16\,W/K y 0,26\,W/K, lo que da un salto de temperatura de 7,7\,K a 12,5\,K entre placa y estructura para una disipación de ejemplo de 2\,W. Las uniones atornilladas dominan la resistencia, por lo que importan el par de apriete y las superficies de contacto (Tabla~\ref{tab:separadores}).
+    \item \textbf{Materiales de interfaz.} En un ensayo de Goddard, los materiales de interfaz mejoraron la conductancia de una unión atornillada entre 1,2 y 28 veces según el material; deben cumplir además el criterio de desgasificación (Sección~\ref{sec:mt_camino_estructura}).
+\end{itemize}
+
+
+\section{Modelo tridimensional y validación virtual}
+\label{sec:pcb_3d}

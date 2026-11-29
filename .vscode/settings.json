@@ -1,0 +1,27 @@
+{
+    "latex-workshop.latex.recipes": [
+        {
+            "name": "latexmk (pdflatex + biber)",
+            "tools": ["latexmk"]
+        }
+    ],
+    "latex-workshop.latex.tools": [
+        {
+            "name": "latexmk",
+            "command": "latexmk",
+            "args": ["-pdf", "-synctex=1", "-interaction=nonstopmode", "-file-line-error", "%DOC%"],
+            "env": {}
+        }
+    ],
+    "latex-workshop.latex.recipe.default": "first",
+    "latex-workshop.latex.rootFile.useSubFile": false,
+    "latex-workshop.latex.autoBuild.run": "onSave",
+    "latex-workshop.latex.clean.fileTypes": [
+        "*.aux", "*.bbl", "*.bcf", "*.blg", "*.fdb_latexmk", "*.fls", "*.lof",
+        "*.log", "*.lot", "*.out", "*.run.xml", "*.synctex.gz", "*.toc", "*-blx.bib"
+    ],
+    "latex-workshop.view.pdf.viewer": "tab",
+    "files.encoding": "utf8",
+    "editor.wordWrap": "on",
+    "cSpell.language": "es,en"
+}

@@ -1,0 +1,210 @@
+% =============================================================================
+% Capítulo 4: Redes de adaptación, filtros, polarización y estabilidad
+% Origen: PS Monja, Secciones 7, 8 (parte) y 9.
+% =============================================================================
+\chapter{Redes de adaptación, filtros, polarización y estabilidad}
+\label{cap:mt_redes}
+
+Este capítulo trata los circuitos pasivos y de polarización que rodean a los transistores de una cadena de amplificación. La Sección~\ref{sec:mt_adaptacion} presenta las redes de adaptación de impedancia con elementos concentrados y su diseño sobre la Carta de Smith. La Sección~\ref{sec:mt_filtros} resume los límites de emisiones no deseadas, las respuestas de filtro prototipo, las pérdidas de inserción y las tecnologías de filtros disponibles en UHF. La Sección~\ref{sec:mt_polarizacion} trata la polarización en continua, los inyectores de RF y los criterios y técnicas de estabilidad.
+
+\section{Redes de adaptación de impedancia}
+\label{sec:mt_adaptacion}
+\subsection{Necesidad de la adaptación}
+\label{sec:mt_adaptacion_necesidad}
+
+Las redes de adaptación son necesarias cuando las impedancias de fuente y de carga difieren o contienen una reactancia apreciable, como ocurre con transistores, antenas y osciladores \cite{anu_matching}. En la cadena de este proyecto la impedancia de referencia es de 50\,$\Omega$, tanto a la salida de la etapa de mezclado como en la carga \cite{sat}. Los transistores LDMOS presentan impedancias de entrada y de salida bajas \cite{baker_gan}, por lo que se necesitan redes que transformen esos valores a 50\,$\Omega$ en la entrada del \emph{driver}, entre etapas y a la salida del PA.
+
+Una red de adaptación funciona en torno a una frecuencia, aunque puede diseñarse para cubrir una banda \cite{anu_matching}. En este proyecto la banda necesaria es angosta: el segmento de 435--438\,MHz (Sección~\ref{sec:mt_frecuencias}) y, dentro de él, una ventana de 20 a 30\,kHz para un transpondedor lineal (Tabla~\ref{tab:misiones}).
+\subsection{Red en L}
+\label{sec:mt_red_l}
+
+La red en L, de dos elementos reactivos, es el punto de partida del diseño con elementos concentrados. El elemento en paralelo se ubica del lado de la resistencia mayor y el elemento en serie del lado de la menor \cite{anu_matching}. Para transformar una resistencia mayor $R_H$ en una menor $R_B$, el factor de calidad de la red queda fijado por la relación de resistencias \cite{anu_matching, rfe_lmatch}:
+\begin{equation}
+    Q = \sqrt{\frac{R_H}{R_B} - 1},
+    \label{eq:q_red_l}
+\end{equation}
+y el ancho de banda resulta del orden de $f_0/Q$ \cite{rfe_lmatch}. Por lo tanto, en una red en L no es posible elegir el ancho de banda de manera independiente de la relación de transformación \cite{rfe_lmatch}.
+
+En la configuración pasabajos, con una inductancia en serie y un capacitor en paralelo, las reactancias resultan $X_s = Q\,R_B$ y $X_p = R_H/Q$ \cite{rfe_lmatch}, de donde se obtienen
+\begin{equation}
+    L = \frac{X_s}{2\pi f_0}, \qquad C = \frac{1}{2\pi f_0 X_p}.
+    \label{eq:lc_red_l}
+\end{equation}
+El desarrollo general para elementos concentrados se encuentra en \cite{pozar2011}.
+
+\subsubsection{Ejemplo ilustrativo}
+
+Se transforma una resistencia hipotética de 5\,$\Omega$ a 50\,$\Omega$ en 435\,MHz. Con la ecuación~\eqref{eq:q_red_l}, $Q = 3$; las reactancias son $X_s = 15\,\Omega$ y $X_p = 16{,}7\,\Omega$, y con la ecuación~\eqref{eq:lc_red_l} resultan $L \approx 5{,}5$\,nH y $C \approx 22$\,pF (cálculo propio). El ancho de banda estimado es del orden de 145\,MHz, muy superior a los 3\,MHz del segmento de aficionados por satélite. El valor de 5\,$\Omega$ es solo ilustrativo: las impedancias reales de gran señal deben tomarse de la hoja de datos del transistor elegido (Sección~\ref{sec:mt_adaptacion_practica}).
+\subsection{Redes en \texorpdfstring{$\pi$}{π} y en T}
+\label{sec:mt_red_pi_t}
+
+Cuando se necesita fijar el factor de calidad de manera independiente de la relación de impedancias, se usan redes de tres elementos, en $\pi$ o en T \cite{anu_matching, rfe_lmatch}. Ambas pueden interpretarse como dos redes en L enfrentadas que pasan por una resistencia virtual intermedia: en la red en $\pi$ esa resistencia es menor que las de fuente y carga, y en la red en T es mayor que ambas \cite{anu_matching}. En la red en $\pi$, cuanto menor es la impedancia virtual, mayor es el $Q$ y más angosto el ancho de banda \cite{rfe_smith_matching}. Estas redes solo permiten aumentar el $Q$ respecto de la red en L equivalente \cite{arar_tpi}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics{marco_teorico/redes_l_pi_t.pdf}
+    \caption[Redes de adaptación en L, en $\pi$ y en T.]{Redes de adaptación con elementos concentrados en su configuración pasabajos: (a) red en L de dos elementos, con el elemento serie del lado de la resistencia menor $R_B$ y el elemento en paralelo del lado de la mayor $R_H$; (b) red en $\pi$ y (c) red en T, de tres elementos, equivalentes a dos redes en L enfrentadas a través de una resistencia virtual intermedia (Fuente: Propia, a partir de \cite{anu_matching, rfe_lmatch})}
+    \label{fig:redes_l_pi_t}
+\end{figure}
+
+Un $Q$ mayor da más selectividad, pero también más pérdidas y más sensibilidad a las tolerancias de los componentes, por lo que se recomienda el $Q$ mínimo compatible con la aplicación \cite{rfe_smith_matching}. En el contexto de un amplificador de potencia, las redes $\pi$ y T en configuración pasabajos (Figura~\ref{fig:redes_l_pi_t}) tienen una ventaja adicional: transforman la impedancia y atenúan simultáneamente los armónicos \cite{rfe_smith_matching}. Esta propiedad es especialmente útil a la salida del PA, donde el diseño prevé un filtro de supresión de armónicos \cite{sat}, y donde el segundo y el tercer armónico caen en torno a 870 y 1305\,MHz (Sección~\ref{sec:mt_armonicos}). La Tabla~\ref{tab:topologias} compara las tres topologías.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{c c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+        \toprule
+        Topología & Elementos & Control del $Q$ & Características \\
+        \midrule
+        L & 2 & No: queda fijado por $R_H/R_B$ \cite{rfe_lmatch} & Punto de partida del diseño; menor $Q$ posible para una transformación dada \cite{arar_tpi} \\
+        $\pi$ & 3 & Sí, mediante la resistencia virtual, menor que las de fuente y carga \cite{anu_matching} & En forma pasabajos atenúa armónicos \cite{rfe_smith_matching} \\
+        T & 3 & Sí, mediante la resistencia virtual, mayor que las de fuente y carga \cite{anu_matching} & En forma pasabajos atenúa armónicos \cite{rfe_smith_matching} \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Comparación de topologías de adaptación con elementos concentrados (Fuente: Propia, a partir de las fuentes indicadas en la tabla)}
+    \label{tab:topologias}
+\end{table}
+\subsection{Diseño sobre la Carta de Smith}
+\label{sec:mt_smith}
+
+La Carta de Smith (Figura~\ref{fig:carta_smith}) permite diseñar las redes de adaptación de manera gráfica.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{marco_teorico/carta_smith.png}
+    \caption[Carta de Smith.]{Carta de Smith (Fuente: denki-sim.blog \cite{usimmics_smith})}
+    \label{fig:carta_smith}
+\end{figure}
+
+Un elemento en serie modifica solo la reactancia, por lo que desplaza la impedancia sobre una circunferencia de resistencia constante: en sentido horario si es una inductancia y antihorario si es un capacitor \cite{rfe_series_shunt}. Un elemento en paralelo modifica solo la susceptancia y desplaza la impedancia sobre una circunferencia de conductancia constante \cite{rfe_series_shunt}. El procedimiento consiste en ubicar la impedancia de carga sobre la carta y aplicar elementos en serie y en paralelo en secuencia, trazando una trayectoria hacia el centro de la carta, que corresponde a la impedancia de referencia de 50\,$\Omega$ \cite{pozar2011}.
+\subsection{Consideraciones prácticas}
+\label{sec:mt_adaptacion_practica}
+
+\begin{itemize}
+    \item \textbf{Pérdidas:} una red de adaptación no es gratuita: la resistencia serie de los inductores y la resistencia equivalente de los capacitores introducen pérdidas \cite{rfe_lmatch}. El $Q$ de los componentes debe ser muy superior al $Q$ cargado de la red; por ejemplo, para mantener las pérdidas por debajo de 0,5\,dB con un $Q$ cargado de 10 se recomienda un $Q$ de componente de al menos 50, y preferentemente mayor que 100 \cite{rfe_smith_matching}. En un amplificador con restricción de energía, esas pérdidas reducen directamente la potencia útil y la eficiencia.
+    \item \textbf{Modelos de los componentes:} los inductores tienen capacidad parásita y los capacitores inductancia serie; se recomienda diseñar con los modelos o parámetros S del fabricante en lugar de valores ideales \cite{rfe_lmatch}.
+    \item \textbf{Plano de referencia:} los tramos de línea de transmisión entre la red y el dispositivo rotan la impedancia sobre la Carta de Smith \cite{pozar2011}, por lo que la impedancia del transistor debe referirse al plano en el que efectivamente se conecta la red. Esto es crítico en el diseño del PCB.
+    \item \textbf{Adaptación de potencia:} los parámetros S describen el comportamiento de pequeña señal y no representan adecuadamente un amplificador que opera cerca de la compresión \cite{rs_loadpull}. Para la salida del PA se utilizan las impedancias de carga óptimas de gran señal, que se obtienen con la técnica de \emph{load-pull}: se varían las impedancias presentadas al dispositivo y se miden la potencia de salida, la ganancia y la eficiencia \cite{rs_loadpull}. Los parámetros S, en cambio, se usan para el análisis de estabilidad (Sección~\ref{sec:mt_estabilidad}). La Figura~\ref{fig:parametros_s} resume su definición.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics{marco_teorico/parametros_s.pdf}
+    \caption[Definición de los parámetros S de una red de dos puertos.]{Definición de los parámetros S de una red de dos puertos. $a_1$ y $a_2$ son las ondas incidentes y $b_1$ y $b_2$ las ondas salientes en cada puerto; cada parámetro se define con el otro puerto terminado en una carga adaptada, de modo que no haya onda incidente en él. $S_{11}$ y $S_{22}$ son coeficientes de reflexión, y $S_{21}$ y $S_{12}$ son transmisiones directa e inversa (Fuente: Propia, a partir de \cite{pozar2011})}
+    \label{fig:parametros_s}
+\end{figure}
+
+\section{Filtros de RF}
+\label{sec:mt_filtros}
+
+\subsection{Límites de emisiones no deseadas}
+\label{sec:mt_emisiones}
+
+El Apéndice~3 del Reglamento de Radiocomunicaciones de la UIT fija los niveles máximos de las emisiones en el dominio de las no esenciales (\emph{spurious domain}), que comienza normalmente a 2,5 veces el ancho de banda necesario a cada lado de la frecuencia central de la emisión \cite{uit_rr_ap3}. Los armónicos de la portadora caen en ese dominio. Para las estaciones espaciales, la atenuación respecto de la potencia media entregada a la línea de transmisión de la antena debe ser de $43 + 10\log_{10} P$ (con $P$ en vatios) o de 60\,dBc, el valor que resulte menos exigente, medida en un ancho de banda de referencia de 4\,kHz \cite{uit_rr_ap3}.
+
+\subsection{Respuestas de filtro prototipo}
+\label{sec:mt_prototipos}
+
+El diseño clásico de filtros de elementos concentrados parte de un prototipo pasabajos normalizado, definido por un conjunto de coeficientes $g_k$, que luego se escala en impedancia y en frecuencia y, si corresponde, se transforma en pasabanda \cite{pozar2011}. Las respuestas más utilizadas son:
+
+\begin{itemize}
+    \item \textbf{Butterworth (máximamente plana):} no tiene ondulación en la banda de paso, pero su transición hacia la banda de rechazo es relativamente lenta \cite{steer_filters}. Su atenuación, con la frecuencia de corte $f_c$ definida en $-3$\,dB, es
+    \begin{equation}
+        A(f) = 10\log_{10}\left[1 + \left(\frac{f}{f_c}\right)^{2N}\right],
+        \label{eq:butterworth}
+    \end{equation}
+    donde $N$ es el orden del filtro \cite{pozar2011}.
+    \item \textbf{Chebyshev (equiondulada):} admite una ondulación acotada en la banda de paso a cambio de una transición más rápida hacia la banda de rechazo \cite{steer_filters}. Con $f_c$ definida en el borde de la banda de ondulación, su atenuación fuera de banda es
+    \begin{equation}
+        A(f) = 10\log_{10}\left[1 + \varepsilon^2 \cosh^2\!\left(N \operatorname{arccosh}\frac{f}{f_c}\right)\right], \qquad \varepsilon^2 = 10^{R_\text{dB}/10} - 1,
+        \label{eq:chebyshev}
+    \end{equation}
+    donde $R_\text{dB}$ es la ondulación en dB \cite{pozar2011}. Se prefieren los órdenes impares, porque con ellos las resistencias de fuente y de carga resultan iguales \cite{steer_filters}.
+    \item \textbf{Elíptica (Cauer):} agrega ceros de transmisión en la banda de rechazo, lo que permite ubicar una atenuación muy alta en frecuencias específicas, por ejemplo en el segundo armónico \cite{wetherhold1999}. A cambio, requiere más elementos que un Chebyshev del mismo orden \cite{wetherhold1999}.
+\end{itemize}
+
+Una vez elegido el prototipo, los elementos de un filtro pasabajos con impedancia de referencia $R_0$ y frecuencia de corte $f_c$ se obtienen como \cite{pozar2011}
+\begin{equation}
+    L_k = \frac{g_k R_0}{2\pi f_c}, \qquad C_k = \frac{g_k}{2\pi f_c R_0}.
+    \label{eq:escalado_lc}
+\end{equation}
+
+\subsection{Pérdidas de inserción de un filtro de resonadores acoplados}
+\label{sec:mt_perdida_resonadores}
+
+El factor que limita a un filtro pasabanda angosto es la pérdida de inserción, que crece cuando el ancho de banda relativo disminuye o cuando el factor de calidad sin carga $Q_u$ de los resonadores es bajo. Para un filtro de resonadores acoplados, la pérdida en el centro de la banda puede estimarse como \cite{matthaei1964}
+\begin{equation}
+    \mathrm{IL} \approx \frac{4{,}343}{\Delta\,Q_u} \sum_{k=1}^{N} g_k\ \text{dB}, \qquad \Delta = \frac{\mathrm{BW}}{f_0}.
+    \label{eq:perdida_insercion}
+\end{equation}
+
+\subsection{Tecnologías de filtros pasabanda en UHF}
+\label{sec:mt_tecnologias_filtros}
+
+\begin{itemize}
+    \item \textbf{Elementos concentrados (LC):} son la opción más simple y se diseñan directamente con la ecuación~\eqref{eq:escalado_lc} y la transformación a pasabanda. Su limitación es el $Q_u$ de los inductores, que obliga a anchos de banda relativamente amplios (ecuación~\eqref{eq:perdida_insercion}).
+    \item \textbf{Resonadores helicoidales:} son resonadores compactos y de bajo costo para la banda de UHF, con un $Q_u$ mayor que el de las líneas de tipo \emph{stripline} \cite{lammers1976}. En un estudio de filtros helicoidales sintonizables entre unos 300 y 1250\,MHz se midieron valores de $Q_u$ de 750 a 1200 \cite{lammers1976}. El diagrama de bloques de FUNcube incluye un filtro helicoidal en la entrada del receptor \cite{weggelaar_funcube}. Su desventaja es el volumen, que en una placa PC/104 debe evaluarse junto con el diseño mecánico.
+    \item \textbf{Filtros de onda acústica superficial (SAW):} ofrecen alta selectividad en un encapsulado SMD pequeño. Existen filtros comerciales centrados en 435\,MHz; por ejemplo, el SF2446E de Akoustis-RFMi tiene 23\,MHz de ancho de banda y 1,9\,dB de pérdida de inserción \cite{akoustis_sf2446e}. Como el filtro de entrada trabaja con señales de bajo nivel, es la ubicación natural para este tipo de componente, aunque su potencia admisible y su comportamiento en temperatura deben verificarse en la hoja de datos.
+    \item \textbf{Resonadores cerámicos coaxiales:} utilizan cerámicas de alta permitividad para obtener un $Q_u$ elevado. A modo de ejemplo de la tecnología, un filtro comercial de 403 a 430\,MHz presenta 1,1\,dB de pérdida típica y admite 20\,W, aunque en un módulo de $51 \times 51 \times 19$\,mm con conectores \cite{minicircuits_zcbp6}. Existen versiones de montaje superficial, cuyo tamaño y banda deben evaluarse para este proyecto.
+\end{itemize}
+
+% NOTA: aquí se usa ε_e ≈ 3,3 (λ/4 ≈ 95 mm); en la Sección de layout se usa
+% ε_e = 3,08 (λg/4 ≈ 98 mm). Unificar cuando se defina el apilado real.
+Las líneas de transmisión, en cambio, resultan poco prácticas como resonadores en esta banda: un cuarto de longitud de onda en microstrip sobre FR-4 mide unos 95\,mm a 435\,MHz (Sección~\ref{sec:mt_polarizacion_red}; véase también la Sección~\ref{sec:mt_layout_vhf}).
+
+\section{Polarización en continua, inyectores de RF y estabilidad}
+\label{sec:mt_polarizacion}
+\subsection{Rol de la polarización}
+\label{sec:mt_polarizacion_rol}
+
+El punto de polarización determina el ángulo de conducción y, con él, la clase de operación del amplificador y el compromiso entre linealidad, eficiencia y potencia de salida (Sección~\ref{sec:mt_clases}) \cite{cripps2006}. Dado que en este proyecto se descarta la clase C por recomendación de los docentes y se busca la máxima linealidad con bajo consumo, la polarización deberá ubicarse en clase A o AB.
+
+Dentro de la clase AB, el punto exacto de polarización tiene un efecto directo sobre la intermodulación. Polarizar más cerca de la clase B reduce los productos de orden bajo pero aumenta los de orden superior, y existe un punto de polarización en el que los productos de tercer y quinto orden se igualan, que permite mejorar entre 2 y 5\,dB las lecturas de intermodulación de orden bajo \cite{granberg_eb38}. Las etapas excitadoras, en cambio, pueden polarizarse en clase A, porque su eficiencia tiene menos peso en el consumo total \cite{granberg_eb38}.
+
+El costo de la linealidad es la corriente de reposo, que se consume aun sin señal. Como referencia, la hoja de datos del RD02MUS1 especifica sus ensayos con una corriente de reposo de 200\,mA a 7,2\,V \cite{mitsubishi_rd02mus1}, lo que equivale a unos 1,4\,W de consumo estático (cálculo propio). Ese valor es del orden de la potencia total disponible en un CubeSat 1U \cite{arnold2012}, por lo que la corriente de reposo es un parámetro de diseño de primer orden y no un detalle de ajuste. Además, el transpondedor debería poder apagar la polarización del PA cuando no está en uso, en línea con la operación por períodos de las misiones relevadas (Sección~\ref{sec:mt_misiones}).
+\subsection{Estructura de la red de polarización}
+\label{sec:mt_polarizacion_red}
+
+La polarización puede inyectarse mediante inductores de choque de RF y capacitores de bloqueo de continua, o a través de los propios elementos de la red de adaptación, por ejemplo un inductor en paralelo conectado al dispositivo cuyo extremo a masa se desacopla con un capacitor \cite{long_bias}. Cuando es posible, se prefiere la segunda opción \cite{long_bias}. Una alternativa es una línea de alta impedancia de un cuarto de longitud de onda, que transforma el cortocircuito del desacople en un circuito abierto a la frecuencia de operación y cortocircuita los armónicos pares \cite{long_bias}; en 435\,MHz esa línea mide unos 95\,mm en microstrip sobre FR-4 con una permitividad efectiva de 3,3 (cálculo propio), una longitud comparable con el lado de una placa de CubeSat. Por debajo de 5\,GHz se recomiendan como choque inductores de chip o bobinados \cite{rfe_bias_mmic}.
+
+Los requisitos generales de una red de polarización, formulados para amplificadores MMIC pero aplicables en lo esencial a cualquier etapa, son \cite{rfe_bias_mmic}:
+
+\begin{itemize}
+    \item presentar baja impedancia en continua y alta impedancia, idealmente un circuito abierto, a la frecuencia de RF;
+    \item desacoplar con varios capacitores de distinto valor en paralelo (por ejemplo, de 1\,pF a 100\,nF) para obtener un filtrado de banda ancha;
+    \item agregar una resistencia en serie de 5 a 50\,$\Omega$ en la alimentación para suprimir oscilaciones de baja frecuencia;
+    \item ubicar el primer capacitor de desacople lo más cerca posible del terminal de alimentación del dispositivo.
+\end{itemize}
+
+Los capacitores de desacople de alta frecuencia deben ser cerámicos de chip con muy baja inductancia serie, y esa inductancia forma parte de la red de adaptación; los capacitores de tantalio o electrolíticos solo sirven para el desacople de baja frecuencia \cite{long_bias}.
+
+Un modo de falla frecuente es una resonancia de alto $Q$ entre la inductancia del choque y la capacidad de desacople, capaz de producir oscilación en una frecuencia específica \cite{rfe_bias_mmic}. Los inductores de choque tienen siempre resonancias propias, por lo que deben modelarse con un circuito equivalente completo \cite{long_bias}, y se recomienda simular la impedancia de toda la red de polarización (choque, capacitores y pistas) en función de la frecuencia, agregando amortiguamiento resistivo en las resonancias \cite{rfe_bias_mmic}. Si la polarización es activa, por ejemplo con un lazo que estabiliza la corriente de reposo, ese lazo es en sí mismo un sistema realimentado que debe tener margen de fase suficiente \cite{long_bias}.
+
+\subsubsection{Tensión de drenador y desadaptación}
+
+En operación clase AB la tensión de pico en el drenador es aproximadamente el doble de la tensión de alimentación, y con una carga desadaptada puede llegar a tres o cuatro veces ese valor \cite{rfe_breakdown}. La tensión de alimentación elegida debe dejar margen respecto de la tensión de ruptura del dispositivo, en especial porque la impedancia de la antena del satélite no está garantizada en todas las condiciones.
+\subsection{Estabilidad del amplificador}
+\label{sec:mt_estabilidad}
+
+El análisis de estabilidad es el primer paso del diseño de cualquier amplificador: antes de ocuparse de la ganancia o la potencia, debe asegurarse que no oscile \cite{rfe_stability}. En un transpondedor, una oscilación se traduciría además en emisiones no deseadas en la banda de aficionados por satélite.
+
+\subsubsection{Criterios de estabilidad}
+
+A partir de los parámetros S del transistor a un punto de polarización y una frecuencia dados, el factor de Rollett es \cite{rfe_stability}
+\begin{equation}
+    K = \frac{1 - |S_{11}|^2 - |S_{22}|^2 + |\Delta|^2}{2\,|S_{12}|\,|S_{21}|}, \qquad \Delta = S_{11}S_{22} - S_{12}S_{21}.
+    \label{eq:rollett}
+\end{equation}
+La estabilidad incondicional requiere $K > 1$ y $|\Delta| < 1$ simultáneamente \cite{rfe_stability, gonzalez1996}. Alternativamente, el parámetro $\mu$ de Edwards y Sinsky resume la condición en una sola desigualdad ($\mu > 1$), y un valor mayor indica más margen de estabilidad \cite{rfe_stability, rfe_aux_stability}. Si el amplificador es solo condicionalmente estable, los círculos de estabilidad dibujados sobre la Carta de Smith separan las impedancias de fuente y de carga estables de las inestables, y las redes de adaptación deben mantenerse en la región estable en toda la banda \cite{rfe_aux_stability}.
+
+\subsubsection{Estabilidad en todo el espectro}
+
+Un amplificador estable en su frecuencia de diseño puede oscilar en otras frecuencias: la ganancia del transistor es mayor a baja frecuencia, y los parásitos del encapsulado pueden crear caminos de realimentación \cite{rfe_stability}. Por eso la estabilidad debe analizarse desde continua hasta frecuencias bastante superiores a la de operación \cite{rfe_stability}. Si la red de polarización o la de adaptación presentan a baja frecuencia una impedancia reactiva que cae en la región inestable, el amplificador oscila en esa frecuencia \cite{rfe_aux_stability}.
+
+\subsubsection{Técnicas de estabilización}
+
+Las técnicas habituales son la carga resistiva (resistencia en paralelo en la entrada o en serie en la salida), la realimentación serie mediante degeneración de fuente, que además mejora la linealidad, la neutralización, que solo funciona en una banda angosta, y las redes RC que cargan al amplificador únicamente a baja frecuencia \cite{rfe_stability}. A ellas se suman el desacople de la polarización en todas las frecuencias en las que el transistor tiene ganancia, con desacople independiente para cada etapa en amplificadores de varias etapas, y el aislamiento físico entre etapas \cite{rfe_oscillation} (Sección~\ref{sec:mt_aislacion}). Toda resistencia agregada con fines de estabilidad reduce la ganancia o la eficiencia \cite{rfe_stability}, un costo que debe evaluarse frente a la restricción de consumo.
+\subsection{Detección de oscilaciones en el laboratorio}
+\label{sec:mt_oscilaciones}
+
+Una oscilación se identifica con el analizador de espectro, y su frecuencia orienta la búsqueda de la causa \cite{rfe_oscillation}. Si coincide con una resonancia conocida, como la de la red de polarización, el origen es probablemente ese; una oscilación de baja frecuencia suele deberse a realimentación a través de las líneas de alimentación mal desacopladas o a una oscilación paramétrica, y una alejada de la frecuencia de diseño suele deberse a la ganancia fuera de banda del transistor \cite{rfe_oscillation}. El analizador de espectro es parte del instrumental previsto en el plan del proyecto \cite{sat}.

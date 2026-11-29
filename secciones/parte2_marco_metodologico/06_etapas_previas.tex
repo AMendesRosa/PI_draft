@@ -1,0 +1,61 @@
+% =============================================================================
+% Capítulo 6: Relevamiento de las etapas previas del transponder
+% Objetivo específico 2 de la SAT. Contenido inicial: PS Monja, Sección 3.
+% =============================================================================
+\chapter{Relevamiento de las etapas previas del transponder}
+\label{cap:etapas_previas}
+
+Este capítulo describe la etapa receptora, el oscilador local y el mezclador que diseña el Proyecto Integrador previo, y define la interfaz entre esa etapa y la cadena de amplificación de este trabajo. Se presentan la arquitectura de la cadena de salida, las condiciones de la señal que entrega el mezclador, la estrategia de control del nivel de excitación y los datos que todavía deben acordarse con los responsables de la etapa previa.
+
+\section{Arquitectura del transponder y de la cadena de salida}
+\label{sec:previo_arquitectura}
+
+El transpondedor completo se obtiene de la unión de dos proyectos. El Proyecto Integrador previo diseña la etapa receptora, el oscilador local y el mezclador, mientras que el presente trabajo abarca la cadena de salida \cite{sat}. La señal que entrega el mezclador debe ser acondicionada, filtrada y amplificada hasta el nivel de potencia requerido para el enlace descendente, y luego entregada a la antena sobre una impedancia de 50\,$\Omega$ \cite{sat}. La cadena propuesta se compone de los bloques siguientes \cite{sat}:
+
+\begin{enumerate}
+    \item Un filtro pasabanda de entrada, destinado a atenuar los productos de intermodulación y las frecuencias espurias generadas durante el mezclado.
+    \item Una etapa excitadora (\emph{driver}) y un amplificador de potencia (PA).
+    \item Redes de adaptación de impedancia entre etapas y, a la salida del PA, un filtro pasabajos o pasabanda para suprimir armónicos.
+\end{enumerate}
+
+Esta sección analiza qué condiciones debe cumplir la interfaz entre el mezclador y el primer bloque de la cadena para que los requisitos del proyecto sean alcanzables. Como el diseño de la etapa de mezclado todavía está en desarrollo, varios parámetros de la interfaz se plantean como incógnitas, que se resumen en la Sección~\ref{sec:mm_datos_previo}.
+
+\section{Interfaz eléctrica a la salida del mezclador}
+\label{sec:previo_interfaz}
+% Impedancia, conector, niveles de continua, alimentaciones disponibles.
+
+\section{Condiciones de señal a la salida del mezclador}
+\label{sec:previo_senal}
+% Frecuencia, banda ocupada, nivel (Pmix), espurias y fuga del oscilador local.
+
+Esto justifica el filtro pasabanda de entrada previsto en el diseño \cite{sat}: su función es presentar a la cadena amplificadora únicamente la señal de interés, lo que repercute directamente en la linealidad que se le exige al \emph{driver} y al PA. La selectividad requerida del filtro depende del nivel y de la separación en frecuencia de las espurias del mezclador, datos que deben tomarse del diseño de la etapa anterior (Tabla~\ref{tab:datos_previo}).
+
+\section{Control del nivel de excitación}
+\label{sec:mm_control_nivel}
+
+En un transpondedor lineal el nivel de la señal que llega al mezclador no es constante: depende de cuántas estaciones transmiten en la ventana de subida y con qué potencia. Si ese nivel se trasladara sin control a la cadena de salida, el amplificador podría llevarse a la compresión y generar productos de intermodulación sobre las demás señales de la ventana. El transpondedor de FUNcube resuelve este problema con un amplificador de ganancia variable en la frecuencia intermedia, controlado por un detector ubicado en la placa del amplificador de potencia (bloque azul claro de la Figura~\ref{fig:funcube_bloques}) \cite{weggelaar_funcube}. Para este proyecto, se debe definir si el control de nivel se realiza en la etapa de mezclado, en la cadena de salida o en ambas, y en qué punto se mide la potencia que lo realimenta. Es una decisión que involucra a los dos proyectos y que debe acordarse con los responsables de la etapa de mezclado.
+
+\section{Datos a relevar del proyecto previo}
+\label{sec:mm_datos_previo}
+\label{sec:previo_pendientes}
+
+La Tabla~\ref{tab:datos_previo} resume los parámetros de la salida del mezclador que condicionan el diseño. A la fecha de redacción, el único dato confirmado es la impedancia de salida de 50\,$\Omega$; los demás quedan como incógnitas a definir en conjunto con los responsables de la etapa de mezclado.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X c}
+        \toprule
+        Parámetro & Uso en el diseño & Estado \\
+        \midrule
+        Impedancia de salida & Define la adaptación entre el mezclador y el filtro o el \emph{driver}. & 50\,$\Omega$ \\
+        Frecuencia de salida y banda ocupada & Define la banda de paso del filtro de entrada y de las redes de adaptación. & Incógnita \\
+        Nivel de potencia a la salida ($P_\text{mix}$) & Determina la ganancia total necesaria (ecuación~\eqref{eq:ganancia_total}). & Incógnita \\
+        Frecuencia y nivel de las espurias y del oscilador local & Determina la selectividad requerida en el filtro pasabanda de entrada. & Incógnita \\
+        Tipo de transpondedor (lineal o FM) & Condiciona la clase de operación y el \emph{back-off} (Secciones~\ref{sec:mt_clases} y \ref{sec:mt_gran_senal}). & Incógnita \\
+        Control de nivel (AGC o ALC) & Define dónde se regula la excitación del amplificador (Sección~\ref{sec:mm_control_nivel}). & Incógnita \\
+        Tensiones de alimentación disponibles & Condicionan la tecnología del transistor y la polarización. & Incógnita \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Parámetros de la interfaz con la etapa de mezclado (Fuente: Propia)}
+    \label{tab:datos_previo}
+\end{table}

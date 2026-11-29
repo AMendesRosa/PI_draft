@@ -1,0 +1,93 @@
+% -----------------------------------------------------------------------------
+% Comportamiento a gran señal, compresión e intermodulación.
+% Origen: PS Monja, Sección 5.
+% -----------------------------------------------------------------------------
+\section{Comportamiento a gran señal, compresión e intermodulación}
+\label{sec:mt_gran_senal}
+
+\subsection{Compresión de ganancia y punto de compresión de \texorpdfstring{1\,dB}{1 dB}}
+\label{sec:mt_compresion}
+
+Cuando la amplitud de la señal de entrada crece, el amplificador deja de comportarse linealmente y su ganancia disminuye. El \emph{punto de compresión de 1\,dB} es el nivel en el cual la ganancia cayó 1\,dB respecto de su valor de pequeña señal \cite{kundert_ip3}. Puede expresarse referido a la entrada (iCP$_\text{1dB}$) o a la salida (oCP$_\text{1dB}$, también escrito P$_\text{1dB}$); en transmisores se usa normalmente el valor de salida \cite{kundert_ip3}. A diferencia del punto de intercepción de tercer orden, el punto de compresión se mide directamente y requiere un solo tono \cite{rogers_rfconcepts}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics{marco_teorico/compresion_p1db.pdf}
+    \caption[Compresión de ganancia y punto de compresión de 1\,dB.]{Compresión de ganancia y punto de compresión de 1\,dB. A baja potencia la salida sigue la recta ideal de pendiente 1\,dB/dB; al aumentar la excitación la ganancia cae hasta que la salida se satura (elaboración propia a partir de \cite{kundert_ip3}).}
+    \label{fig:compresion_p1db}
+\end{figure}
+
+Para un transpondedor, el P$_\text{1dB}$ del PA es un límite práctico de la potencia que se puede entregar con linealidad (Figura~\ref{fig:compresion_p1db}). Operar cerca de ese punto exige tolerar distorsión, mientras que operar con \emph{back-off} reduce la eficiencia (Sección~\ref{sec:mt_backoff}).
+
+\subsection{Distorsión por intermodulación}
+\label{sec:mt_imd}
+
+La caracterización habitual de la linealidad se realiza con el ensayo de dos tonos: se aplican dos señales de frecuencias cercanas $f_1$ y $f_2$ y se observan los productos de intermodulación a la salida \cite{rogers_rfconcepts, adi_mt053}. Los productos de segundo orden ($f_1 + f_2$, $f_2 - f_1$) quedan lejos de las señales y pueden filtrarse, pero los de tercer orden aparecen en $2f_1 - f_2$ y $2f_2 - f_1$, muy cerca de las señales originales, y por esa proximidad son difíciles de eliminar por filtrado \cite{rogers_rfconcepts, adi_mt053}. Esto es particularmente relevante en un transpondedor lineal: dentro de su ventana de 20 a 30\,kHz (Tabla~\ref{tab:misiones}) conviven varias señales, y los productos de tercer orden de unas caen sobre los canales de otras.
+
+Los productos de tercer orden crecen 3\,dB por cada 1\,dB que aumenta la señal fundamental, mientras que la fundamental crece 1\,dB por dB \cite{kundert_ip3, adi_mt053}. Si se extrapolan ambas rectas, se cruzan en el punto de intercepción de tercer orden (IP3), que, como surge de una extrapolación, no corresponde a un nivel de operación real \cite{kundert_ip3, adi_mt053}. Conocido el IP3 de salida, el nivel de los productos de tercer orden respecto de cada tono de salida es \cite{kundert_ip3}
+\begin{equation}
+    \mathrm{IMD}_\text{3,dBc} = -2\left(\mathrm{OIP3}_\text{dBm} - P_\text{out,dBm}\right),
+    \label{eq:imd3}
+\end{equation}
+donde $P_\text{out,dBm}$ es la potencia de salida por tono. De la ecuación~\eqref{eq:imd3} se deduce que cada dB que se reduce la potencia de salida mejora en 2\,dB el nivel relativo de los productos de tercer orden.
+
+\subsection{Relación entre el punto de compresión y el IP3}
+\label{sec:mt_p1db_ip3}
+
+Ambas figuras de mérito están relacionadas. Cuando la compresión está dominada por la no linealidad de tercer orden, el punto de compresión de 1\,dB de un solo tono referido a la entrada se ubica aproximadamente 9,6\,dB por debajo del IP3 referido a la entrada \cite{kundert_ip3, rogers_rfconcepts}:
+\begin{equation}
+    \mathrm{iCP}_\text{1dB} \approx \mathrm{IIP3} - 9{,}6\ \text{dB}.
+    \label{eq:p1db_ip3}
+\end{equation}
+
+De aquí se desprenden dos aclaraciones importantes:
+
+\begin{itemize}
+    \item Primero, la relación vale entre magnitudes de entrada; referida a la salida, como $\mathrm{OIP3} = \mathrm{IIP3} + G$ \cite{rogers_rfconcepts} y en el punto de compresión la ganancia es $G - 1$\,dB, resulta $\mathrm{oCP}_\text{1dB} \approx \mathrm{OIP3} - 10{,}6$\,dB (cálculo propio).
+    \item Segundo, con dos tonos la compresión aparece antes: la relación entre las amplitudes de entrada pasa de 9,6\,dB a unos 14,4\,dB \cite{rogers_rfconcepts}. Además, la estimación ignora los términos de orden superior y puede resultar optimista \cite{kundert_ip3}, y estos parámetros varían con la frecuencia \cite{adi_mt053}. Por lo tanto, la ecuación~\eqref{eq:p1db_ip3} sirve para una estimación de primer orden a partir de la hoja de datos de un transistor, pero los valores reales deben verificarse mediante simulación y medición.
+\end{itemize}
+
+Por último, en un amplificador de potencia la no linealidad no se limita a la compresión de la amplitud (conversión AM-AM): la fase de la señal de salida también varía con el nivel de excitación (conversión AM-PM), lo que contribuye a la intermodulación y no queda representado por un modelo de serie de potencias de coeficientes reales \cite{cripps2006}.
+
+\subsection{Ejemplo de dimensionamiento}
+\label{sec:mt_ejemplo_imd}
+
+Para ilustrar cómo se combinan estas relaciones, se considera el requisito de 1\,W PEP de la Sección~\ref{sec:mt_requisitos_partida} con una señal de dos tonos de igual amplitud. Como la PEP es el doble de la potencia media, cada tono tiene 0,25\,W, es decir, 24\,dBm. La Tabla~\ref{tab:ejemplo_imd} estima, con la relación $\mathrm{OIP3} \approx \mathrm{oCP}_\text{1dB} + 10{,}6$\,dB y la ecuación~\eqref{eq:imd3}, el nivel de los productos de tercer orden para tres dispositivos hipotéticos.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{cccc}
+        \toprule
+        oCP$_\text{1dB}$ & Margen respecto de la PEP & OIP3 estimado & IMD$_3$ estimado \\
+        \midrule
+        31\,dBm & 1\,dB & 41,6\,dBm & $-35$\,dBc \\
+        33\,dBm & 3\,dB & 43,6\,dBm & $-39$\,dBc \\
+        35\,dBm & 5\,dB & 45,6\,dBm & $-43$\,dBc \\
+        \bottomrule
+    \end{tabular}
+    \caption[Estimación de primer orden de la intermodulación para 1\,W PEP.]{Estimación de primer orden de la intermodulación para 1\,W PEP con dos tonos de 24\,dBm (dispositivos hipotéticos, cálculo propio).}
+    \label{tab:ejemplo_imd}
+\end{table}
+
+La tabla muestra el mecanismo de selección: fijado un nivel admisible de IMD$_3$, se obtiene el OIP3 necesario y, a partir de él, el punto de compresión mínimo del dispositivo. Cada dB de margen adicional mejora la intermodulación en 2\,dB, pero exige un dispositivo de mayor potencia que opera con más \emph{back-off} y, por lo tanto, con menor eficiencia (Sección~\ref{sec:mt_backoff}).
+
+\subsection{Requisito de intermodulación propuesto}
+\label{sec:mt_imd_propuesto}
+
+El proyecto no tiene definido un requisito de intermodulación, por lo que se propone uno a partir de referencias de la industria y del servicio de aficionados. Al comparar especificaciones hay que tener en cuenta la referencia: la intermodulación puede medirse respecto de uno de los dos tonos o respecto de la PEP, que está 6\,dB por encima, de modo que $-30$\,dB respecto de un tono equivale a $-36$\,dB respecto de la PEP \cite{granberg_eb38}. Para amplificadores lineales de SSB, algunas especificaciones de equipos piden unos $-35$\,dB respecto de un tono, y en aplicaciones industriales el requisito de tercer orden suele relajarse a $-30$\,dB \cite{granberg_eb38}. En transceptores comerciales de radioaficionado, las mediciones publicadas de intermodulación de tercer orden en transmisión se ubican mayormente entre $-25$ y $-35$\,dB respecto de la PEP \cite{arrl_qst_imd}.
+
+Con estas referencias, se propone como requisito inicial una intermodulación de tercer orden no mayor que $-30$\,dBc respecto de cada tono ($-36$\,dB respecto de la PEP), con dos tonos de igual amplitud y 1\,W PEP. Este valor coincide con el criterio industrial y es más exigente que el de la mayoría de los transceptores de aficionado relevados, lo que es razonable para un transpondedor compartido por varias estaciones. Según la Tabla~\ref{tab:ejemplo_imd}, un dispositivo con oCP$_\text{1dB}$ de 31\,dBm ya cumpliría con margen en la estimación de primer orden; sin embargo, como esa estimación puede ser optimista y la compresión con dos tonos aparece antes (Sección~\ref{sec:mt_p1db_ip3}), se recomienda partir de un punto de compresión de al menos 33\,dBm (2\,W). Este requisito es una propuesta y debe validarse con los docentes del proyecto.
+
+\subsection{Armónicos}
+\label{sec:mt_armonicos}
+
+La no linealidad también genera \gl{armónicos}{armonico} de la señal en $2f_0$, $3f_0$, etc. A diferencia de los productos de tercer orden, quedan lejos de la banda útil: para una bajada en 435\,MHz, el segundo y el tercer armónico caen en torno a 870\,MHz y 1305\,MHz (cálculo propio). Por eso pueden atenuarse con el filtro pasabajos o pasabanda previsto a la salida del PA \cite{sat}, y el compromiso con la linealidad se concentra en la intermodulación dentro de la ventana del transpondedor.
+
+\subsection{Consecuencias para el diseño de la cadena}
+\label{sec:mt_consecuencias_gran_senal}
+
+\begin{itemize}
+    \item El requisito de potencia debe expresarse en PEP, y el punto de compresión del PA debe superar esa PEP con un margen que surge del nivel admisible de intermodulación.
+    \item El \emph{back-off} mejora la linealidad a costa de la eficiencia \cite{epfl_pa}, y en un CubeSat esa eficiencia es un recurso limitado (Sección~\ref{sec:mt_energia}). El requisito de IMD$_3$ propuesto en la Sección~\ref{sec:mt_imd_propuesto} cierra ese compromiso.
+    \item Las estimaciones basadas en la ecuación~\eqref{eq:p1db_ip3} son de primer orden; la intermodulación se debe verificar con el ensayo de dos tonos, primero en simulación y luego en el laboratorio con un analizador de espectro, instrumento previsto en el plan del proyecto \cite{sat}.
+\end{itemize}

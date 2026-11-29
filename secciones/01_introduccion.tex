@@ -1,0 +1,65 @@
+% =============================================================================
+% Capítulo 1: Introducción
+% Títulos según el Manual de Estilo del PI (v1.6). No debe incluir resultados
+% ni conclusiones.
+% =============================================================================
+\chapter{Introducción}
+\label{cap:introduccion}
+
+% Párrafo inicial: descripción del contenido del capítulo, lo que espera
+% encontrar el lector.
+
+\section{Antecedentes breves del problema}
+\label{sec:intro_antecedentes}
+% CubeSat de la facultad; PI previo (Campos y Luna: etapa receptora hasta el
+% mezclador). Figuras disponibles: introduccion/diagrama_etapa_anterior.png y
+% introduccion/diagrama_etapa_final.png (Figuras 1 y 2 de la SAT).
+
+\section{Relevancia del trabajo}
+\label{sec:intro_relevancia}
+
+\section{Motivación para la elección del tema}
+\label{sec:intro_motivacion}
+
+\section{Formulación del problema}
+\label{sec:intro_problema}
+% Incluir aquí el alcance: qué queda dentro y fuera (chasis, software de la
+% OBC, antenas).
+
+\section{Objetivo general y objetivos específicos}
+\label{sec:intro_objetivos}
+
+\subsection{Objetivo general}
+\label{sec:intro_objetivo_general}
+
+\subsection{Objetivos específicos}
+\label{sec:intro_objetivos_especificos}
+
+\section{Metodología utilizada}
+\label{sec:intro_metodologia}
+% Software de simulación (Qucs, LTspice, Keysight ADS), EDA (KiCad o Altium),
+% Python / GNU Octave, instrumental del LIADE.
+
+\subsection{Relevamiento teórico}
+\label{sec:intro_relevamiento}
+
+% Origen: PS Mendes Rosa (Secs. 1.3 y 1.5), PS Monja (Sec. 1.3) y Sec. 7.2.
+El Marco Teórico (Parte~I) es un relevamiento: no incluye el diseño, la simulación, la fabricación ni el ensayo de circuitos o placas, que corresponden al Marco Metodológico (Parte~II). Proviene de las dos Prácticas Supervisadas individuales y complementarias que precedieron al Proyecto Integrador \cite{mendesrosa_ps, monja_ps}. Las fuentes son, en orden de prioridad, las especificaciones y normas (la CDS Rev.~14.1, la especificación PC/104 v2.4 y el Reglamento de Radiocomunicaciones de la UIT); los libros de referencia en microondas, amplificadores y comunicaciones satelitales; las publicaciones de congresos; las hojas de datos de fabricantes (transistores, laminados, placas y conectores) y sus notas de aplicación; la documentación de las misiones relevadas y de los organismos de radioaficionados (AMSAT, CAMSAT, IARU, ARRL); las publicaciones técnicas de organismos como la NASA; los apuntes de cursos universitarios y, por último, fuentes divulgativas, que se señalan y se toman con cautela. Algunas normas (ECSS e IPC) se consultaron solo a través de sus páginas descriptivas, y así se indica en cada caso.
+
+El relevamiento se orientó a los requisitos de partida del proyecto: una salida de 1 a 1,5\,W en la banda de 70\,cm, una interfaz de 50\,$\Omega$ con la etapa de mezclado y la máxima linealidad posible con el menor consumo (Sección~\ref{sec:mm_requisitos_partida}). Los parámetros de la etapa de mezclado que todavía no están definidos se tratan como incógnitas, y en cada caso se indica cómo condicionan el diseño (Sección~\ref{sec:mm_datos_previo}).
+
+El relevamiento tiene las siguientes limitaciones:
+
+\begin{itemize}
+    \item Los valores de cálculo propio son estimaciones con modelos simples (línea de espesor nulo, capas de cobre continuas, abertura aislada, disipación y temperatura límite de ejemplo, relaciones de primer orden entre compresión e intermodulación) y no sustituyen una simulación ni una medición.
+    \item Las normas ECSS e IPC citadas se consultaron solo en sus páginas descriptivas, y algunas cifras de blindaje, de estabilidad y de redes de adaptación provienen de fuentes divulgativas que no citan referencias.
+    \item Varias reglas de layout (orden de la cadena, curvas, desacople de continua y cupones de ensayo) son práctica habitual para la que no se consultó una fuente.
+    \item Quedaron sin cifra los requisitos de EMC adicionales, que dependen del proveedor de lanzamiento y de la licencia de frecuencias, y los valores de desgasificación de la máscara y de los recubrimientos conformales.
+    \item Quedaron fuera del relevamiento la tolerancia a la radiación de cada dispositivo y la comparación exhaustiva de componentes comerciales, que corresponden a la etapa de selección de componentes (Capítulo~\ref{cap:componentes}).
+\end{itemize}
+
+\section{Orientación al lector}
+\label{sec:intro_organizacion}
+% Organización del texto: Parte I (Marco Teórico, Capítulos 2 a 5),
+% Parte II (Marco Metodológico, Capítulos 6 a 14) y Parte III (Resultados y
+% Conclusiones). Relación entre objetivos específicos y capítulos.

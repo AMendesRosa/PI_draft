@@ -1,0 +1,45 @@
+# Archivos auxiliares de LaTeX / latexmk / biber
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*-blx.bib
+*.nav
+*.snm
+*.vrb
+*.xdv
+
+# PDF compilado (sacar esta línea si se quiere versionar main.pdf)
+main.pdf
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Simulaciones (resultados regenerables)
+simulaciones/**/*.raw
+simulaciones/**/*.log
+simulaciones/**/*.dat
+
+# KiCad (respaldos y archivos temporales)
+pcb/**/*-backups/
+pcb/**/*.kicad_prl
+pcb/**/fp-info-cache
+pcb/**/*.lck
+pcb/**/_autosave-*
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini

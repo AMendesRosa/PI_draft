@@ -1,0 +1,158 @@
+% =============================================================================
+% Capítulo 9: Diseño de las redes de polarización, adaptación y filtrado
+% Objetivo específico 5 de la SAT. Contenido inicial: PS Monja (Secciones 8.1, 8.4, 8.5 y 8.6) y síntesis.
+% =============================================================================
+\chapter{Diseño de las redes de polarización, adaptación y filtrado}
+\label{cap:redes}
+
+Este capítulo desarrolla el diseño de los filtros, de las redes de polarización y de las redes de adaptación de la cadena, con la teoría del Capítulo~\ref{cap:mt_redes}. Define primero la función de cada filtro en la cadena y luego el dimensionamiento del filtro pasabanda de entrada, de las redes de polarización y adaptación y del filtro pasabajos de salida.
+
+\section{Función de los filtros en la cadena}
+\label{sec:mm_filtros_funcion}
+
+La arquitectura propuesta para el proyecto incluye dos filtros \cite{sat}:
+
+\begin{itemize}
+    \item \textbf{Filtro pasabanda de entrada (BPF):} ubicado entre el mezclador y el \emph{driver}, debe dejar pasar únicamente la señal de interés y atenuar los productos espurios del mezclado, la fuga del oscilador local y la banda lateral no deseada (Sección~\ref{sec:mt_espectro_mezclador}). Su propósito es que la cadena amplificadora no reciba señales adicionales que intermodulen con la deseada.
+    \item \textbf{Filtro pasabajos de salida (LPF):} ubicado entre el PA y la antena, debe atenuar los armónicos que genera la no linealidad del amplificador (Sección~\ref{sec:mt_armonicos}) para cumplir con los límites de emisiones no deseadas.
+\end{itemize}
+
+Los dos filtros cumplen funciones distintas y operan en condiciones distintas. El de entrada maneja una señal de bajo nivel, por lo que sus pérdidas de inserción se compensan con algo más de ganancia en la cadena. El de salida maneja la potencia completa del transmisor, por lo que sus pérdidas se descuentan directamente de la potencia entregada a la antena y de la eficiencia del conjunto (Sección~\ref{sec:mm_lpf}).
+
+Un aspecto que ninguno de los dos filtros puede resolver son los productos de intermodulación de tercer orden: al caer dentro de la ventana del transpondedor, junto a las señales útiles, no pueden separarse por filtrado (Sección~\ref{sec:mt_imd}). Su control depende exclusivamente de la linealidad del \emph{driver} y del PA.
+
+\section{Filtro pasabanda de entrada}
+\label{sec:mm_bpf}
+\label{sec:redes_bpf}
+
+\subsection{Separación entre la señal y las espurias}
+
+La selectividad que necesita el filtro de entrada depende del plan de frecuencias de la etapa de mezclado, que todavía es una incógnita (Tabla~\ref{tab:datos_previo}). Sin embargo, puede estimarse su orden de magnitud. Si el transpondedor realiza una única conversión de la subida $f_u$ a la bajada $f_d$, el oscilador local debe estar en $f_\text{LO} = f_d + f_u$ (conversión inversora, ecuación~\eqref{eq:doppler}) o en $f_\text{LO} = f_d - f_u$ (no inversora). Con $f_u \approx 145{,}9$\,MHz y $f_d \approx 435{,}8$\,MHz, el oscilador local queda en 581,7\,MHz o en 289,9\,MHz, y la otra banda lateral del mezclado en 727,6\,MHz o en 144,0\,MHz, respectivamente (cálculo propio). En ambos casos, la señal no deseada más cercana está separada de la bajada por aproximadamente $f_u$, unos 146\,MHz, es decir, un 33\,\% de la frecuencia de operación.
+
+Esa separación es grande. Para un filtro pasabanda Chebyshev de 0,1\,dB de ondulación, la Tabla~\ref{tab:rechazo_bpf} muestra la atenuación en la frecuencia del oscilador local, obtenida con la ecuación~\eqref{eq:chebyshev} y la transformación pasabajos-pasabanda \cite{pozar2011}. Incluso un filtro de tercer orden con 20\,MHz de ancho de banda ofrece más de 60\,dB de rechazo.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{cccc}
+        \toprule
+        Ancho de banda & Frecuencia rechazada & Atenuación, $N = 3$ & Atenuación, $N = 5$ \\
+        \midrule
+        10\,MHz & 289,9\,MHz & 90\,dB & 164\,dB \\
+        10\,MHz & 581,7\,MHz & 80\,dB & 148\,dB \\
+        20\,MHz & 289,9\,MHz & 72\,dB & 134\,dB \\
+        20\,MHz & 581,7\,MHz & 62\,dB & 118\,dB \\
+        \bottomrule
+    \end{tabular}
+    \caption[Rechazo de un filtro pasabanda Chebyshev de 0,1\,dB.]{Rechazo de un filtro pasabanda Chebyshev de 0,1\,dB centrado en 436,5\,MHz, para el plan de frecuencias hipotético de conversión única (cálculo propio con la ecuación~\eqref{eq:chebyshev}) (Fuente: Propia)}
+    \label{tab:rechazo_bpf}
+\end{table}
+
+Estos valores son teóricos: en la práctica, el rechazo de un filtro de elementos concentrados queda limitado por los parásitos de los componentes, que degradan su comportamiento a medida que aumenta la frecuencia \cite{rfe_lmatch}, y por el acoplamiento entre pistas. Aun así, la conclusión es que el filtro de entrada no necesita ser angosto para rechazar las espurias del mezclado de conversión única. Si el plan de frecuencias de la etapa de mezclado incluyera una frecuencia intermedia o espurias más cercanas, el análisis debería repetirse con esos datos.
+
+\subsection{Pérdidas de inserción y ancho de banda}
+\label{sec:redes_bpf_perdidas}
+
+La Tabla~\ref{tab:perdida_bpf} aplica esta expresión a un prototipo Chebyshev de 0,1\,dB y tercer orden ($g_1 = g_3 = 1{,}0316$, $g_2 = 1{,}1474$) centrado en 436,5\,MHz.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{ccccc}
+        \toprule
+        Ancho de banda & $Q_u = 50$ & $Q_u = 100$ & $Q_u = 500$ & $Q_u = 1000$ \\
+        \midrule
+        3\,MHz  & 40,6\,dB & 20,3\,dB & 4,1\,dB & 2,0\,dB \\
+        10\,MHz & 12,2\,dB &  6,1\,dB & 1,2\,dB & 0,6\,dB \\
+        20\,MHz &  6,1\,dB &  3,0\,dB & 0,6\,dB & 0,3\,dB \\
+        \bottomrule
+    \end{tabular}
+    \caption[Pérdida de inserción de un filtro pasabanda Chebyshev de tercer orden.]{Pérdida de inserción estimada de un filtro pasabanda Chebyshev de 0,1\,dB y tercer orden en 436,5\,MHz (cálculo propio con la ecuación~\eqref{eq:perdida_insercion}) (Fuente: Propia)}
+    \label{tab:perdida_bpf}
+\end{table}
+
+La tabla muestra que un filtro que se ajuste a los 3\,MHz del segmento de aficionados por satélite es inviable con resonadores de elementos concentrados de $Q_u$ moderado, y exige resonadores de $Q_u$ de varios cientos. En cambio, con un ancho de banda de 10 a 20\,MHz, que según la Tabla~\ref{tab:rechazo_bpf} igualmente rechaza el oscilador local, las pérdidas se vuelven aceptables con tecnologías de mayor $Q_u$. El criterio de diseño es, por lo tanto, usar el ancho de banda más amplio compatible con el rechazo de las espurias reales del mezclador.
+
+\section{Redes de polarización}
+\label{sec:redes_polarizacion}
+
+\section{Redes de adaptación de impedancia}
+\label{sec:redes_adaptacion}
+
+\subsection{Adaptación de entrada}
+\label{sec:redes_adaptacion_entrada}
+
+\subsection{Adaptación entre etapas}
+\label{sec:redes_adaptacion_interetapa}
+
+\subsection{Adaptación de salida}
+\label{sec:redes_adaptacion_salida}
+
+\section{Filtro pasabajos de salida}
+\label{sec:mm_lpf}
+\label{sec:redes_lpf}
+
+\subsection{Elección de la respuesta y del orden}
+
+El filtro de salida debe dejar pasar la banda de 435--438\,MHz con pérdidas mínimas y atenuar el segundo y el tercer armónico, en 870 y 1305\,MHz. La Tabla~\ref{tab:atenuacion_lpf} compara, para una frecuencia de corte de 500\,MHz, la atenuación de las respuestas Butterworth y Chebyshev de 0,1\,dB según su orden. Debe tenerse en cuenta que la frecuencia de corte de cada respuesta se define de manera distinta ($-3$\,dB en Butterworth y borde de la ondulación en Chebyshev), por lo que la comparación es orientativa.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabularx}{0.85\textwidth}{c *{3}{>{\centering\arraybackslash}X}}
+        \toprule
+        Orden $N$ & Butterworth en 870\,MHz & Chebyshev 0,1\,dB en 870\,MHz & Chebyshev 0,1\,dB en 1305\,MHz \\
+        \midrule
+        3 & 14,6\,dB &  8,4\,dB &  19,7\,dB \\
+        5 & 24,1\,dB & 27,7\,dB &  47,7\,dB \\
+        7 & 33,7\,dB & 47,7\,dB &  75,8\,dB \\
+        9 & 43,3\,dB & 67,7\,dB & 103,8\,dB \\
+        \bottomrule
+    \end{tabularx}
+    \caption[Atenuación de un filtro pasabajos según su orden.]{Atenuación de un filtro pasabajos con $f_c = 500$\,MHz según su orden (cálculo propio con las ecuaciones~\eqref{eq:butterworth} y \eqref{eq:chebyshev}) (Fuente: Propia)}
+    \label{tab:atenuacion_lpf}
+\end{table}
+
+Con el ejemplo de la Sección~\ref{sec:mt_emisiones} (29\,dB en 870\,MHz), un Chebyshev de quinto orden queda en el límite y uno de séptimo orden cumple con amplio margen. Una referencia práctica de filtros de salida para transmisores de radioaficionado muestra que los filtros Chebyshev de siete elementos ofrecen entre 35 y 39\,dB en el segundo armónico, y que agregar un cero de transmisión sintonizado en el segundo armónico eleva esa atenuación por encima de 60\,dB \cite{wetherhold1999}. Esta es la alternativa elíptica mencionada en la Sección~\ref{sec:mt_prototipos}, útil cuando el segundo armónico del PA es elevado.
+
+Como ejemplo de dimensionamiento, un Chebyshev de 0,1\,dB y quinto orden con $f_c = 500$\,MHz y $R_0 = 50\,\Omega$, en configuración con capacitores en paralelo en los extremos ($g_1 = g_5 = 1{,}1468$, $g_2 = g_4 = 1{,}3712$, $g_3 = 1{,}9750$ \cite{steer_filters}), resulta con la ecuación~\eqref{eq:escalado_lc} en $C_1 = C_5 \approx 7{,}3$\,pF, $L_2 = L_4 \approx 21{,}8$\,nH y $C_3 \approx 12{,}6$\,pF (cálculo propio). Una ondulación de 0,1\,dB equivale a una pérdida de retorno de unos 16\,dB en la banda de paso (cálculo propio).
+
+\subsection{Pérdidas e integración con la red de adaptación}
+
+Las pérdidas del filtro de salida tienen un costo directo: 0,5\,dB de pérdida de inserción equivalen a que se disipe en el filtro cerca del 11\,\% de la potencia del PA (cálculo propio). Para entregar 1\,W a la antena, el PA debería generar unos 1,12\,W, con el consumo adicional correspondiente. Por esa razón conviene usar el menor orden que cumpla con la ecuación~\eqref{eq:atenuacion_lpf}, componentes de alto $Q$ y, cuando sea posible, aprovechar la propia red de adaptación de salida del PA. Como se vio en la Sección~\ref{sec:mt_red_pi_t}, una red en $\pi$ o en T pasabajos ya atenúa los armónicos mientras transforma la impedancia, por lo que parte de la atenuación requerida puede obtenerse de ella y el filtro posterior puede ser de menor orden.
+
+Por último, a la salida del PA el filtro debe soportar la potencia completa del transmisor, y sus componentes deben elegirse por su corriente y tensión admisibles además de por su valor. Al igual que en las redes de adaptación, los inductores y capacitores reales presentan resonancias propias que limitan la atenuación en la banda de rechazo (Sección~\ref{sec:mt_adaptacion_practica}), por lo que la respuesta del filtro debe verificarse por simulación con modelos reales y luego por medición con el analizador de espectro.
+
+\section{Síntesis de los criterios de diseño de los filtros}
+\label{sec:mm_filtros_sintesis}
+
+La Tabla~\ref{tab:filtros_sintesis} resume los criterios de diseño de los dos filtros de la cadena.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+        \toprule
+        Aspecto & Filtro pasabanda de entrada & Filtro pasabajos de salida \\
+        \midrule
+        Función & Rechazar espurias, oscilador local y banda lateral no deseada del mezclado & Atenuar armónicos del PA \\
+        Requisito principal & Depende del plan de frecuencias de la etapa de mezclado (incógnita) & $-13$\,dBm por emisión no esencial (Apéndice~3 de la UIT) \\
+        Nivel de señal & Bajo & Potencia completa (1 a 1,5\,W) \\
+        Efecto de las pérdidas & Requiere algo más de ganancia & Reduce la potencia entregada y la eficiencia \\
+        Respuesta sugerida & Chebyshev de orden bajo, ancho de banda de 10 a 20\,MHz & Chebyshev de orden 5 a 7, o elíptica con cero en $2f_0$ \\
+        Tecnologías candidatas & SAW, resonadores helicoidales o cerámicos, LC & LC concentrado, integrado con la red de adaptación \\
+        \bottomrule
+    \end{tabularx}
+    \caption[Síntesis de los criterios de diseño de los filtros.]{Síntesis de los criterios de diseño de los filtros de la cadena de salida (Fuente: Propia)}
+    \label{tab:filtros_sintesis}
+\end{table}
+
+\section{Redes de acoplamiento y desacople}
+\label{sec:redes_acoplamiento}
+
+\section{Síntesis para el diseño}
+\label{sec:mm_sint_redes}
+
+\begin{itemize}
+    \item \textbf{Adaptación.} El ancho de banda necesario es pequeño frente al que ofrecen las redes en L, $\pi$ o T, por lo que el criterio de diseño pasa a ser minimizar las pérdidas y aprovechar las redes pasabajos para atenuar armónicos. La adaptación de salida del PA debe basarse en las impedancias de gran señal y no en los parámetros S (Sección~\ref{sec:mt_adaptacion}).
+    \item \textbf{Filtros.} El filtro de entrada puede tener un ancho de banda de 10 a 20\,MHz y aun así rechazar el oscilador local de una conversión única; el de salida debe llevar cada emisión no esencial por debajo de $-13$\,dBm, con un Chebyshev de orden 5 a 7 o una respuesta elíptica con cero en $2f_0$ (Tabla~\ref{tab:filtros_sintesis}).
+    \item \textbf{Polarización.} La corriente de reposo es un parámetro de diseño de primer orden en un CubeSat, y la polarización del PA debería poder apagarse cuando el transpondedor no está en uso (Sección~\ref{sec:mt_polarizacion_rol}).
+    \item \textbf{Estabilidad.} Debe analizarse desde continua hasta frecuencias muy superiores a la de operación, incluyendo el modelo completo de la red de polarización (Secciones~\ref{sec:mt_estabilidad} y \ref{sec:mm_flujo_estabilidad}).
+\end{itemize}

@@ -1,0 +1,298 @@
+% =============================================================================
+% Capítulo 2: Estándar CubeSat y arquitectura PC/104
+% Origen: PS Mendes Rosa, Capítulos 2 y 3.
+% =============================================================================
+\chapter{Estándar CubeSat y arquitectura PC/104}
+\label{cap:mt_cubesat}
+
+Este capítulo presenta el marco normativo y mecánico en el que se inserta cualquier placa de un CubeSat. La Sección~\ref{sec:mt_cds} resume la especificación CDS Rev.~14.1, con sus requisitos generales, mecánicos, eléctricos, operativos y de ensayo, y los dispensadores disponibles. La Sección~\ref{sec:mt_pc104} estudia el formato de apilamiento PC/104 que adoptan los CubeSat: dimensiones de la placa, agujeros de fijación, conectores y asignación de pines.
+
+\section{Estándar CubeSat y especificación CDS}
+\label{sec:mt_cds}
+
+Esta sección resume la \emph{CubeSat Design Specification} (CDS), Rev.~14.1, el documento que define las características físicas, eléctricas y operativas de un CubeSat. El objetivo es identificar qué restricciones impone el estándar al diseño de la electrónica de a bordo, en particular al de las placas de RF.
+\subsection{Origen, propósito y alcance del estándar}
+\label{sec:mt_cds_origen}
+
+El proyecto CubeSat nació en 1999 como una colaboración entre el Prof.~Jordi Puig-Suari (Cal Poly, San Luis Obispo) y el Prof.~Bob Twiggs (Laboratorio de Desarrollo de Sistemas Espaciales de Stanford). Buscaba reducir el costo y el tiempo de desarrollo, facilitar el acceso al espacio y sostener una alta frecuencia de lanzamientos \cite[Sec.~1.1]{cds_rev14_1}.
+
+Un CubeSat es un satélite que adopta un tamaño y un factor de forma estandarizados, cuya unidad se denomina «U». Un CubeSat de 1U es un cubo de 10\,cm de lado con una masa de hasta 2\,kg \cite[Sec.~1.1]{cds_rev14_1}. El estándar cubre configuraciones de 1U a 12U (Figura~\ref{fig:cubesat_familia}) y, como objetivo secundario, informa sobre los \gl{dispensadores}{dispensador}/desplegadores disponibles y sus interfaces. Esa estandarización alcanza también a la electrónica de a bordo: las placas se disponen en una pila de formato PC/104, deben cumplir restricciones de masa, volumen y materiales, y tienen que funcionar en vacío, donde no hay convección que ayude a evacuar el calor.
+
+La Rev.~14 (julio de 2020) reemplazó a la Rev.~13 e incorporó las configuraciones de 6U y 12U y pasó de un conjunto de requisitos rígidos a un documento más cercano a una guía de diseño \cite{calpoly_cds_announcement}. Según el sitio del programa CubeSat \cite{calpoly_cubesatinfo}, la Rev.~14.1 (febrero de 2022) es la versión vigente, en la cual se actualizó la información de desplegadores, y se agregaron aclaraciones en las secciones 2 y 3 \cite[Rev.~14 Change Summary]{cds_rev14_1}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{marco_teorico/cubesat_familia.png}
+    \caption[Familia CubeSat actual.]{La familia CubeSat actual (1U--12U) (Fuente: CDS Rev.~14.1 \cite[Sec.~1.1]{cds_rev14_1})}
+    \label{fig:cubesat_familia}
+\end{figure}
+
+\subsubsection{Jerarquía normativa y lenguaje de la especificación}
+\label{sec:mt_cds_jerarquia}
+
+Los requisitos de la CDS están pensados para el diseño preliminar, redactados de forma conservadora para maximizar la compatibilidad con cualquier vehículo de lanzamiento. Una vez que el satélite está asignado a un lanzamiento, los requisitos del \gl{\emph{Launch Provider}}{launch_provider} prevalecen sobre los de la CDS. Aun así, un diseño que cumpla la CDS debería cumplir la mayoría de los requisitos de los proveedores, y cada desvío reduce las posibilidades de encontrar una oportunidad de lanzamiento \cite[Secs.~1.3 y 1.4]{cds_rev14_1}.
+\subsection{Especificaciones generales}
+\label{sec:mt_cds_generales}
+
+La CDS reúne requisitos de seguridad y compatibilidad aplicables a todo el satélite \cite[Sec.~2.1]{cds_rev14_1}:
+
+\begin{itemize}
+    \item \textbf{Integridad:} ninguna parte puede desprenderse del satélite durante el lanzamiento, la eyección o la operación.
+    \item \textbf{Pirotecnia, propulsión y materiales peligrosos:} deben cumplir el manual de seguridad de rango AFSPCMAN 91-710, Vol.~3. Los sistemas de propulsión requieren al menos tres \gl{inhibiciones}{inhibicion} de activación.
+    \item \textbf{Baterías:} se recomienda considerar los límites de la FAA (\emph{Federal Aviation Administration}) para baterías transportadas por pasajeros.
+    \item \textbf{\gl{Desgasificación}{desgasificacion} (\emph{outgassing}):} los materiales deben tener una pérdida total de masa (\gl{TML}{tml}) $\leq 1{,}0\,\text{\%}$ y un valor de Material Volátil Condensable Recolectado (\gl{CVCM}{cvcm}) $\leq 0{,}1\,\text{\%}$. La CDS remite a la base de datos de materiales de la NASA~\cite{nasa_outgassing_db}.
+    \item \textbf{Campo magnético:} los imanes pasivos deben limitar su campo a 0,5\,Gauss por encima del campo terrestre, fuera de la envolvente estática del satélite.
+    \item \textbf{Ventilación durante el ascenso:} el satélite debe admitir la ventilación en la fase de ascenso con una relación (Volumen Ventable)\,/\,(Área de Ventilación) $< 50{,}8$\,m.
+\end{itemize}
+\subsection{Especificaciones mecánicas}
+\label{sec:mt_cds_mecanicas}
+
+Las dimensiones y características de cada configuración de CubeSat se definen en los dibujos del Apéndice~B de la CDS. La CDS sugiere usar el procedimiento CIFP (\emph{CubeSat Inspection and Fit-check Procedure}) para verificar el cumplimiento dimensional \cite{calpoly_cifp}. Los requisitos de esta sección aplican a los desplegadores que usan el sistema de sujeción por rieles, es decir, a los que no emplean el método de pestañas (\emph{tabs}) (Sección~\ref{sec:mt_cds_pestanas}).
+
+\subsubsection{Sistema de coordenadas y dimensiones}
+
+El origen del sistema de coordenadas está en el centro geométrico del CubeSat, y las dimensiones deben ajustarse al apartado correspondiente del Apéndice~B. La cara $-Z$ se inserta primero en el dispensador. Los \gl{separadores}{separador} (\emph{standoffs}) de las caras $\pm Z$ evitan la interferencia con satélites vecinos y con la interfaz del dispensador \cite{cds_rev14_1}. La Figura~\ref{fig:cubesat_1u_plano} reproduce el dibujo de especificación del CubeSat 1U.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{marco_teorico/cubesat_1u_plano.png}
+    \caption[Plano del CubeSat 1U.]{Dibujo de especificación del CubeSat 1U (Fuente: CDS Rev.~14.1 \cite[Apéndice~B]{cds_rev14_1})}
+    \label{fig:cubesat_1u_plano}
+\end{figure}
+
+\subsubsection{Rieles y protuberancias}
+
+\begin{itemize}
+    \item Ningún componente de las caras laterales indicadas en el Apéndice~B puede sobresalir más de 6,5\,mm del plano del riel.
+    \item Los elementos desplegables deben ser retenidos por el CubeSat y no por el dispensador.
+    \item Los rieles deben tener un ancho mínimo de 8,5\,mm, medido desde el borde del riel hasta la primera protuberancia de cada cara.
+    \item Los rieles deberían tener una rugosidad superficial menor a 1,6\,µm, lo que normalmente se cumple con un anodizado correcto, y sus bordes deberían estar redondeados con un radio de al menos 1\,mm.
+    \item Los extremos de los rieles en las caras $\pm Z$ deben ofrecer una superficie de contacto mínima de $6{,}5\,\text{mm} \times 6{,}5\,\text{mm}$ con los rieles de satélites vecinos. Si el CubeSat no comparte dispensador, el proveedor de lanzamiento puede eximir este requisito.
+    \item Al menos el 75\,\% del largo del riel debería estar en contacto con los rieles del dispensador; el 25\,\% puede estar rebajado.
+\end{itemize}
+
+\subsubsection{Materiales y tratamiento superficial}
+
+La estructura del CubeSat debería ser de aleación de aluminio. Típicamente se usan las aleaciones 7075, 6061, 6082, 5005 o 5052, en la estructura y en los rieles. Las superficies externas de aluminio que contactan los rieles del dispensador (rieles y separadores) deben tener \gl{anodizado duro}{anodizado_duro}, para evitar la \gl{soldadura en frío}{soldadura_frio} dentro del dispensador \cite{cds_rev14_1}.
+
+\subsubsection{Mecanismo de separación}
+
+Si el CubeSat comparte dispensador con otros, cada uno debe tener un mecanismo para su separación con los vecinos. La CDS recomienda un resorte de separación con fuerza máxima menor a 6,7\,N y carrera mayor a 2,5\,mm. Un resorte demasiado fuerte puede superar al resorte del dispensador y producir una separación impredecible; uno demasiado débil puede no alcanzar a separarlos lo suficiente. El mecanismo no es necesario si el satélite no comparte dispensador \cite{cds_rev14_1}.
+
+\subsubsection{Masa máxima y centro de gravedad}
+
+La Tabla~\ref{tab:masa_cg} resume la masa típica máxima y los rangos admisibles del centro de gravedad para cada configuración, medidos desde el centro geométrico \cite[Secs.~2.2.10 y 2.2.11, Tablas~1 y 2]{cds_rev14_1}. La CDS aclara que se pueden evaluar masas mayores caso por caso, y que la masa admisible depende de las capacidades del desplegador.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lcccc}
+        \toprule
+        Configuración & Masa [kg] & X [cm] & Y [cm] & Z [cm] \\
+        \midrule
+        1U   &  2,00 & $\pm 2$   & $\pm 2$   & $\pm 2$ \\
+        1,5U &  3,00 & $\pm 2$   & $\pm 2$   & $\pm 3$ \\
+        2U   &  4,00 & $\pm 2$   & $\pm 2$   & $\pm 4{,}5$ \\
+        3U   &  6,00 & $\pm 2$   & $\pm 2$   & $\pm 7$ \\
+        6U   & 12,00 & $\pm 4{,}5$ & $\pm 2$   & $\pm 7$ \\
+        12U  & 24,00 & $\pm 4{,}5$ & $\pm 4{,}5$ & $\pm 7$ \\
+        \bottomrule
+    \end{tabular}
+    \caption[Masa y centro de gravedad por configuración (CDS Rev.~14.1).]{Masa típica máxima y rango admisible del centro de gravedad por configuración (CDS Rev.~14.1) (Fuente: Propia, a partir de la CDS Rev.~14.1 \cite[Tablas~1 y 2]{cds_rev14_1})}
+    \label{tab:masa_cg}
+\end{table}
+
+\subsubsection{El método de sujeción por pestañas}
+\label{sec:mt_cds_pestanas}
+
+El método de pestañas fue desarrollado por PSC para su dispensador CSD (\emph{Canisterized Satellite Dispenser}). PSC pertenece hoy a Rocket Lab, donde se aloja la documentación del CSD \cite{rocketlab_dispensers}. En lugar de los cuatro rieles del estándar de Cal Poly, el satélite lleva dos pestañas que recorren todo su largo (Figura~\ref{fig:rieles_pestanas}) \cite{hevner2011}. Los autores atribuyen ventajas como una menor vibración en el lanzamiento, tolerancias estrictas solo en el espesor de las pestañas y más lugar para paneles solares (las otras dos esquinas quedan sin rieles) \cite{hevner2011}. La Figura~\ref{fig:dispensador_csd} muestra una carga útil junto a un dispensador CSD.
+
+Se establece que las pestañas son de aleación de aluminio y que no pueden tener agujeros ni salientes, además que el parámetro de diseño no es la masa sino la carga total en las pestañas, con un límite de 3559\,N \cite{psc_payload_spec}. El largo del satélite es entre 361\,mm y 366\,mm, aproximadamente una pulgada más que un CubeSat estándar \cite{psc_payload_spec}.
+
+La especificación de PSC y la hoja de datos del CSD cubren únicamente los tamaños 3U, 6U y 12U \cite{psc_payload_spec, psc_csd_datasheet}; si bien no se niega la posible aplicación a satélites de 1U, tampoco la menciona. La hoja de datos admite que un CubeSat existente se adapte con pestañas atornilladas.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{marco_teorico/rieles_pestanas.png}
+    \caption[Diferencia entre rieles y pestañas.]{Diferencia entre una carga útil con rieles y una con pestañas (Fuente: Hevner et al. \cite{hevner2011})}
+    \label{fig:rieles_pestanas}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{marco_teorico/dispensador_csd.png}
+    \caption[Dispensador CSD de PSC.]{Carga útil junto a un dispensador CSD (Fuente: Hevner et al. \cite{hevner2011})}
+    \label{fig:dispensador_csd}
+\end{figure}
+\subsection{Especificaciones eléctricas}
+\label{sec:mt_cds_electricas}
+
+La sección~2.3 de la CDS define las características de seguridad eléctrica que deben cumplirse con cualquier dispensador \cite[Sec.~2.3]{cds_rev14_1}.
+
+\subsubsection{Estado apagado y conmutador de despliegue}
+\label{sec:mt_cds_apagado}
+
+El sistema de potencia del CubeSat debe estar apagado desde la entrega al vehículo de lanzamiento hasta el despliegue en órbita, de modo de impedir la activación de funciones alimentadas. Esas funciones incluyen subsistemas como el procesamiento y manejo de datos, la comunicación por RF, la determinación y control de actitud y la actuación de mecanismos desplegables. El sistema de potencia incluye las baterías y las celdas solares.
+
+El satélite debe tener al menos un \gl{conmutador de despliegue}{conmutador_despliegue} (\emph{deployment switch}) que esté accionado mientras el satélite está integrado en el dispensador. En estado accionado debe desconectar eléctricamente el sistema de potencia de las funciones alimentadas. Si el conmutador pasa de accionado a liberado y vuelve a accionarse, el satélite debe reiniciarse al estado previo al lanzamiento, incluidos los temporizadores de transmisión y despliegue \cite{cds_rev14_1}.
+
+\subsubsection{Relojes de tiempo real, pin RBF y baterías}
+\label{sec:mt_cds_rbf}
+
+\begin{itemize}
+    \item \textbf{RTC:} se permiten relojes de tiempo real si cumplen lo anterior, están aislados del sistema de potencia principal, operan a menos de 320\,kHz y tienen la corriente limitada a menos de 10\,mA.
+    \item \textbf{Pin RBF (\emph{Remove Before Flight}):} se debe incluir un pin que corte toda la alimentación mientras esté insertado. Debe sobresalir como máximo 6,5\,mm de la superficie del riel. Si el dispensador no tiene puertos de acceso, el RBF debe retirarse antes de la integración, por lo que conviene considerar esto en la secuencia de encendido y arranque.
+    \item \textbf{Baterías:} se debe incorporar protección de circuito para carga y descarga, que evite el desbalance de celdas. Las celdas modificadas o sin certificación UL requieren documentación y ensayos adicionales.
+\end{itemize}
+
+\subsubsection{Inhibiciones de RF y de desplegables}
+\label{sec:mt_cds_inhibiciones}
+
+La CDS exige al menos tres inhibiciones independientes para impedir una transmisión de RF involuntaria. Una inhibición es un dispositivo físico entre una fuente de energía y un peligro (un temporizador no cuenta como inhibición independiente). Algunos proveedores de lanzamiento solo exigen una o dos según la potencia de RF de salida, pero la CDS recomienda fuertemente usar tres, porque reduce la documentación y los análisis requeridos. De forma análoga, se exigen al menos tres inhibiciones independientes para impedir la liberación involuntaria de estructuras desplegables, como antenas o paneles solares \cite{cds_rev14_1}.
+\subsection{Especificaciones operativas}
+\label{sec:mt_cds_operativas}
+
+La sección~2.4 de la CDS recoge obligaciones legales y de seguridad hacia otros satélites \cite[Sec.~2.4]{cds_rev14_1}:
+
+\begin{itemize}
+    \item \textbf{Licencias de radiofrecuencia:} los operadores deben obtener y documentar las licencias de uso de frecuencias. Para frecuencias de radioaficionados se requiere la coordinación de frecuencias de la IARU. Además, el satélite debe cumplir los acuerdos y restricciones de licencias de radio de su país, y la CDS remite a la UIT para determinar las aprobaciones necesarias.
+    \item \textbf{Escombros orbitales:} el diseño debe ser conforme a NPR~8715.6. Cualquier componente que reingrese debe hacerlo con una energía menor a 15\,J.
+    \item \textbf{Temporización post-despliegue:} los desplegables deben esperar al menos 30\,min tras la activación de los conmutadores de despliegue. El satélite no debe generar ni transmitir ninguna señal antes de 45\,min desde el despliegue en órbita, aunque puede encenderse inmediatamente después del despliegue.
+    \item \textbf{Verificación de ajuste:} se realizan al menos una verificación de encaje (\emph{fit check}) y otra final antes de la integración al dispensador.
+\end{itemize}
+\subsection{Requisitos de ensayo}
+\label{sec:mt_cds_ensayos}
+
+Se indica que los niveles y requisitos de ensayo son específicos de cada misión y los define el proveedor de lanzamiento. Típicamente se realizan ensayos de vibración, de \gl{horneado en vacío térmico}{horneado} para asegurar la desgasificación de componentes, y una inspección visual con mediciones críticas según el CIFP \cite{calpoly_cifp}. Si el entorno del lanzador se desconoce, pueden usarse como referencia GSFC-STD-7000A y SMC-S-016. El satélite puede pasar por una campaña de \gl{\emph{protoflight}}{protoflight}; en este último caso, el modelo de vuelo no debe desarmarse ni modificarse después del ensayo \cite{cds_rev14_1}.
+\subsection{Dispensadores}
+\label{sec:mt_cds_dispensadores}
+
+El dispensador lleva los CubeSats y es la interfaz con el vehículo de lanzamiento. Todos los dispensadores actuales adhieren a uno de dos sistemas de sujeción: el de rieles, desarrollado por Cal Poly para el P-POD, y el de pestañas, desarrollado por PSC. En ambos casos, un resorte impulsa una placa empujadora que eyecta al satélite.
+
+La Figura~\ref{fig:dispensadores_tabla} lista los dispensadores disponibles con sus opciones. La CDS advierte además que diseñar el satélite para una característica que no está en todos los dispensadores restringe las oportunidades de lanzamiento.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{marco_teorico/dispensadores_tabla.png}
+    \caption[Tipos de dispensador y opciones disponibles.]{Tipos de dispensador y opciones disponibles (Fuente: CDS Rev.~14.1 \cite[Sec.~5]{cds_rev14_1})}
+    \label{fig:dispensadores_tabla}
+\end{figure}
+
+\section{Arquitectura de apilamiento PC/104}
+\label{sec:mt_pc104}
+
+Esta sección estudia el formato PC/104, que se usa como estándar para apilar placas dentro de un CubeSat. El objetivo es obtener las dimensiones de la placa, los agujeros de fijación, los conectores y los pines que condicionan el diseño de una placa de RF para CubeSat.
+\subsection{El estándar PC/104 y su rol en los CubeSat}
+\label{sec:mt_pc104_rol}
+
+PC/104 es una familia de estándares para computadoras embebidas, definidos por el PC/104 Embedded Consortium, que especifican tanto un factor de forma como un bus. El \gl{bus ISA}{bus_isa} (\emph{Industry Standard Architecture}) original combinaba dos buses de datos: el PC (8 bits) de 64 pines, que maneja señales de datos, y el PC/AT (16 bits) de 40 pines, que suma más líneas de interrupción y DMA. La suma de los pines da 104, lo que le da el nombre a la familia de estándares \cite{pc104_spec_v24, wiki_pc104}.
+
+Su principal característica es el apilamiento: los módulos se montan unos sobre otros mediante un conector de bus que atraviesa la placa y separadores en las cuatro esquinas, sin necesidad de \gl{\emph{backplane}}{backplane} (placa base común) \cite{pc104_spec_v24}. La Figura~\ref{fig:pc104_apilamiento} muestra un apilamiento típico de módulos.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{marco_teorico/pc104_apilamiento_a.png}
+        \caption{}
+        \label{fig:pc104_apilamiento_a}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{marco_teorico/pc104_apilamiento_b.png}
+        \caption{}
+        \label{fig:pc104_apilamiento_b}
+    \end{subfigure}
+    \caption[Apilamiento de módulos típico.]{Apilamiento de módulos típico (Fuente: Especificación PC/104 v2.4 \cite[Sec.~2.2]{pc104_spec_v24})}
+    \label{fig:pc104_apilamiento}
+\end{figure}
+
+\subsubsection{Factor de forma frente a bus}
+
+La especificación PC/104 define como obediente (\emph{compliant}) a los dispositivos que cumplen todos los aspectos no opcionales, y como \gl{\emph{bus-compatible}}{bus_compatible} a los que no respetan las dimensiones pero proveen un conector de bus que sí cumple la especificación \cite[Sec.~4]{pc104_spec_v24}. En el ámbito CubeSat, la tienda CubeSatShop aclara que la mayoría de los productos son «bus-compatible»: algunas especificaciones difieren levemente del estándar \cite{cubesatshop_faq}.
+
+Cuando se habla de que un CubeSat usa PC/104, en la práctica se refiere a la forma de la placa, la ubicación de los agujeros de montaje y el conector físico de $2 \times 26$ pines. Los CubeSats no adoptan la señalización ni los protocolos del PC/104, y la asignación de cada pin queda a criterio del fabricante \cite{cubesatshop_faq}.
+
+Un mensaje en una lista de correo de AMSAT ilustra el problema desde el lado del diseño: los conectores ocupan espacio, y no siempre se usan todos los pines, además de que agregan masa de un solo lado, lo que desplaza el centro de masa \cite{amsat_pacsatdev_pc104}.
+
+La propia CDS no menciona el PC/104 en su texto; es una convención de la industria, y no un requisito de lanzamiento.
+\subsection{Dimensiones geométricas y orificios de fijación}
+\label{sec:mt_pc104_dimensiones}
+
+Las Figuras~\ref{fig:pc104_16bit} y \ref{fig:pc104_8bit} resumen la geometría del módulo según el Apéndice~A de la especificación PC/104 v2.4 \cite{pc104_spec_v24}. Las versiones de 8 y 16 bits tienen el mismo patrón de agujeros desde la versión~2.1 de la especificación \cite{pc104_spec_v24}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{marco_teorico/pc104_16bit.png}
+    \caption[Dimensiones de módulo de PC/104 de 16 bits.]{Dimensiones de módulo de PC/104 de 16 bits en milímetros (Fuente: Especificación PC/104 v2.4 \cite[Apéndice~A]{pc104_spec_v24})}
+    \label{fig:pc104_16bit}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{marco_teorico/pc104_8bit.png}
+    \caption[Dimensiones de módulo de PC/104 de 8 bits.]{Dimensiones de módulo de PC/104 de 8 bits en milímetros (Fuente: Especificación PC/104 v2.4 \cite[Apéndice~A]{pc104_spec_v24})}
+    \label{fig:pc104_8bit}
+\end{figure}
+
+La especificación ofrece dos opciones de bus según si los conectores P1 y P2 atraviesan el módulo (\gl{\emph{stackthrough}}{stackthrough}) o no. Si se combinan módulos de 8 y 16 bits en una pila, los de 16 bits deben ir por debajo de los de 8 bits, como puede observarse en la Figura~\ref{fig:pc104_apilamiento} \cite[Sec.~2.2]{pc104_spec_v24}.
+
+\subsubsection{Variaciones en placas para CubeSat}
+\label{sec:mt_pc104_variaciones}
+
+Las placas comerciales para CubeSat respetan el patrón de agujeros, pero el contorno varía levemente entre fabricantes. La Tabla~\ref{tab:placas_prototipado} compara dos placas de prototipado de empresas distintas, aunque ambas son compatibles con los agujeros de fijación y la ubicación de los conectores \cite{pumpkin_protoboard, littlebird_ardusat}.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{llccc}
+        \toprule
+        Empresa & Modelo & Ancho [mm] & Largo [mm] & Masa [g] \\
+        \midrule
+        Pumpkin & Prototyping / Breadboard Module & 96    & 90   & 43 \cite{pumpkin_protoboard} \\
+        ArduSat & Prototyping Module              & 95,45 & 90,3 & 42 \cite{littlebird_ardusat} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Dimensiones y masa de placas de prototipado comerciales para CubeSat (Fuente: Propia, a partir de \cite{pumpkin_protoboard, littlebird_ardusat})}
+    \label{tab:placas_prototipado}
+\end{table}
+
+También se tienen alturas máximas por sobre y por debajo de la placa, lo cual tiene consecuencias de diseño: la altura máxima de componentes está acotada, tanto por la separación de la pila como por la altura de los conectores. Los valores concretos dependen del fabricante del resto de la pila y deben acordarse con el equipo que arma el satélite.
+\subsection{Conectores}
+\label{sec:mt_pc104_conectores}
+
+\subsubsection{Conector PC/104 original}
+
+El bus PC/104 tiene dos conectores: P1/J1, de 64 pines (2 filas de 32: A y B), y P2/J2, de 40 pines (2 filas de 20: C y D), que suman las 104 conexiones del nombre \cite[Sec.~1 y Apéndice~B]{pc104_spec_v24}. Los módulos de 8 bits solo necesitan el conector P1. La Tabla~\ref{tab:conector_pc104} resume las especificaciones del conector del Apéndice~D de la especificación.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{ll}
+        \toprule
+        Parámetro & Característica \\
+        \midrule
+        Capacidad de corriente     & 1\,A continuo por pin \\
+        Resistencia de contacto    & $< 30$\,m$\Omega$ \\
+        Rigidez dieléctrica        & 1000\,V (CA) \\
+        Resistencia de aislación   & $\geq 5000$\,M$\Omega$ \\
+        Temperatura de operación   & de $-55\,^\circ$C a $85\,^\circ$C \\
+        Durabilidad                & 50 ciclos mínimo \\
+        Carcasa                    & Termoplástico de alta temperatura, \gl{UL~94-V0}{ul94} \\
+        Contacto                   & Bronce fosforoso \\
+        \bottomrule
+    \end{tabular}
+    \caption{Especificaciones del conector de bus PC/104 (v2.4, Apéndice~D) (Fuente: Propia, a partir de la especificación PC/104 v2.4 \cite[Apéndice~D]{pc104_spec_v24})}
+    \label{tab:conector_pc104}
+\end{table}
+
+\subsubsection{Conector del CubeSat Kit Bus}
+\label{sec:mt_pc104_cskb}
+
+En los CubeSats se usa un conector propio, el CubeSat Kit Bus (CSKB), que consiste en dos conectores, H1 y H2, de $2 \times 26$ pines cada uno. Pumpkin especifica una corriente máxima de 3\,A por pin del conector CSKB \cite{pumpkin_mb}, frente a 1\,A del conector PC/104 original (Tabla~\ref{tab:conector_pc104}).
+\subsection{Distribución de pines}
+\label{sec:mt_pc104_pines}
+
+Las señales del PC/104 original son idénticas a las del bus ISA; las únicas que importan son las de alimentación y masa \cite[Apéndice~B]{pc104_spec_v24}.
+
+La asignación de pines de H1 y H2 no forma parte de ningún estándar formal: es la convención de Pumpkin, que otros fabricantes siguieron con variantes \cite{cubesatshop_faq, pumpkin_db}.
+
+La sección \emph{CubeSat Kit Bus PIN DESCRIPTIONS} de la hoja de datos del modelo \emph{Single Board Computer Development Platform} de Pumpkin muestra la función de cada uno de los pines del conector \cite{pumpkin_db}.

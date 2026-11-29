@@ -1,0 +1,135 @@
+% -----------------------------------------------------------------------------
+% Interfaz entre la etapa de mezclado y la amplificación de potencia.
+% Origen: PS Monja, Sección 3.
+% NOTA: parte de este contenido (requisitos de partida, balance de ganancia,
+% datos a relevar) puede migrar luego a los Capítulos 3 y 4.
+% -----------------------------------------------------------------------------
+\section{Interfaz entre la etapa de mezclado y la amplificación de potencia}
+\label{sec:mt_interfaz}
+
+\subsection{Contexto dentro del transpondedor}
+\label{sec:mt_interfaz_contexto}
+
+El transpondedor completo se obtiene de la unión de dos proyectos. El Proyecto Integrador previo diseña la etapa receptora, el oscilador local y el mezclador, mientras que el presente trabajo abarca la cadena de salida \cite{sat}. La señal que entrega el mezclador debe ser acondicionada, filtrada y amplificada hasta el nivel de potencia requerido para el enlace descendente, y luego entregada a la antena sobre una impedancia de 50\,$\Omega$ \cite{sat}. La cadena propuesta se compone de los bloques siguientes \cite{sat}:
+
+\begin{enumerate}
+    \item Un filtro pasabanda de entrada, destinado a atenuar los productos de intermodulación y las frecuencias espurias generadas durante el mezclado.
+    \item Una etapa excitadora (\emph{driver}) y un amplificador de potencia (PA).
+    \item Redes de adaptación de impedancia entre etapas y, a la salida del PA, un filtro pasabajos o pasabanda para suprimir armónicos.
+\end{enumerate}
+
+Esta sección analiza qué condiciones debe cumplir la interfaz entre el mezclador y el primer bloque de la cadena para que los requisitos del proyecto sean alcanzables. Como el diseño de la etapa de mezclado todavía está en desarrollo, varios parámetros de la interfaz se plantean como incógnitas, que se resumen en la Sección~\ref{sec:mt_datos_previo}.
+
+\subsection{Requisitos de partida}
+\label{sec:mt_requisitos_partida}
+
+La Tabla~\ref{tab:requisitos_partida} reúne los requisitos de la cadena de salida que están definidos al momento de redactar este capítulo. La impedancia de interfaz y los objetivos de linealidad y consumo surgen de la solicitud de tema del Proyecto Integrador \cite{sat}; la potencia de salida de 1\,W surge del plan de trabajo de la PS de Monja \cite{monja_plan}, y el rango de 1 a 1,5\,W fue acordado por el equipo de trabajo con los responsables de la etapa de mezclado.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.8cm}}
+        \toprule
+        Parámetro & Valor & Origen \\
+        \midrule
+        Impedancia a la salida del mezclador y en la carga & 50\,$\Omega$ & \cite{sat} \\
+        Potencia de salida & No menor a 1\,W (30\,dBm); objetivo de 1 a 1,5\,W (30 a 31,8\,dBm) & \cite{monja_plan}; acuerdo del equipo \\
+        Linealidad & La máxima posible & \cite{sat} \\
+        Consumo & El mínimo posible & \cite{sat} \\
+        Banda de salida & Segmento de aficionados por satélite, 435--438\,MHz & \cite{iaru_short_info} \\
+        Intermodulación de tercer orden & No mayor que $-30$\,dBc por tono ($-36$\,dB respecto de la PEP), con dos tonos y 1\,W PEP & Propuesta (Sección~\ref{sec:mt_imd_propuesto}) \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Requisitos de partida de la cadena de salida.}
+    \label{tab:requisitos_partida}
+\end{table}
+
+Para un transpondedor lineal, el requisito de potencia debe precisarse indicando si se trata de potencia de pico de envolvente (PEP) o de potencia media, porque con varias señales simultáneas ambas difieren. Por ejemplo, con dos tonos de igual amplitud la PEP es el doble de la potencia media (cálculo propio). Las misiones relevadas especifican la potencia de sus transpondedores lineales en PEP \cite{amsat_ao73}, y se propone adoptar la misma convención. Esta definición repercute en la elección del dispositivo, cuyo punto de compresión debe superar la PEP con margen (Sección~\ref{sec:mt_gran_senal}).
+
+\subsection{Contenido espectral a la salida del mezclador}
+\label{sec:mt_espectro_mezclador}
+
+Un mezclador no ideal no entrega únicamente la frecuencia deseada. Su salida contiene además productos espurios que provienen de la no linealidad del dispositivo, de la fuga de la señal del oscilador local y de las bandas laterales no deseadas \cite{long_mixers}. En una conversión que genera una banda lateral no deseada (imagen), esa señal adicional llega al amplificador junto con la deseada. Cuando coexisten varias señales de distinta frecuencia en un amplificador, estas pueden intermodular entre sí y generar nuevas \gl{espurias}{espuria}, de manera que la exigencia de linealidad del amplificador aumenta \cite{patente_7184724}. A la inversa, si al amplificador llega esencialmente una sola señal, sus requisitos de linealidad se relajan y el consumo de potencia en la amplificación se reduce \cite{patente_7184724}.
+
+Esto justifica el filtro pasabanda de entrada previsto en el diseño \cite{sat}: su función es presentar a la cadena amplificadora únicamente la señal de interés, lo que repercute directamente en la linealidad que se le exige al \emph{driver} y al PA. La selectividad requerida del filtro depende del nivel y de la separación en frecuencia de las espurias del mezclador, datos que deben tomarse del diseño de la etapa anterior (Tabla~\ref{tab:datos_previo}).
+
+\subsection{Control del nivel de excitación}
+\label{sec:mt_control_nivel}
+
+En un transpondedor lineal el nivel de la señal que llega al mezclador no es constante: depende de cuántas estaciones transmiten en la ventana de subida y con qué potencia. Si ese nivel se trasladara sin control a la cadena de salida, el amplificador podría llevarse a la compresión y generar productos de intermodulación sobre las demás señales de la ventana. El transpondedor de FUNcube resuelve este problema con un amplificador de ganancia variable en la frecuencia intermedia, controlado por un detector ubicado en la placa del amplificador de potencia (bloque azul claro de la Figura~\ref{fig:funcube_bloques}) \cite{weggelaar_funcube}. Para este proyecto, se debe definir si el control de nivel se realiza en la etapa de mezclado, en la cadena de salida o en ambas, y en qué punto se mide la potencia que lo realimenta. Es una decisión que involucra a los dos proyectos y que debe acordarse con los responsables de la etapa de mezclado.
+
+\subsection{Balance de ganancia y potencia}
+\label{sec:mt_balance}
+
+Si $P_\text{mix}$ es el nivel de señal que entrega el mezclador (en dBm) y $L$ son las pérdidas de inserción del filtro de entrada y de las redes de adaptación previas al \emph{driver} (en dB), la ganancia total que debe aportar la cadena de amplificación para obtener una potencia de salida $P_\text{out}$ es:
+\begin{equation}
+    G_\text{total} = P_\text{out,dBm} - P_\text{mix,dBm} + L.
+    \label{eq:ganancia_total}
+\end{equation}
+
+Esta ganancia se reparte entre el \emph{driver} y el PA, y determina cuántas etapas son necesarias. Como $P_\text{mix}$ todavía no está definido, la Tabla~\ref{tab:ganancia_total} muestra el resultado para algunos valores hipotéticos, con $L = 3$\,dB también supuesto.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{ccc}
+        \toprule
+        $P_\text{mix}$ & $G_\text{total}$ para 1\,W (30\,dBm) & $G_\text{total}$ para 1,5\,W (31,8\,dBm) \\
+        \midrule
+        $-20$\,dBm & 53,0\,dB & 54,8\,dB \\
+        $-10$\,dBm & 43,0\,dB & 44,8\,dB \\
+        0\,dBm     & 33,0\,dB & 34,8\,dB \\
+        \bottomrule
+    \end{tabular}
+    \caption[Ganancia total requerida según el nivel de salida del mezclador.]{Ganancia total requerida según el nivel de salida del mezclador, con $L = 3$\,dB (valores hipotéticos, cálculo propio con la ecuación~\eqref{eq:ganancia_total}).}
+    \label{tab:ganancia_total}
+\end{table}
+
+En todos los casos la ganancia necesaria supera la que suele aportar una sola etapa de potencia, siendo coherente con la arquitectura de \emph{driver} y PA prevista en el proyecto \cite{sat}.
+
+\subsection{Restricción impuesta por el presupuesto de energía}
+\label{sec:mt_energia}
+
+La eficiencia de drenador (o de colector) de un amplificador se define como la relación entre la potencia de RF entregada a la carga en la frecuencia fundamental y la potencia que consume de la fuente de continua \cite{epfl_pa}. Por lo tanto, la potencia de continua que requiere el amplificador es $P_\text{DC} = P_\text{out}/\eta$. La Tabla~\ref{tab:potencia_dc} muestra el resultado para los dos extremos del rango de potencia de salida. Los valores son un cálculo directo de esa definición y no incluyen el consumo del \emph{driver}, de la polarización ni de las etapas previas.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{ccc}
+        \toprule
+        Eficiencia $\eta$ & $P_\text{DC}$ para 1\,W & $P_\text{DC}$ para 1,5\,W \\
+        \midrule
+        50\,\% & 2,0\,W & 3,0\,W \\
+        40\,\% & 2,5\,W & 3,8\,W \\
+        30\,\% & 3,3\,W & 5,0\,W \\
+        25\,\% & 4,0\,W & 6,0\,W \\
+        \bottomrule
+    \end{tabular}
+    \caption[Potencia de continua requerida según la eficiencia del amplificador.]{Potencia de continua requerida según la eficiencia del amplificador (cálculo propio).}
+    \label{tab:potencia_dc}
+\end{table}
+
+Estos valores deben compararse con la capacidad de generación de un CubeSat 1U. Se reporta que los presupuestos de potencia máximos de los CubeSat 1U, 2U y 3U varían aproximadamente entre 1 y 2,5\,W, entre 2 y 5\,W y entre 7 y 20\,W, respectivamente \cite{arnold2012}, y la potencia de FUNcube-1 se informa en 2,2\,W \cite{wiki_funcube1}. Una salida de 1\,W con eficiencias del orden del 30 al 50\,\% demanda entonces una potencia de continua comparable o superior a la potencia total de un 1U, por lo que el transpondedor solo podría operar durante una fracción del tiempo, alimentado en parte por las baterías. Esta práctica ya aparece en las misiones relevadas, como FUNcube-1, que activa el transpondedor en períodos determinados \cite{amsat_ao73, wiki_funcube1}.
+
+El consumo medio del amplificador resulta del producto entre $P_\text{DC}$ y el ciclo de trabajo $D$ del transpondedor ($\overline{P}_\text{DC} = D \cdot P_\text{DC}$), y ese producto debe ser compatible con el balance energético de la plataforma. Por esta razón, en un CubeSat la eficiencia del amplificador no solo reduce la disipación de calor, sino que determina directamente cuánto tiempo puede estar activo el transpondedor.
+
+\subsection{Datos a relevar del proyecto previo}
+\label{sec:mt_datos_previo}
+
+La Tabla~\ref{tab:datos_previo} resume los parámetros de la salida del mezclador que condicionan el diseño. A la fecha de redacción, el único dato confirmado es la impedancia de salida de 50\,$\Omega$; los demás quedan como incógnitas a definir en conjunto con los responsables de la etapa de mezclado.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X c}
+        \toprule
+        Parámetro & Uso en el diseño & Estado \\
+        \midrule
+        Impedancia de salida & Define la adaptación entre el mezclador y el filtro o el \emph{driver}. & 50\,$\Omega$ \\
+        Frecuencia de salida y banda ocupada & Define la banda de paso del filtro de entrada y de las redes de adaptación. & Incógnita \\
+        Nivel de potencia a la salida ($P_\text{mix}$) & Determina la ganancia total necesaria (ecuación~\eqref{eq:ganancia_total}). & Incógnita \\
+        Frecuencia y nivel de las espurias y del oscilador local & Determina la selectividad requerida en el filtro pasabanda de entrada. & Incógnita \\
+        Tipo de transpondedor (lineal o FM) & Condiciona la clase de operación y el \emph{back-off} (Secciones~\ref{sec:mt_clases} y \ref{sec:mt_gran_senal}). & Incógnita \\
+        Control de nivel (AGC o ALC) & Define dónde se regula la excitación del amplificador (Sección~\ref{sec:mt_control_nivel}). & Incógnita \\
+        Tensiones de alimentación disponibles & Condicionan la tecnología del transistor y la polarización. & Incógnita \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Parámetros de la interfaz con la etapa de mezclado.}
+    \label{tab:datos_previo}
+\end{table}

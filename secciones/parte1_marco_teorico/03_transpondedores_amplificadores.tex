@@ -1,0 +1,367 @@
+% =============================================================================
+% Capítulo 3: Transpondedores y amplificadores de potencia de RF
+% Origen: PS Monja, Secciones 2, 3 (parte), 4, 5 y 6.
+% =============================================================================
+\chapter{Transpondedores y amplificadores de potencia de RF}
+\label{cap:mt_amplificadores}
+
+Este capítulo reúne el estado del arte de los transpondedores de radioaficionado en CubeSat y la teoría de los amplificadores de potencia de RF necesaria para la cadena de salida de un transponder en UHF. La Sección~\ref{sec:mt_transpondedores} describe los tipos de transpondedor, las misiones relevadas y el marco de frecuencias del servicio de aficionados por satélite. La Sección~\ref{sec:mt_espectro_mezclador} describe el contenido espectral que entrega un mezclador. Las Secciones~\ref{sec:mt_clases} y \ref{sec:mt_gran_senal} tratan las clases de operación y el comportamiento a gran señal (compresión, intermodulación y armónicos), y la Sección~\ref{sec:mt_transistores} compara las tecnologías de transistores de potencia disponibles para la banda.
+
+\section{Estado del arte de transpondedores de radioaficionado en CubeSat}
+\label{sec:mt_transpondedores}
+\subsection{Concepto y nomenclatura de modos}
+\label{sec:mt_modos}
+
+Un transpondedor de radioaficionado a bordo de un satélite recibe una banda de frecuencias en el enlace ascendente (\emph{uplink}), la traslada a otra banda y la retransmite en el enlace descendente (\emph{downlink}), de modo que varias estaciones terrenas puedan comunicarse entre sí a través del satélite. El par de bandas se designa con la notación $X/Y$, donde $X$ es la banda de subida e $Y$ la de bajada \cite{ncvec_e2a}. Así, el modo U/V corresponde a una subida en UHF (435\,MHz) y una bajada en VHF (145\,MHz), mientras que el modo V/U, que es el que plantea este proyecto, invierte ese sentido: subida en VHF y bajada en UHF \cite{sat, ncvec_e2a}. En consecuencia, el amplificador de potencia que se estudia opera en la banda de 70\,cm.
+\subsection{Arquitecturas de transpondedores}
+\label{sec:mt_arquitecturas_transp}
+
+\subsubsection{Transparente o regenerativo}
+
+En la literatura de comunicaciones satelitales se distinguen dos tipos de carga útil de comunicaciones: la transparente, que amplifica la señal recibida y cambia su frecuencia sin demodularla, y la regenerativa, que demodula la señal a bordo y la vuelve a modular antes de retransmitirla \cite{maral2020}. Los transpondedores de radioaficionado relevados pueden clasificarse con ese criterio en tres familias:
+
+\begin{itemize}
+    \item \textbf{Lineales:} son transpondedores transparentes que trasladan una ventana completa de espectro, típicamente de 20 a 30\,kHz, dentro de la cual varias estaciones pueden operar simultáneamente en SSB y CW \cite{amsat_ao73, amsat_ao109}. Como la ventana puede contener varias señales a la vez, la cadena de salida debe preservar la amplitud y la fase de todas ellas, lo que condiciona la clase de operación del amplificador de potencia (Sección~\ref{sec:mt_clases}).
+    \item \textbf{FM:} retransmiten un único canal de voz en FM, como un repetidor terrestre. Ejemplos de este tipo son la serie Fox-1 de AMSAT y LilacSat-2 \cite{jordan2015fox1, krebs_lilacsat2}.
+    \item \textbf{Digitales:} reciben y retransmiten paquetes de datos (\emph{digipeater}), como el APRS de LilacSat-2 o el repetidor digital de GreenCube \cite{krebs_lilacsat2, hb9ryz_io117}. En LilacSat-2 tanto el repetidor FM como el \emph{digipeater} se implementan sobre una plataforma de radio definida por software (SDR) configurable \cite{krebs_lilacsat2}.
+\end{itemize}
+
+\subsubsection{Transpondedor lineal inversor}
+
+En un transpondedor lineal la traslación de frecuencia se realiza con un mezclador. Si se transmite el producto diferencia entre el oscilador local y la señal recibida, el espectro sale invertido: una señal en banda lateral superior en la subida aparece en banda lateral inferior en la bajada, y viceversa \cite{ncvec_e2a}. Esta es la configuración de la mayoría de los transpondedores lineales relevados \cite{amsat_ao73, amsat_ao109, amsatuk_jy1sat, arrl_huskysat1}.
+
+La inversión tiene además un efecto sobre el corrimiento Doppler. Si $f_u$ y $f_d$ son las frecuencias de subida y de bajada y $\beta = v_r/c$ es la velocidad radial relativa normalizada, a primer orden en $\beta$ la frecuencia que recibe la estación terrena resulta (cálculo propio)
+\begin{equation}
+    \begin{cases}
+        f_{rx} \approx f_d + \beta\,(f_d + f_u) & \text{(no inversor)},\\
+        f_{rx} \approx f_d + \beta\,(f_d - f_u) & \text{(inversor)}.
+    \end{cases}
+    \label{eq:doppler}
+\end{equation}
+
+En el caso inversor los corrimientos de los dos enlaces se restan parcialmente. Para un transpondedor V/U con $f_u \approx 145{,}9$\,MHz y $f_d \approx 435{,}8$\,MHz, y suponiendo una velocidad radial máxima del orden de 7\,km/s, el corrimiento total sería de aproximadamente $\pm 13{,}6$\,kHz sin inversión y de $\pm 6{,}8$\,kHz con inversión.
+
+\subsubsection{Ejemplo de arquitectura: FUNcube}
+
+El diagrama de bloques publicado de la placa de RF de FUNcube (Figura~\ref{fig:funcube_bloques}) muestra una cadena de transmisión en la que la señal pasa por un filtro de frecuencia intermedia de 10,7\,MHz con 20\,kHz de ancho de banda y luego por un amplificador de ganancia variable, controlado por la tensión de un detector ubicado en la placa del amplificador de potencia \cite{weggelaar_funcube}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{marco_teorico/funcube_bloques.png}
+    \caption[Diagrama en bloques de la placa de RF de FUNcube.]{Diagrama en bloques de la placa de RF de FUNcube (Fuente: AMSAT-UK y AMSAT-NL \cite{weggelaar_funcube})}
+    \label{fig:funcube_bloques}
+\end{figure}
+
+Es decir, el nivel de excitación del amplificador de salida está regulado por un lazo de control automático de nivel. Este aspecto es directamente relevante para la interfaz entre el mezclador y el amplificador de un transpondedor lineal.
+
+\subsubsection{Consecuencia de la banda cruzada V/U}
+
+Según la fórmula de Friis \eqref{eq:friis}, la pérdida de propagación en el espacio libre entre antenas de ganancia fija crece con el cuadrado de la frecuencia \cite{pozar2011}:
+\begin{equation}
+    \frac{P_r}{P_t} = G_t\,G_r \left( \frac{\lambda}{4\pi R} \right)^{2},
+    \label{eq:friis}
+\end{equation}
+donde:
+\begin{itemize}
+    \item $P_t$ y $P_r$ son las potencias transmitida y recibida;
+    \item $G_t$ y $G_r$ son las ganancias de las antenas de transmisión y de recepción;
+    \item $\lambda = c/f$ es la longitud de onda;
+    \item $R$ es la distancia entre las antenas.
+\end{itemize}
+
+El término $\left(\lambda/4\pi R\right)^{2}$ es la inversa de la pérdida de espacio libre, es decir:
+\begin{equation}
+    \mathrm{FSPL} = 20 \log_{10}\left( \frac{4\pi R f}{c} \right)\ \text{dB}.
+    \label{eq:fspl}
+\end{equation}
+
+Para una misma distancia, el enlace descendente a 435\,MHz tiene entonces unos 9,5\,dB más de pérdida que uno a 145\,MHz, ya que $20\log_{10}(435/145) \approx 9{,}5$\,dB (cálculo propio). Esta diferencia puede compensarse en parte con antenas terrenas de mayor ganancia en UHF, pero indica que, a igualdad de antenas, un transpondedor V/U necesita más potencia de salida que uno U/V para entregar el mismo nivel de señal en tierra.
+\subsection{Misiones relevadas}
+\label{sec:mt_misiones}
+
+\subsubsection{Transpondedores lineales U/V}
+
+\begin{itemize}
+    \item \textbf{FUNcube-1 (AO-73):} es un CubeSat 1U ($10 \times 10 \times 10$\,cm) desarrollado por AMSAT-UK y AMSAT-NL con fines educativos, lanzado el 21 de noviembre de 2013 a una órbita heliosincrónica de aproximadamente $682 \times 595$\,km y $97{,}8^\circ$ de inclinación \cite{amsat_ao73}. Lleva un transpondedor lineal inversor U/V para SSB/CW con 20\,kHz de ancho de banda (subida en 435,130--435,150\,MHz y bajada en 145,950--145,970\,MHz) y una potencia de salida de 300\,mW PEP \cite{amsat_ao73}. La potencia eléctrica del satélite se informa en 2,2\,W \cite{wiki_funcube1}, y el transpondedor se activa en períodos determinados, como los eclipses y los fines de semana \cite{amsat_ao73, wiki_funcube1}. Un segundo juego de la carga útil fue integrado en UKube-1 como FUNcube-2 \cite{krebs_funcube1}.
+    \item \textbf{JY1Sat (JO-97):} es un CubeSat 1U descrito como una versión mejorada de FUNcube, lanzado el 3 de diciembre de 2018 \cite{amsatuk_jy1sat, krebs_jy1sat}. Su transpondedor es lineal e inversor, con subida en 435,100--435,120\,MHz (LSB) y bajada en 145,855--145,875\,MHz (USB) \cite{amsatuk_jy1sat}. Muestra que la plataforma FUNcube fue reutilizada en misiones posteriores.
+    \item \textbf{Serie XW-2 (CAS-3A a CAS-3F):} son seis satélites de CAMSAT lanzados el 19 de septiembre de 2015 con transpondedores lineales U/V para SSB/CW, en una órbita de $528 \times 551$\,km y $97{,}5^\circ$ \cite{amsatuk_xw2}. La base de datos SatNOGS los describe como picosatélites algo más grandes que un CubeSat 1U \cite{satnogs_xw2e}. Cada transpondedor ocupa una ventana de 20\,kHz en la banda de 145\,MHz con una potencia de salida de 20\,dBm (100\,mW) \cite{kung_xw2}. Algunas de las frecuencias utilizadas quedan fuera del plan de bandas internacional del servicio de aficionados por satélite \cite{amsatuk_xw2}.
+\end{itemize}
+
+\subsubsection{Transpondedores lineales V/U}
+
+\begin{itemize}
+    \item \textbf{RadFxSat-2 / Fox-1E (AO-109):} es un CubeSat 1U ($10 \times 10 \times 10$\,cm, 1,3\,kg) de AMSAT y la Universidad de Vanderbilt, lanzado el 17 de enero de 2021 \cite{wiki_fox1e, arrl_fox1e}. Es el único antecedente relevado de un transpondedor lineal V/U en formato 1U: un transpondedor inversor de 30\,kHz con subida en 145,860--145,890\,MHz y bajada en 435,760--435,790\,MHz \cite{amsat_ao109}. Después del lanzamiento la baliza de telemetría nunca fue recibida y el transpondedor funcionó solo parcialmente, con señales muy débiles \cite{wiki_fox1e, arrl_fox1e}, por lo que AMSAT recomendó usarlo con modos eficientes como CW o FT4 \cite{amsat_ao109}. El satélite reingresó a la atmósfera en abril de 2024 \cite{wiki_fox1e}.
+    \item \textbf{HuskySat-1 (HO-107):} es un CubeSat 3U de la Universidad de Washington, lanzado el 2 de noviembre de 2019, con un transpondedor lineal V/U inversor de 30\,kHz para SSB y CW \cite{arrl_huskysat1}. El transpondedor y la telemetría fueron provistos por AMSAT a partir del diseño de Fox-1E \cite{arrl_huskysat1}.
+    \item \textbf{CAS-9 (Hope-3, XW-3):} es un CubeSat 6U de unos 10\,kg lanzado el 26 de diciembre de 2021 a una órbita heliosincrónica de 770\,km \cite{camsat_cas9}. Lleva un transpondedor lineal V/U inversor de 30\,kHz (subida en 145,870\,MHz y bajada en 435,180\,MHz, frecuencias centrales) con 20\,dBm de potencia de salida \cite{camsat_cas9}. El manual informa un consumo de largo plazo de la plataforma de aproximadamente 15,2\,W \cite{camsat_cas9}, un valor muy superior a la potencia disponible en un 1U, que se reporta entre 1 y 2,5\,W \cite{arnold2012}.
+\end{itemize}
+
+\subsubsection{Transpondedores FM y digitales}
+
+\begin{itemize}
+    \item \textbf{Serie Fox-1 (AO-85, AO-91, AO-92 y Fox-1Cliff):} son CubeSats 1U de AMSAT con un transpondedor FM U/V de un canal, con subidas en torno a 435\,MHz y bajadas en torno a 145,9\,MHz \cite{jordan2015fox1, amsat_fox_guide}. Según la descripción del equipo de diseño, el transmisor de 2\,m entrega entre 400 y 800\,mW a la antena \cite{jordan2015fox1}, y es la mayor potencia de salida documentada entre las misiones 1U relevadas.
+    \item \textbf{LilacSat-2 (CAS-3H):} es un nanosatélite de $20 \times 20 \times 20$\,cm y 11\,kg del Instituto de Tecnología de Harbin, lanzado el 19 de septiembre de 2015 junto con la serie XW-2 \cite{krebs_lilacsat2, amsatuk_xw2}. Su plataforma SDR en banda V/U puede configurarse como repetidor FM (subida en 144,350\,MHz y bajada en torno a 437,2\,MHz) o como \emph{digipeater} APRS \cite{krebs_lilacsat2, kung_xw2}.
+    \item \textbf{GreenCube (IO-117):} es un CubeSat 3U lanzado el 13 de julio de 2022 a una órbita media (MEO) de aproximadamente 5800\,km, cuyo repetidor digital opera en la banda de 70\,cm con modulación GMSK a 1200 baudios \cite{hb9ryz_io117, amsatitalia_io117}. Es un ejemplo de transpondedor digital con bajada en UHF.
+\end{itemize}
+
+\subsubsection{Otros antecedentes de amplificación en UHF}
+
+\begin{itemize}
+    \item \textbf{Transpondedor de PSAT:} la especificación publicada del transpondedor que la Universidad Tecnológica de Brno desarrolló para el satélite PSAT describe una bajada FM en 435,350\,MHz con 27\,dBm (unos 500\,mW), obtenidos con una sola etapa de potencia basada en un MOSFET de RF comercial (Mitsubishi RD02MUS1B) \cite{brno_psat}. Aunque no se trata de un transpondedor lineal, es un antecedente concreto de amplificación de potencia en la banda de 70\,cm para un satélite pequeño.
+    \item \textbf{Transpondedor VHF-UHF de 1\,W para nanosatélites (APMC 2013):} un grupo de la Universidad Técnica de Estambul publicó un transpondedor analógico VHF a UHF para nanosatélites con control digital. El equipo entrega 1\,W (30\,dBm) en la frecuencia de 437,225\,MHz con un ancho de banda de $\pm 35$\,kHz y una sensibilidad de recepción de $-115$\,dBm \cite{yagci2013}. Un microcontrolador mantiene la potencia de salida con una ondulación de $\pm 1{,}5$\,dB, y el circuito ocupa $9 \times 9$\,cm con blindaje metálico, compatible con los buses comerciales de nanosatélites \cite{yagci2013}. Es el antecedente relevado más cercano a este proyecto: banda cruzada V/U, salida de 1\,W en el segmento de 435--438\,MHz y formato compatible con una placa de CubeSat. El mismo grupo publicó el diseño de un amplificador de potencia UHF para satélites pequeños centrado en 435,2\,MHz, con 8\,MHz de ancho de banda, una ganancia objetivo de 15 a 20\,dB y polarización en clase A para minimizar la distorsión \cite{duman2013}.
+\end{itemize}
+\subsection{Comparación de las misiones}
+\label{sec:mt_comparacion_misiones}
+
+La Tabla~\ref{tab:misiones} resume las características relevadas. Los valores marcados como n.d.\ no pudieron determinarse a partir de las fuentes consultadas.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{1.6cm} l}
+        \toprule
+        Misión & Formato & Modo & Ancho de banda & Potencia de salida & Fuentes \\
+        \midrule
+        FUNcube-1 (AO-73) & 1U & U/V lineal inversor & 20\,kHz & 300\,mW PEP & \cite{amsat_ao73} \\
+        JY1Sat (JO-97) & 1U & U/V lineal inversor & 20\,kHz & n.d. & \cite{amsatuk_jy1sat} \\
+        XW-2A a XW-2F & algo mayor que 1U & U/V lineal & 20\,kHz & 100\,mW & \cite{satnogs_xw2e, kung_xw2} \\
+        Fox-1E (AO-109) & 1U & V/U lineal inversor & 30\,kHz & n.d. & \cite{amsat_ao109, wiki_fox1e} \\
+        HuskySat-1 (HO-107) & 3U & V/U lineal inversor & 30\,kHz & n.d. & \cite{arrl_huskysat1} \\
+        CAS-9 (XW-3) & 6U & V/U lineal inversor & 30\,kHz & 100\,mW & \cite{camsat_cas9} \\
+        Serie Fox-1 & 1U & U/V FM & un canal & 400 a 800\,mW & \cite{jordan2015fox1} \\
+        LilacSat-2 (CAS-3H) & cubo de 20\,cm & V/U FM y APRS (SDR) & un canal & n.d. & \cite{krebs_lilacsat2} \\
+        GreenCube (IO-117) & 3U & \emph{Digipeater} en 70\,cm & 1200\,Bd & n.d. & \cite{hb9ryz_io117} \\
+        Transpondedor APMC 2013 & placa de $9 \times 9$\,cm & V/U analógico & $\pm 35$\,kHz & 1\,W & \cite{yagci2013} \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Transpondedores de radioaficionado relevados en CubeSat y satélites pequeños (Fuente: Propia, a partir de las fuentes indicadas en la tabla)}
+    \label{tab:misiones}
+\end{table}
+\subsection{Marco de frecuencias}
+\label{sec:mt_frecuencias}
+
+La banda de 435--438\,MHz está atribuida al servicio de aficionados por satélite con carácter secundario, según la nota RR~5.282 del Reglamento de Radiocomunicaciones, y es la banda que la \gl{IARU}{iaru} incluye para este servicio en los planes de las tres regiones \cite{iaru_short_info}. Es además la única atribución de aficionados en sentido espacio-Tierra entre 146\,MHz y 2,4\,GHz, y la IARU ha señalado su congestión por satélites y estaciones espaciales tripuladas \cite{iaru_requirements2010}. Las frecuencias de un satélite de aficionados se coordinan a través del panel de coordinación de frecuencias de la IARU, antes de la notificación ante la \gl{UIT}{uit} por parte de la administración nacional \cite{iaru_short_info}.
+
+\section{Contenido espectral a la salida de un mezclador}
+\label{sec:mt_espectro_mezclador}
+
+Un mezclador no ideal no entrega únicamente la frecuencia deseada. Su salida contiene además productos espurios que provienen de la no linealidad del dispositivo, de la fuga de la señal del oscilador local y de las bandas laterales no deseadas \cite{long_mixers}. En una conversión que genera una banda lateral no deseada (imagen), esa señal adicional llega al amplificador junto con la deseada. Cuando coexisten varias señales de distinta frecuencia en un amplificador, estas pueden intermodular entre sí y generar nuevas \gl{espurias}{espuria}, de manera que la exigencia de linealidad del amplificador aumenta \cite{patente_7184724}. A la inversa, si al amplificador llega esencialmente una sola señal, sus requisitos de linealidad se relajan y el consumo de potencia en la amplificación se reduce \cite{patente_7184724}.
+
+\section{Clases de operación de amplificadores de potencia de RF}
+\label{sec:mt_clases}
+\subsection{Ángulo de conducción}
+\label{sec:mt_angulo}
+
+Las clases A, AB, B y C se definen por la fracción del ciclo de la señal de RF durante la cual el transistor conduce corriente, es decir, por su ángulo de conducción $\theta$ \cite{orban_classes, long_pa_notes3}.
+
+\begin{itemize}
+    \item Un amplificador que conduce durante todo el ciclo ($\theta = 360^\circ$) opera en clase A.
+    \item Un amplificador que conduce durante medio ciclo ($\theta = 180^\circ$) opera en clase B.
+    \item Un amplificador que conduce menos de medio ciclo ($\theta < 180^\circ$) opera en clase C \cite{long_pa_notes3, rfe_amp_classes}.
+    \item La clase AB corresponde a ángulos intermedios, entre $180^\circ$ y $360^\circ$ \cite{rfe_amp_classes}, y algunas fuentes ubican su operación típica en torno a $270^\circ$ \cite{doubior_classes}.
+\end{itemize}
+
+El ángulo de conducción queda fijado por el punto de polarización del transistor respecto de su umbral de conducción \cite{cripps2006}, y en clase AB depende además del nivel de excitación, ya que la fracción del ciclo en la que el dispositivo conduce cambia con la amplitud de la señal \cite{cripps2006}.
+
+Existen además clases conmutadas (D, E y F), en las que el transistor opera como llave y la eficiencia teórica puede llegar al 100\,\%, pero no preservan la amplitud de la señal \cite{rfe_amp_classes}. Por esa razón quedan fuera de este análisis, cuyo objetivo es una cadena lineal.
+
+Un ángulo de conducción mayor implica mayor linealidad, pero a costa de menor eficiencia y de mayor disipación \cite{ametek_tn0111}. Estos dos atributos son contradictorios, y la elección de la clase es el compromiso central del diseño de un amplificador de potencia \cite{epfl_pa, orban_classes}.
+\subsection{Eficiencia teórica y potencia de salida}
+\label{sec:mt_eficiencia_teorica}
+
+Con una carga sintonizada que cortocircuita los armónicos, máxima excursión de tensión y la misma corriente de pico en todos los casos, la eficiencia de drenador teórica en función del ángulo de conducción $\theta$ (en radianes) resulta \cite{cripps2006}:
+\begin{equation}
+    \eta(\theta) = \frac{\theta - \sin\theta}{4\left[\sin(\theta/2) - (\theta/2)\cos(\theta/2)\right]},
+    \label{eq:eficiencia_theta}
+\end{equation}
+y la componente fundamental de la corriente de drenador, que determina la potencia de salida, está dada por la ecuación~\eqref{eq:corriente_fundamental} \cite{cripps2006}:
+\begin{equation}
+    \frac{I_1}{I_\text{max}} = \frac{\theta - \sin\theta}{2\pi\left[1 - \cos(\theta/2)\right]}.
+    \label{eq:corriente_fundamental}
+\end{equation}
+
+Ambas expresiones se obtienen del análisis de Fourier de los pulsos de corriente del transistor, y el desarrollo completo se encuentra en \cite{cripps2006} y en \cite{epfl_pa}. Evaluándolas se verifican los valores límite reportados en la bibliografía:
+
+\begin{itemize}
+    \item \textbf{Clase A:} la eficiencia teórica máxima de esta clase es de $\eta = 50\,\text{\%}$ para un ángulo de conducción de $\theta = 2\pi$ \cite{orban_classes, long_pa_notes3}.
+    \item \textbf{Clase B:} la eficiencia en este caso está dada en $\eta = \pi/4 \approx 78{,}5\,\text{\%}$ \cite{orban_classes, rfe_amp_classes}, con la misma potencia de salida que la clase A para un $\theta = \pi$ \cite{long_pa_notes3}.
+    \item \textbf{Clase AB:} la eficiencia máxima queda entre 50\,\% y 78,5\,\% \cite{rfe_amp_classes}. Con $\theta = 270^\circ$ la ecuación~\eqref{eq:eficiencia_theta} da 60,2\,\%, y la potencia de salida resulta incluso algo mayor que en clase A.
+    \item \textbf{Clase C:} la eficiencia tiende a 100\,\% cuando $\theta \to 0$, pero la potencia de salida tiende simultáneamente a cero \cite{long_pa_notes3, rfe_amp_classes}.
+\end{itemize}
+
+La Figura~\ref{fig:eficiencia_angulo} muestra la ecuación~\eqref{eq:eficiencia_theta}, y la Tabla~\ref{tab:eficiencia_angulo} resume los valores de ambas ecuaciones.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]{marco_teorico/eficiencia_angulo.png}
+    \caption[Eficiencia de drenador teórica en función del ángulo de conducción.]{Eficiencia de drenador teórica en función del ángulo de conducción (cálculo propio a partir de la ecuación~\eqref{eq:eficiencia_theta}) (Fuente: Propia)}
+    \label{fig:eficiencia_angulo}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{cccc}
+        \toprule
+        Ángulo de conducción & Clase & $\eta$ teórica & $P_\text{out}$ relativa \\
+        \midrule
+        $360^\circ$ & A  & 50,0\,\% & 0\,dB \\
+        $270^\circ$ & AB & 60,2\,\% & $+0{,}55$\,dB \\
+        $180^\circ$ & B  & 78,5\,\% & 0\,dB \\
+        $120^\circ$ & C  & 89,7\,\% & $-2{,}1$\,dB \\
+        $90^\circ$  & C  & 94,0\,\% & $-4{,}2$\,dB \\
+        \bottomrule
+    \end{tabular}
+    \caption[Eficiencia y potencia de salida teóricas según el ángulo de conducción.]{Eficiencia y potencia de salida teóricas según el ángulo de conducción (cálculo propio con las ecuaciones~\eqref{eq:eficiencia_theta} y \eqref{eq:corriente_fundamental}; la potencia se expresa relativa a la clase A) (Fuente: Propia)}
+    \label{tab:eficiencia_angulo}
+\end{table}
+
+Estos valores son límites teóricos de un dispositivo ideal. En un diseño real la eficiencia depende además de las pérdidas de las redes de adaptación y de las características del transistor. Una referencia práctica indica eficiencias de drenador de entre 50\,\% y 70\,\% para amplificadores clase AB \cite{doubior_classes}.
+\subsection{Linealidad de cada clase}
+\label{sec:mt_linealidad_clases}
+
+La clase A es la de mayor linealidad y, por ello, se utiliza en bloques de baja potencia: casi todos los amplificadores de bajo ruido y de ganancia de baja potencia en RF se basan en ella \cite{orban_classes}. En el otro extremo, la clase C presenta la linealidad más pobre y solo es adecuada para señales de envolvente constante, como FM o FSK \cite{orban_classes, rfe_amp_classes}. La clase B pura sufre distorsión de cruce en el punto en que se encuentran los dos semiciclos, por lo que en general no resulta adecuada para amplificación lineal de RF, y la mayoría de los amplificadores de RF de onda continua se polarizan en clase A o AB \cite{ametek_tn0111}.
+
+La clase AB se presenta como el compromiso práctico: agrega una pequeña corriente de reposo respecto de la clase B, lo que mejora la linealidad a costa de algo de eficiencia \cite{orban_classes}, y ofrece un desempeño razonablemente lineal con mejor eficiencia que la clase A \cite{ametek_tn0111}.
+\subsection{Eficiencia en \emph{back-off}}
+\label{sec:mt_backoff}
+
+Un amplificador lineal no opera siempre a su potencia máxima. En un transpondedor lineal la potencia de salida varía con la cantidad y el nivel de las señales de la ventana, y para limitar la distorsión se trabaja por debajo del máximo (\emph{back-off}, Sección~\ref{sec:mt_gran_senal}). Por eso interesa cómo cae la eficiencia al reducir la potencia de salida, y no solo su valor máximo.
+
+En clase A la corriente de continua es constante, mientras que la potencia de salida es proporcional al cuadrado de la amplitud de la señal; en clase B la corriente de continua es proporcional a la amplitud \cite{epfl_pa, cripps2006}. Llamando $r$ a la amplitud de salida normalizada respecto de su máximo, resulta
+\begin{equation}
+    \begin{cases}
+        \eta_A = 0{,}5\,r^2, \\[2pt]
+        \eta_B = \dfrac{\pi}{4}\,r,
+    \end{cases}
+    \label{eq:eficiencia_backoff}
+\end{equation}
+de modo que la eficiencia de la clase B decae más lentamente que la de la clase A \cite{epfl_pa}. La Figura~\ref{fig:eficiencia_backoff} y la Tabla~\ref{tab:eficiencia_backoff} muestran el resultado: con 6\,dB de \emph{back-off}, la clase A cae al 12,6\,\% y la clase B se mantiene en 39,4\,\%. La clase AB queda entre ambas curvas, más cerca de la clase B cuanto menor es su corriente de reposo \cite{cripps2006}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]{marco_teorico/eficiencia_backoff.png}
+    \caption[Eficiencia de drenador teórica en función del \emph{back-off}.]{Eficiencia de drenador teórica en función del \emph{back-off} para las clases A y B (cálculo propio con la ecuación~\eqref{eq:eficiencia_backoff}) (Fuente: Propia)}
+    \label{fig:eficiencia_backoff}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{ccc}
+        \toprule
+        \emph{Back-off} & $\eta_A$ & $\eta_B$ \\
+        \midrule
+        0\,dB  & 50,0\,\% & 78,5\,\% \\
+        3\,dB  & 25,1\,\% & 55,6\,\% \\
+        6\,dB  & 12,6\,\% & 39,4\,\% \\
+        10\,dB &  5,0\,\% & 24,8\,\% \\
+        \bottomrule
+    \end{tabular}
+    \caption[Eficiencia teórica en \emph{back-off}.]{Eficiencia teórica en \emph{back-off} (cálculo propio con la ecuación~\eqref{eq:eficiencia_backoff}) (Fuente: Propia)}
+    \label{tab:eficiencia_backoff}
+\end{table}
+
+\subsection{Resumen comparativo}
+\label{sec:mt_resumen_clases}
+
+La Tabla~\ref{tab:resumen_clases} resume las características de cada clase de operación.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+        \toprule
+        Clase & Ángulo de conducción & $\eta$ máx.\ teórica & Linealidad & Uso típico \\
+        \midrule
+        A  & $360^\circ$ & 50\,\% & La mejor de las clases clásicas \cite{orban_classes} & Bloques de baja potencia \cite{orban_classes} \\
+        AB & entre $180^\circ$ y $360^\circ$ & entre 50\,\% y 78,5\,\% & Buena, cercana a la clase A \cite{ametek_tn0111} & PA lineales \cite{ametek_tn0111} \\
+        B  & $180^\circ$ & 78,5\,\% & Moderada; distorsión de cruce \cite{ametek_tn0111} & Configuraciones \emph{push-pull} \cite{orban_classes} \\
+        C  & menor que $180^\circ$ & hasta 100\,\% (con $P_\text{out} \to 0$) & La más pobre \cite{rfe_amp_classes} & Señales de envolvente constante (FM, FSK) \cite{rfe_amp_classes} \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Resumen comparativo de las clases de operación (Fuente: Propia, a partir de las fuentes indicadas en la tabla)}
+    \label{tab:resumen_clases}
+\end{table}
+
+\section{Comportamiento a gran señal, compresión e intermodulación}
+\label{sec:mt_gran_senal}
+\subsection{Compresión de ganancia y punto de compresión de \texorpdfstring{1\,dB}{1 dB}}
+\label{sec:mt_compresion}
+
+Cuando la amplitud de la señal de entrada crece, el amplificador deja de comportarse linealmente y su ganancia disminuye. El \emph{punto de compresión de 1\,dB} es el nivel en el cual la ganancia cayó 1\,dB respecto de su valor de pequeña señal \cite{kundert_ip3}. Puede expresarse referido a la entrada (iCP$_\text{1dB}$) o a la salida (oCP$_\text{1dB}$, también escrito P$_\text{1dB}$); en transmisores se usa normalmente el valor de salida \cite{kundert_ip3}. A diferencia del punto de intercepción de tercer orden, el punto de compresión se mide directamente y requiere un solo tono \cite{rogers_rfconcepts}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics{marco_teorico/compresion_p1db.pdf}
+    \caption[Compresión de ganancia y punto de compresión de 1\,dB.]{Compresión de ganancia y punto de compresión de 1\,dB. A baja potencia la salida sigue la recta ideal de pendiente 1\,dB/dB; al aumentar la excitación la ganancia cae hasta que la salida se satura (Fuente: Propia, a partir de \cite{kundert_ip3})}
+    \label{fig:compresion_p1db}
+\end{figure}
+
+Para un transpondedor, el P$_\text{1dB}$ del PA es un límite práctico de la potencia que se puede entregar con linealidad (Figura~\ref{fig:compresion_p1db}). Operar cerca de ese punto exige tolerar distorsión, mientras que operar con \emph{back-off} reduce la eficiencia (Sección~\ref{sec:mt_backoff}).
+\subsection{Distorsión por intermodulación}
+\label{sec:mt_imd}
+
+La caracterización habitual de la linealidad se realiza con el ensayo de dos tonos: se aplican dos señales de frecuencias cercanas $f_1$ y $f_2$ y se observan los productos de intermodulación a la salida \cite{rogers_rfconcepts, adi_mt053}. Los productos de segundo orden ($f_1 + f_2$, $f_2 - f_1$) quedan lejos de las señales y pueden filtrarse, pero los de tercer orden aparecen en $2f_1 - f_2$ y $2f_2 - f_1$, muy cerca de las señales originales, y por esa proximidad son difíciles de eliminar por filtrado \cite{rogers_rfconcepts, adi_mt053}. Esto es particularmente relevante en un transpondedor lineal: dentro de su ventana de 20 a 30\,kHz (Tabla~\ref{tab:misiones}) conviven varias señales, y los productos de tercer orden de unas caen sobre los canales de otras.
+
+Los productos de tercer orden crecen 3\,dB por cada 1\,dB que aumenta la señal fundamental, mientras que la fundamental crece 1\,dB por dB \cite{kundert_ip3, adi_mt053}. Si se extrapolan ambas rectas, se cruzan en el punto de intercepción de tercer orden (IP3), que, como surge de una extrapolación, no corresponde a un nivel de operación real \cite{kundert_ip3, adi_mt053}. Conocido el IP3 de salida, el nivel de los productos de tercer orden respecto de cada tono de salida es \cite{kundert_ip3}
+\begin{equation}
+    \mathrm{IMD}_\text{3,dBc} = -2\left(\mathrm{OIP3}_\text{dBm} - P_\text{out,dBm}\right),
+    \label{eq:imd3}
+\end{equation}
+donde $P_\text{out,dBm}$ es la potencia de salida por tono. De la ecuación~\eqref{eq:imd3} se deduce que cada dB que se reduce la potencia de salida mejora en 2\,dB el nivel relativo de los productos de tercer orden.
+\subsection{Relación entre el punto de compresión y el IP3}
+\label{sec:mt_p1db_ip3}
+
+Ambas figuras de mérito están relacionadas. Cuando la compresión está dominada por la no linealidad de tercer orden, el punto de compresión de 1\,dB de un solo tono referido a la entrada se ubica aproximadamente 9,6\,dB por debajo del IP3 referido a la entrada \cite{kundert_ip3, rogers_rfconcepts}:
+\begin{equation}
+    \mathrm{iCP}_\text{1dB} \approx \mathrm{IIP3} - 9{,}6\ \text{dB}.
+    \label{eq:p1db_ip3}
+\end{equation}
+
+De aquí se desprenden dos aclaraciones importantes:
+
+\begin{itemize}
+    \item Primero, la relación vale entre magnitudes de entrada; referida a la salida, como $\mathrm{OIP3} = \mathrm{IIP3} + G$ \cite{rogers_rfconcepts} y en el punto de compresión la ganancia es $G - 1$\,dB, resulta $\mathrm{oCP}_\text{1dB} \approx \mathrm{OIP3} - 10{,}6$\,dB (cálculo propio).
+    \item Segundo, con dos tonos la compresión aparece antes: la relación entre las amplitudes de entrada pasa de 9,6\,dB a unos 14,4\,dB \cite{rogers_rfconcepts}. Además, la estimación ignora los términos de orden superior y puede resultar optimista \cite{kundert_ip3}, y estos parámetros varían con la frecuencia \cite{adi_mt053}. Por lo tanto, la ecuación~\eqref{eq:p1db_ip3} sirve para una estimación de primer orden a partir de la hoja de datos de un transistor, pero los valores reales deben verificarse mediante simulación y medición.
+\end{itemize}
+
+Por último, en un amplificador de potencia la no linealidad no se limita a la compresión de la amplitud (conversión AM-AM): la fase de la señal de salida también varía con el nivel de excitación (conversión AM-PM), lo que contribuye a la intermodulación y no queda representado por un modelo de serie de potencias de coeficientes reales \cite{cripps2006}.
+\subsection{Armónicos}
+\label{sec:mt_armonicos}
+
+La no linealidad también genera \gl{armónicos}{armonico} de la señal en $2f_0$, $3f_0$, etc. A diferencia de los productos de tercer orden, quedan lejos de la banda útil: para una bajada en 435\,MHz, el segundo y el tercer armónico caen en torno a 870\,MHz y 1305\,MHz (cálculo propio). Por eso pueden atenuarse con el filtro pasabajos o pasabanda previsto a la salida del PA \cite{sat}, y el compromiso con la linealidad se concentra en la intermodulación dentro de la ventana del transpondedor.
+
+\section{Tecnologías de transistores de RF para amplificación en UHF}
+\label{sec:mt_transistores}
+\subsection{Tecnologías disponibles}
+\label{sec:mt_tecnologias}
+
+Las tecnologías de transistores de potencia de RF de uso extendido son el transistor bipolar de silicio (BJT), el MOSFET de silicio, en particular el de difusión lateral (LDMOS), los dispositivos de arseniuro de galio (pHEMT y HBT) y los HEMT de nitruro de galio (GaN) \cite{vacca2006, baker_gan}.
+
+\begin{itemize}
+    \item \textbf{Silicio bipolar (BJT):} es la tecnología más antigua en potencia de RF. Frente a un MOSFET de potencia, la diferencia principal es la ganancia: para un mismo nivel de potencia de salida, un BJT ofrece típicamente entre 8 y 9\,dB, mientras que un dispositivo MOS puede alcanzar hasta 14\,dB \cite{vacca2006}. Además, los MOSFET presentan intrínsecamente menor distorsión por intermodulación en clase A y AB \cite{vacca2006}.
+    \item \textbf{Silicio LDMOS y MOSFET de RF:} el LDMOS fue desarrollado para trabajar con buena eficiencia entre 300\,MHz y 3\,GHz, es decir, desde UHF hasta las bandas L y S \cite{vacca2006}. Frente al bipolar presenta mayor eficiencia y mejor estabilidad térmica, y su ganancia típica es de 13\,dB en aplicaciones UHF de banda ancha, con valores superiores a 20\,dB en banda angosta \cite{vacca2006}. Se fabrica con procesos de silicio de bajo costo \cite{baker_gan}. Como limitación, sus impedancias de entrada y de salida son bajas y requieren redes de adaptación \cite{baker_gan}, tema que se trata en la Sección~\ref{sec:mt_adaptacion}.
+
+    Los LDMOS de alta potencia para estaciones base operan típicamente con 28 a 32\,V \cite{rfe_breakdown}, una tensión poco compatible con un CubeSat. Sin embargo, existen MOSFET y LDMOS de silicio pensados para radios portátiles, que operan con 7,2 a 7,5\,V y entregan algunos vatios en UHF \cite{mitsubishi_rd02mus1, nxp_aft05ms004n}.
+    \item \textbf{Arseniuro de galio (GaAs):} comprende los pHEMT y los HBT. Los HBT de GaAs son el estándar de los amplificadores de potencia de los teléfonos móviles: operan con unos 3,3\,V, entregan de 1 a 5\,W entre 0,5 y 6\,GHz, no requieren polarización negativa y su característica exponencial les da una buena linealidad \cite{rfe_hbt}. Los pHEMT de GaAs operan con tensiones de alimentación típicas de 5 a 8\,V \cite{rfe_breakdown}. La contracara de la baja tensión de operación es una tensión de ruptura baja, de 12 a 20\,V en los dispositivos estándar \cite{baker_gan}. Estas tecnologías se encuentran habitualmente integradas en amplificadores monolíticos (MMIC) que incluyen la polarización y parte de la adaptación \cite{rfe_hbt}.
+    \item \textbf{Nitruro de galio (GaN):} los HEMT de GaN tienen una tensión de ruptura de 80 a 200\,V y operan típicamente con 28 a 50\,V \cite{rfe_breakdown}. Presentan una transición más suave a la saturación, lo que permite trabajar más cerca de ella con menor \emph{back-off}, impedancias más altas que el LDMOS y el GaAs, lo que simplifica la adaptación, y una alta eficiencia de potencia agregada \cite{baker_gan}. Su densidad de potencia es de 5 a 10\,W/mm de periferia de compuerta \cite{rfe_hbt}. Para este proyecto, sin embargo, sus ventajas están pensadas para potencias muy superiores a 1,5\,W y su tensión típica de operación excede la de un bus de CubeSat. Cabe aclarar que la fuente de las afirmaciones comparativas sobre GaN es un fabricante de esa tecnología \cite{baker_gan}.
+\end{itemize}
+\subsection{Comparación}
+\label{sec:mt_comparacion_tecnologias}
+
+La Tabla~\ref{tab:tecnologias} resume cualitativamente las tecnologías relevadas.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{1.6cm}}
+        \toprule
+        Tecnología & Ventajas reportadas & Limitaciones reportadas & Tensión típica & Fuentes \\
+        \midrule
+        BJT de Si & Tecnología madura & Ganancia típica de 8 a 9\,dB; peor linealidad que MOS & n.d. & \cite{vacca2006} \\
+        LDMOS / MOSFET de Si & Ganancia de 13\,dB o más en UHF; linealidad en clase AB; estabilidad térmica; bajo costo & Impedancias bajas & 28--32\,V (estación base); 7,2--7,5\,V (radios portátiles) & \cite{vacca2006, baker_gan, rfe_breakdown, mitsubishi_rd02mus1} \\
+        GaAs (HBT, pHEMT) & Baja tensión de operación; linealidad; integración en MMIC & Ruptura baja (12--20\,V) & 3,3\,V (HBT); 5--8\,V (pHEMT) & \cite{baker_gan, rfe_breakdown, rfe_hbt} \\
+        GaN HEMT & Transición suave a saturación; impedancias altas; alta eficiencia & Alta tensión de operación; orientado a potencias mayores & 28--50\,V & \cite{baker_gan, rfe_breakdown} \\
+        \bottomrule
+    \end{tabularx}
+    \caption[Resumen de las tecnologías de transistores de RF de potencia.]{Resumen cualitativo de las tecnologías de transistores de RF de potencia (Fuente: Propia, a partir de las fuentes indicadas en la tabla)}
+    \label{tab:tecnologias}
+\end{table}
