@@ -17,14 +17,14 @@ Este capítulo compara las arquitecturas de amplificación posibles y selecciona
 \section{Implicancias del tipo de transpondedor en la clase de operación}
 \label{sec:mm_implicancias_clase}
 
-La elección de la clase queda condicionada por el tipo de transpondedor, que todavía es una incógnita del proyecto (Tabla~\ref{tab:datos_previo}):
+La elección de la clase queda condicionada por el tipo de transpondedor:
 
 \begin{itemize}
     \item Un transpondedor \textbf{lineal} para SSB/CW traslada una ventana de espectro completa (20 a 30\,kHz en los antecedentes de la Tabla~\ref{tab:misiones}), dentro de la cual conviven varias señales de amplitud variable. La cadena de amplificación debe preservar la forma de onda de todas ellas, lo que lleva a las clases A o AB con \emph{back-off}.
     \item Un transpondedor \textbf{FM} procesa un único canal de envolvente constante. En ese caso podría evaluarse una clase de mayor eficiencia, como la clase C \cite{rfe_amp_classes}.
 \end{itemize}
 
-El requisito de máxima linealidad del proyecto \cite{sat} y el criterio de los docentes, que descarta la clase C, orientan el diseño hacia las clases A y AB. Entre ellas, la Sección~\ref{sec:mt_backoff} muestra que la clase A es poco compatible con el requisito de bajo consumo cuando se opera en \emph{back-off}. La clase AB, en cambio, combina una linealidad cercana a la de la clase A con una eficiencia sensiblemente mayor, por lo que resulta el punto de partida natural para el \emph{driver} y el PA. Una opción a evaluar es polarizar el \emph{driver} en clase A, ya que su eficiencia tiene menos peso en el consumo total \cite{granberg_eb38}, y el PA en clase AB.
+La etapa previa se diseñó como un repetidor lineal de banda ancha \cite{campos_pi} (Tabla~\ref{tab:datos_previo}), de modo que corresponde el primer caso. El requisito de máxima linealidad del proyecto \cite{sat} y el criterio de los docentes, que descarta la clase C, orientan el diseño hacia las clases A y AB. Entre ellas, la Sección~\ref{sec:mt_backoff} muestra que la clase A es poco compatible con el requisito de bajo consumo cuando se opera en \emph{back-off}. La clase AB, en cambio, combina una linealidad cercana a la de la clase A con una eficiencia sensiblemente mayor, por lo que resulta el punto de partida natural para el \emph{driver} y el PA. Una opción a evaluar es polarizar el \emph{driver} en clase A, ya que su eficiencia tiene menos peso en el consumo total \cite{granberg_eb38}, y el PA en clase AB.
 
 Este resultado tiene consecuencias directas para el proyecto. En la Tabla~\ref{tab:potencia_dc} de la Sección~\ref{sec:mm_energia} se calculó la potencia de continua para eficiencias entre 25\,\% y 50\,\%; una etapa en clase A operando con varios dB de \emph{back-off} quedaría muy por debajo de ese rango.
 
@@ -41,7 +41,7 @@ Si $P_\text{mix}$ es el nivel de señal que entrega el mezclador (en dBm) y $L$ 
     \label{eq:ganancia_total}
 \end{equation}
 
-Esta ganancia se reparte entre el \emph{driver} y el PA, y determina cuántas etapas son necesarias. Como $P_\text{mix}$ todavía no está definido, la Tabla~\ref{tab:ganancia_total} muestra el resultado para algunos valores hipotéticos, con $L = 3$\,dB también supuesto.
+Esta ganancia se reparte entre las etapas de la cadena y determina cuántas son necesarias. La Tabla~\ref{tab:ganancia_total} muestra el resultado para los niveles de $P_\text{mix}$ relevados en la Sección~\ref{sec:previo_senal}, con $L = 3$\,dB supuesto.
 
 \begin{table}[htbp]
     \centering
@@ -49,16 +49,18 @@ Esta ganancia se reparte entre el \emph{driver} y el PA, y determina cuántas et
         \toprule
         $P_\text{mix}$ & $G_\text{total}$ para 1\,W (30\,dBm) & $G_\text{total}$ para 1,5\,W (31,8\,dBm) \\
         \midrule
-        $-20$\,dBm & 53,0\,dB & 54,8\,dB \\
-        $-10$\,dBm & 43,0\,dB & 44,8\,dB \\
-        0\,dBm     & 33,0\,dB & 34,8\,dB \\
+        $-39{,}1$\,dBm (recepción de $-110$\,dBm) & 72,1\,dB & 73,9\,dB \\
+        $-24{,}1$\,dBm (recepción de $-95$\,dBm)  & 57,1\,dB & 58,9\,dB \\
+        $-8$\,dBm (compresión del mezclador)       & 41,0\,dB & 42,8\,dB \\
         \bottomrule
     \end{tabular}
-    \caption[Ganancia total requerida según el nivel de salida del mezclador.]{Ganancia total requerida según el nivel de salida del mezclador, con $L = 3$\,dB (valores hipotéticos, cálculo propio con la ecuación~\eqref{eq:ganancia_total}) (Fuente: Propia)}
+    \caption[Ganancia total requerida según el nivel de salida del mezclador.]{Ganancia total requerida según el nivel de salida del mezclador, con $L = 3$\,dB (cálculo propio con las ecuaciones~\eqref{eq:pmix} y \eqref{eq:ganancia_total}, a partir de los datos de \cite{campos_pi}) (Fuente: Propia)}
     \label{tab:ganancia_total}
 \end{table}
 
-En todos los casos la ganancia necesaria supera la que suele aportar una sola etapa de potencia, siendo coherente con la arquitectura de \emph{driver} y PA prevista en el proyecto \cite{sat}.
+En todos los casos la ganancia necesaria supera la que suele aportar una sola etapa de potencia, lo que es coherente con la arquitectura de \emph{driver} y PA prevista en el proyecto \cite{sat}. Sin embargo, los transistores candidatos para el PA ofrecen de 16 a 21\,dB (Tabla~\ref{tab:dispositivos}), de modo que un \emph{driver} y un PA no alcanzan los 72\,dB que hacen falta en el límite de sensibilidad: la cadena necesita etapas de ganancia adicionales antes del \emph{driver} (cálculo propio). Además, la ganancia necesaria varía unos 31\,dB según el nivel de entrada, lo que confirma la necesidad del control de nivel de la Sección~\ref{sec:mm_control_nivel}.
+
+El control de nivel también define qué se transmite cuando no hay señales en la subida. La etapa previa entrega unos $-52{,}3$\,dBm de ruido en 100\,kHz (Tabla~\ref{tab:espectro_interfaz}); con la ganancia máxima de 72,1\,dB y $L = 3$\,dB, a la salida quedarían unos 16,8\,dBm, es decir, unos 48\,mW de ruido dentro de la ventana del transpondedor (cálculo propio). Esa potencia ocupa parte de la capacidad del PA y del presupuesto de energía, por lo que la ganancia máxima y el comportamiento del control sin señal son parámetros de diseño de la arquitectura.
 
 \section{Síntesis para el diseño}
 \label{sec:mm_sint_clase}

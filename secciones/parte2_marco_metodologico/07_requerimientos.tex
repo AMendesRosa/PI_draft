@@ -10,6 +10,16 @@ Este capítulo define los requerimientos que debe cumplir la cadena de amplifica
 \section{Requerimientos funcionales}
 \label{sec:req_funcionales}
 
+Los requerimientos de la cadena de amplificación tienen tres orígenes: los que fija la SAT \cite{sat}, los que impone la etapa previa, cuyos valores se relevaron en el Capítulo~\ref{cap:etapas_previas} a partir de \cite{campos_pi}, y los que se proponen en este capítulo a partir de los antecedentes y de la teoría del Marco Teórico. La cadena debe tomar la señal de la etapa previa en la interfaz de 50\,$\Omega$, filtrarla y amplificarla en la banda de 70\,cm hasta la potencia del enlace descendente, y entregarla a la antena cumpliendo los límites de emisiones no deseadas. Del relevamiento de la etapa previa se desprenden los siguientes requerimientos de entrada:
+
+\begin{itemize}
+    \item \textbf{Frecuencia y ancho de banda de la señal.} La señal llega centrada en 434\,MHz, con un ancho de banda de 80 a 100\,kHz \cite{campos_pi}; la frecuencia definitiva se trata en la Sección~\ref{sec:req_banda}.
+    \item \textbf{Nivel de entrada.} De $-39{,}1$ a $-24{,}1$\,dBm para señales recibidas en el rango de sensibilidad, y hasta unos $-8$\,dBm antes de que comprima el mezclador (Sección~\ref{sec:previo_senal}). La cadena debe entregar la potencia de salida en todo ese rango sin comprimir, lo que exige un control de nivel (Sección~\ref{sec:mm_control_nivel}).
+    \item \textbf{Componentes no deseadas en la entrada.} La fuga del oscilador local (unos $-43{,}5$\,dBm en 580\,MHz), la fuga de la señal de subida (146\,MHz) y la banda lateral superior (726\,MHz) llegan junto con la señal deseada (Tabla~\ref{tab:espectro_interfaz}) y deben quedar, a la salida, por debajo del límite de emisiones no esenciales (Sección~\ref{sec:req_emisiones}).
+    \item \textbf{Acoplamiento.} La entrada debe bloquear la continua hacia el puerto de frecuencia intermedia del mezclador (Sección~\ref{sec:previo_interfaz}).
+    \item \textbf{Alimentación.} Los reguladores de la etapa previa no alcanzan para el PA, por lo que la cadena necesita una alimentación propia desde el bus (Sección~\ref{sec:previo_interfaz}).
+\end{itemize}
+
 \section{Requisitos de partida}
 \label{sec:mm_requisitos_partida}
 
@@ -54,13 +64,15 @@ De los antecedentes relevados se desprenden los siguientes puntos, que condicion
 \begin{itemize}
     \item \textbf{Antecedentes.} La mayoría de los transpondedores lineales en formato 1U operan en modo U/V, y el único antecedente V/U lineal en 1U relevado, Fox-1E, tuvo un funcionamiento degradado. Las potencias de salida documentadas en órbita van de 100\,mW a 800\,mW, y el antecedente más cercano a este proyecto es un transpondedor V/U de 1\,W para nanosatélites publicado en 2013. El objetivo de 1 a 1,5\,W se ubica en el extremo superior de lo documentado, lo que resulta coherente con la mayor pérdida de propagación del enlace descendente en UHF (Secciones~\ref{sec:mt_misiones} y \ref{sec:mm_observaciones_transp}).
     \item \textbf{Presupuesto de energía.} Con eficiencias de 30 a 50\,\%, una salida de 1\,W requiere entre 2 y 3,3\,W de continua solo en el PA, un valor comparable o superior a la potencia total de un CubeSat 1U. El transpondedor deberá operar con un ciclo de trabajo limitado, como ocurre en las misiones relevadas, y la eficiencia del amplificador determinará cuánto tiempo puede estar activo (Sección~\ref{sec:mm_energia}).
-    \item \textbf{Interfaz con la etapa de mezclado.} Solo está definida la impedancia de 50\,$\Omega$; el nivel de salida del mezclador, sus espurias, el tipo de transpondedor y el control de nivel de excitación quedan como incógnitas a acordar con los responsables de esa etapa (Tabla~\ref{tab:datos_previo}). Con cualquier nivel razonable de $P_\text{mix}$, la ganancia necesaria supera la de una sola etapa, lo que justifica la arquitectura de \emph{driver} y PA (Tabla~\ref{tab:ganancia_total}).
+    \item \textbf{Interfaz con la etapa de mezclado.} El relevamiento de la etapa previa fija la impedancia de 50\,$\Omega$, la frecuencia de 434\,MHz, el tipo de transpondedor (lineal) y un nivel de entrada de $-39{,}1$ a $-24{,}1$\,dBm en el rango de sensibilidad (Tabla~\ref{tab:datos_previo}). La etapa previa no tiene control de nivel, por lo que queda a cargo de la cadena de salida. Con esos niveles, la ganancia necesaria va de unos 41\,dB a 72\,dB, mucho más que la de un \emph{driver} y un PA (Tabla~\ref{tab:ganancia_total}).
 \end{itemize}
 
 \section{Banda de frecuencias}
 \label{sec:req_banda}
 
 El plan de trabajo de la PS de Monja menciona la banda de 70\,cm para radioaficionados (430--440\,MHz) \cite{monja_plan}. Dentro de ella, la frecuencia de bajada del transpondedor deberá ubicarse en el segmento de 435--438\,MHz, que es el que corresponde al servicio de aficionados por satélite. El ancho de banda que deberán cubrir las redes de adaptación y los filtros de salida queda definido por ese segmento.
+
+La etapa previa, con el oscilador local en 580\,MHz y la subida centrada en 146\,MHz, entrega la señal en 434\,MHz \cite{campos_pi}, fuera de ese segmento. El ADF4351 trabaja en modo entero con una frecuencia de comparación de 10\,MHz y un divisor de salida de 4 \cite{campos_pi}, de modo que el oscilador local puede moverse en pasos de 2,5\,MHz sin pasar al modo fraccionario (cálculo propio). Con $N = 233$, el VCO queda en 2330\,MHz, dentro de su rango de 2200 a 4400\,MHz \cite{campos_pi}, y el oscilador local en 582,5\,MHz; la bajada pasa a 436,5\,MHz, en el centro del segmento, y la ventana de 100\,kHz queda entre 436,45 y 436,55\,MHz (cálculo propio). Este cambio debe acordarse con los responsables de la etapa previa: implica reprogramar el registro~0 del PLL, verificar el filtro de lazo y la pérdida del filtro pasabajos de salida, cuya frecuencia de corte de unos 450\,MHz queda más cerca de la nueva bajada, y quedará sujeto a la coordinación de frecuencias de la IARU (Sección~\ref{sec:mt_frecuencias}). Se propone adoptar 436,5\,MHz como frecuencia central de diseño; los resultados de los filtros de la Sección~\ref{sec:mm_bpf} son prácticamente iguales para los dos planes de frecuencias.
 
 \section{Restricción impuesta por el presupuesto de energía}
 \label{sec:mm_energia}
@@ -164,7 +176,7 @@ El relevamiento deja abiertos los datos que dependen del proyecto y no de la bib
         \toprule
         Dato & Se usa en \\
         \midrule
-        Nivel, frecuencia, banda ocupada y espurias de la salida del mezclador; tipo de transpondedor (lineal o FM); estrategia de control de nivel & Interfaz, clase de operación y filtro de entrada (Tabla~\ref{tab:datos_previo}) \\
+        Frecuencia de salida definitiva de la etapa previa, adaptación de su filtro de salida y estrategia de control de nivel, a acordar con sus responsables (el resto de los datos de la interfaz ya se relevó) & Interfaz, filtro de entrada y control de nivel (Tabla~\ref{tab:datos_previo}) \\
         Tensión del bus de alimentación del CubeSat & Tecnología del transistor y polarización (Secciones~\ref{sec:mt_transistores} y \ref{sec:mt_polarizacion}) \\
         Potencia de salida y ganancia de la etapa de potencia & Aislación y blindaje (Sección~\ref{sec:mt_aislacion}); térmica (Sección~\ref{sec:mt_camino_estructura}) \\
         Temperatura máxima admisible del amplificador & Térmica (Sección~\ref{sec:mt_camino_estructura}) \\
@@ -184,3 +196,31 @@ Con esos datos se podrá cerrar el balance de ganancia, seleccionar los disposit
 
 \section{Resumen de requerimientos}
 \label{sec:req_resumen}
+
+La Tabla~\ref{tab:req_resumen} reúne los requerimientos de la cadena de amplificación definidos hasta aquí. Los marcados como propuesta deben validarse con los docentes del proyecto, y los que dependen de la etapa previa, con sus responsables.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.3cm}}
+        \toprule
+        Parámetro & Valor & Origen \\
+        \midrule
+        Frecuencia de entrada y de salida & 436,5\,MHz (434\,MHz con el plan actual de la etapa previa) & Propuesta (Sección~\ref{sec:req_banda}) \\
+        Ancho de banda de la señal & 80 a 100\,kHz & \cite{campos_pi} \\
+        Banda de salida & 435--438\,MHz & \cite{iaru_short_info} \\
+        Impedancia de entrada y de salida & 50\,$\Omega$, con bloqueo de continua a la entrada & \cite{sat}; Sección~\ref{sec:previo_interfaz} \\
+        Nivel de entrada & De $-39{,}1$ a $-24{,}1$\,dBm en el rango de sensibilidad; hasta unos $-8$\,dBm & Sección~\ref{sec:previo_senal} \\
+        Potencia de salida & 1 a 1,5\,W PEP (30 a 31,8\,dBm) & \cite{monja_plan}; acuerdo del equipo \\
+        Ganancia & De unos 41\,dB a 72\,dB, con control de nivel & Tabla~\ref{tab:ganancia_total} \\
+        Intermodulación de tercer orden & No mayor que $-30$\,dBc por tono con dos tonos y 1\,W PEP & Propuesta (Sección~\ref{sec:mm_imd_propuesto}) \\
+        Punto de compresión del PA & Al menos 33\,dBm & Propuesta (Sección~\ref{sec:mm_imd_propuesto}) \\
+        Emisiones no esenciales & No mayores que $-13$\,dBm (armónicos, fuga del oscilador local, fuga de la subida y banda lateral superior) & \cite{uit_rr_ap3} \\
+        Consumo & El mínimo posible; polarización del PA desconectable & \cite{sat}; Sección~\ref{sec:mm_energia} \\
+        Alimentación & Propia desde el bus; tensión a definir & Sección~\ref{sec:previo_interfaz} \\
+        Restricciones CubeSat & Materiales, inhibiciones de RF y estado apagado & Sección~\ref{sec:req_cubesat} \\
+        \bottomrule
+    \end{tabularx}
+    \caption[Resumen de requerimientos de la cadena de amplificación.]{Resumen de requerimientos de la cadena de amplificación (Fuente: Propia)}
+    \label{tab:req_resumen}
+\end{table}

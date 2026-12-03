@@ -26,28 +26,55 @@ Un aspecto que ninguno de los dos filtros puede resolver son los productos de in
 \label{sec:redes_bpf}
 
 \subsection{Separación entre la señal y las espurias}
+\label{sec:redes_bpf_separacion}
 
-La selectividad que necesita el filtro de entrada depende del plan de frecuencias de la etapa de mezclado, que todavía es una incógnita (Tabla~\ref{tab:datos_previo}). Sin embargo, puede estimarse su orden de magnitud. Si el transpondedor realiza una única conversión de la subida $f_u$ a la bajada $f_d$, el oscilador local debe estar en $f_\text{LO} = f_d + f_u$ (conversión inversora, ecuación~\eqref{eq:doppler}) o en $f_\text{LO} = f_d - f_u$ (no inversora). Con $f_u \approx 145{,}9$\,MHz y $f_d \approx 435{,}8$\,MHz, el oscilador local queda en 581,7\,MHz o en 289,9\,MHz, y la otra banda lateral del mezclado en 727,6\,MHz o en 144,0\,MHz, respectivamente (cálculo propio). En ambos casos, la señal no deseada más cercana está separada de la bajada por aproximadamente $f_u$, unos 146\,MHz, es decir, un 33\,\% de la frecuencia de operación.
+La selectividad que necesita el filtro de entrada depende del plan de frecuencias de la etapa previa. Esa etapa realiza una única conversión de la subida $f_u$ a la bajada $f_d$ con el oscilador local por encima de la señal ($f_\text{LO} = f_d + f_u$, conversión inversora, ecuación~\eqref{eq:doppler}): con $f_u = 146$\,MHz y $f_\text{LO} = 580$\,MHz, la bajada queda en 434\,MHz y la banda lateral superior en 726\,MHz \cite{campos_pi}. Con el oscilador local en 582,5\,MHz propuesto en la Sección~\ref{sec:req_banda}, esas frecuencias pasan a 436,5\,MHz y 728,5\,MHz. En la entrada de la cadena aparecen además la fuga del oscilador local y la de la señal de subida (Tabla~\ref{tab:espectro_interfaz}). La componente no deseada más cercana es la fuga del oscilador local, separada de la bajada por $f_u$, unos 146\,MHz, es decir, un 33\,\% de la frecuencia de operación; la fuga de la subida y la banda lateral superior están separadas por unos 290\,MHz.
 
-Esa separación es grande. Para un filtro pasabanda Chebyshev de 0,1\,dB de ondulación, la Tabla~\ref{tab:rechazo_bpf} muestra la atenuación en la frecuencia del oscilador local, obtenida con la ecuación~\eqref{eq:chebyshev} y la transformación pasabajos-pasabanda \cite{pozar2011}. Incluso un filtro de tercer orden con 20\,MHz de ancho de banda ofrece más de 60\,dB de rechazo.
+\subsubsection{Rechazo requerido}
+
+Las componentes no deseadas que atraviesan el filtro se amplifican junto con la señal y, a la salida, deben quedar por debajo del límite de $-13$\,dBm para las emisiones no esenciales (Sección~\ref{sec:req_emisiones}). Si $P_\text{esp}$ es el nivel de una componente en la interfaz, $G$ la ganancia de la cadena desde el filtro hasta la antena y $A_\text{BPF}$ el rechazo del filtro en esa frecuencia respecto de su banda de paso, debe cumplirse
+\begin{equation}
+    A_\text{BPF} \geq P_\text{esp} + G + 13\ \text{dB} + M,
+    \label{eq:rechazo_bpf}
+\end{equation}
+donde $M$ es un margen de diseño (cálculo propio a partir de \cite{uit_rr_ap3}). El caso más exigente para la fuga del oscilador local es la ganancia máxima, de 72,1\,dB menos los 3\,dB de pérdida en la banda de paso (Tabla~\ref{tab:ganancia_total}), porque su nivel no depende de la señal recibida. Las otras dos componentes acompañan a la señal (Tabla~\ref{tab:espectro_interfaz}), de modo que conviene evaluarlas con la señal deseada a plena potencia (30\,dBm): la fuga de la subida queda en 10,1\,dBm y la banda lateral superior en 1,5\,dBm antes del filtro. La Tabla~\ref{tab:rechazo_requerido} muestra el resultado con $M = 6$\,dB. Es una estimación conservadora: supone que la cadena tiene la misma ganancia en esas frecuencias que en la banda de paso, y no tiene en cuenta la atenuación adicional del filtro pasabajos de salida.
 
 \begin{table}[htbp]
     \centering
-    \begin{tabular}{cccc}
+    \begin{tabular}{lccc}
         \toprule
-        Ancho de banda & Frecuencia rechazada & Atenuación, $N = 3$ & Atenuación, $N = 5$ \\
+        Componente & Frecuencia & Nivel a la salida sin filtrar & Rechazo requerido \\
         \midrule
-        10\,MHz & 289,9\,MHz & 90\,dB & 164\,dB \\
-        10\,MHz & 581,7\,MHz & 80\,dB & 148\,dB \\
-        20\,MHz & 289,9\,MHz & 72\,dB & 134\,dB \\
-        20\,MHz & 581,7\,MHz & 62\,dB & 118\,dB \\
+        Fuga del oscilador local & 580\,MHz & 25,6\,dBm & 44,6\,dB \\
+        Fuga de la señal de subida & 146\,MHz & 10,1\,dBm & 29,1\,dB \\
+        Banda lateral superior & 726\,MHz & 1,5\,dBm & 20,5\,dB \\
         \bottomrule
     \end{tabular}
-    \caption[Rechazo de un filtro pasabanda Chebyshev de 0,1\,dB.]{Rechazo de un filtro pasabanda Chebyshev de 0,1\,dB centrado en 436,5\,MHz, para el plan de frecuencias hipotético de conversión única (cálculo propio con la ecuación~\eqref{eq:chebyshev}) (Fuente: Propia)}
+    \caption[Rechazo requerido en el filtro pasabanda de entrada.]{Rechazo requerido en el filtro pasabanda de entrada para un límite de $-13$\,dBm a la salida y $M = 6$\,dB (cálculo propio con la ecuación~\eqref{eq:rechazo_bpf}, a partir de los datos de \cite{campos_pi}) (Fuente: Propia)}
+    \label{tab:rechazo_requerido}
+\end{table}
+
+\subsubsection{Rechazo de un filtro Chebyshev}
+
+Para un filtro pasabanda Chebyshev de 0,1\,dB de ondulación, la Tabla~\ref{tab:rechazo_bpf} muestra la atenuación en las tres frecuencias, obtenida con la ecuación~\eqref{eq:chebyshev} y la transformación pasabajos-pasabanda \cite{pozar2011}. Incluso un filtro de tercer orden con 20\,MHz de ancho de banda ofrece 62\,dB de rechazo en la frecuencia del oscilador local, 17\,dB más de lo requerido. Los valores son los mismos, redondeados al decibel, con el filtro centrado en 434\,MHz o en 436,5\,MHz.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{ccccc}
+        \toprule
+        Ancho de banda & Orden & 146\,MHz & Oscilador local & Banda lateral superior \\
+        \midrule
+        10\,MHz & $N = 3$ & 119\,dB & 80\,dB & 96\,dB \\
+        10\,MHz & $N = 5$ & 214\,dB & 148\,dB & 175\,dB \\
+        20\,MHz & $N = 3$ & 101\,dB & 62\,dB & 78\,dB \\
+        20\,MHz & $N = 5$ & 183\,dB & 118\,dB & 145\,dB \\
+        \bottomrule
+    \end{tabular}
+    \caption[Rechazo de un filtro pasabanda Chebyshev de 0,1\,dB.]{Rechazo de un filtro pasabanda Chebyshev de 0,1\,dB centrado en 434\,MHz, para el plan de frecuencias de la etapa previa (cálculo propio con la ecuación~\eqref{eq:chebyshev}) (Fuente: Propia)}
     \label{tab:rechazo_bpf}
 \end{table}
 
-Estos valores son teóricos: en la práctica, el rechazo de un filtro de elementos concentrados queda limitado por los parásitos de los componentes, que degradan su comportamiento a medida que aumenta la frecuencia \cite{rfe_lmatch}, y por el acoplamiento entre pistas. Aun así, la conclusión es que el filtro de entrada no necesita ser angosto para rechazar las espurias del mezclado de conversión única. Si el plan de frecuencias de la etapa de mezclado incluyera una frecuencia intermedia o espurias más cercanas, el análisis debería repetirse con esos datos.
+Estos valores son teóricos: en la práctica, el rechazo de un filtro de elementos concentrados queda limitado por los parásitos de los componentes, que degradan su comportamiento a medida que aumenta la frecuencia \cite{rfe_lmatch}, y por el acoplamiento entre pistas. Aun así, la conclusión es que el filtro de entrada no necesita ser angosto para rechazar las componentes no deseadas de la etapa previa: el margen sobre la Tabla~\ref{tab:rechazo_requerido} deja lugar para esas degradaciones. Además, como el filtro pasabajos de salida de la etapa previa no presenta 50\,$\Omega$ en la banda de paso (Sección~\ref{sec:previo_interfaz}), la respuesta del filtro de entrada debe simularse con la impedancia real de la fuente.
 
 \subsection{Pérdidas de inserción y ancho de banda}
 \label{sec:redes_bpf_perdidas}
@@ -133,7 +160,7 @@ La Tabla~\ref{tab:filtros_sintesis} resume los criterios de diseño de los dos f
         Aspecto & Filtro pasabanda de entrada & Filtro pasabajos de salida \\
         \midrule
         Función & Rechazar espurias, oscilador local y banda lateral no deseada del mezclado & Atenuar armónicos del PA \\
-        Requisito principal & Depende del plan de frecuencias de la etapa de mezclado (incógnita) & $-13$\,dBm por emisión no esencial (Apéndice~3 de la UIT) \\
+        Requisito principal & Rechazo de al menos 44,6\,dB en la frecuencia del oscilador local (Tabla~\ref{tab:rechazo_requerido}) & $-13$\,dBm por emisión no esencial (Apéndice~3 de la UIT) \\
         Nivel de señal & Bajo & Potencia completa (1 a 1,5\,W) \\
         Efecto de las pérdidas & Requiere algo más de ganancia & Reduce la potencia entregada y la eficiencia \\
         Respuesta sugerida & Chebyshev de orden bajo, ancho de banda de 10 a 20\,MHz & Chebyshev de orden 5 a 7, o elíptica con cero en $2f_0$ \\
