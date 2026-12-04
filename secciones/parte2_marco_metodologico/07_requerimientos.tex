@@ -150,6 +150,90 @@ donde $M$ es un margen de diseño (cálculo propio a partir de \cite{uit_rr_ap3}
     \item Las estimaciones basadas en la ecuación~\eqref{eq:p1db_ip3} son de primer orden; la intermodulación se debe verificar con el ensayo de dos tonos, primero en simulación y luego en el laboratorio con un analizador de espectro, instrumento previsto en el plan del proyecto \cite{sat}.
 \end{itemize}
 
+\section{Presupuesto de ruido a la salida}
+\label{sec:req_ruido}
+
+Un transpondedor lineal es una carga útil transparente: amplifica y traslada en frecuencia todo lo que recibe, sin demodularlo, de modo que el ruido de la subida se retransmite junto con las señales y ocupa parte de la potencia de la bajada \cite{maral2020}. En este proyecto el efecto es importante porque la ganancia total es muy alta: unos 71\,dB en la etapa previa (ecuación~\eqref{eq:pmix}) y hasta 72\,dB en la cadena de amplificación (Tabla~\ref{tab:ganancia_total}). Esta sección estima cuánto ruido llega a la salida, de qué depende y qué requerimiento impone.
+
+\subsection{Densidad de ruido en la interfaz}
+\label{sec:req_ruido_densidad}
+
+La etapa previa entrega unos $-52{,}3$\,dBm de ruido en 100\,kHz (Tabla~\ref{tab:espectro_interfaz}). Como ese ruido es térmico, su potencia es proporcional al ancho de banda en el que se mide, y conviene expresarlo como una densidad:
+\begin{equation}
+    N_{0,\text{int}} = -52{,}3\,\text{dBm} - 10\log_{10}\!\left(10^{5}\right) = -102{,}3\ \text{dBm/Hz}
+    \label{eq:n0_interfaz}
+\end{equation}
+(cálculo propio). Esa densidad es aproximadamente constante en toda la banda que deja pasar la cadena de la etapa previa, y no solo en los 100\,kHz de la ventana del transpondedor. La potencia de ruido que llega a la salida depende entonces del ancho de banda de ruido $B_n$ de toda la cadena, es decir, del más angosto de los filtros que atraviesa: los de la etapa previa o el filtro de entrada de la cadena de amplificación (Sección~\ref{sec:mm_bpf}). Con la ecuación~\eqref{eq:ganancia_total}, la potencia de ruido a la salida es
+\begin{equation}
+    P_{n,\text{out}} = N_{0,\text{int}} + 10\log_{10} B_n + G_\text{total} - L \quad \text{[dBm]},
+    \label{eq:ruido_salida}
+\end{equation}
+con $B_n$ en hertz, y está presente aunque nadie transmita en la subida.
+
+\subsection{Ancho de banda de ruido alcanzable}
+\label{sec:req_ruido_bn}
+
+Para que solo saliera el ruido de la ventana, $B_n$ debería ser de 100\,kHz. En 436,5\,MHz eso equivale a un ancho de banda relativo $\Delta \approx 2{,}3 \times 10^{-4}$, y la ecuación~\eqref{eq:perdida_insercion} da para un filtro Chebyshev de tercer orden y 0,1\,dB unos 61\,dB de pérdida de inserción aun con resonadores de $Q_u = 1000$ (cálculo propio). Un filtro tan angosto no es realizable con elementos concentrados ni con resonadores helicoidales en esta frecuencia (Tabla~\ref{tab:perdida_bpf}). Los filtros SAW comerciales centrados en 435\,MHz tienen anchos de banda de 3\,dB de 4 a 10\,MHz \cite{golledge_ta2209a} o de 10 a 23\,MHz \cite{akoustis_sf2446e}. Por eso los transpondedores con ventanas angostas filtran en una frecuencia intermedia baja: FUNcube usa un filtro de 20\,kHz en 10,7\,MHz (Sección~\ref{sec:mt_arquitecturas_transp}) \cite{weggelaar_funcube}. La etapa previa de este proyecto convierte directamente de 146 a 434\,MHz, sin frecuencia intermedia \cite{campos_pi}, por lo que su ancho de banda de ruido lo fijan su filtro de entrada en 146\,MHz y la respuesta de sus amplificadores. Ese dato no figura en \cite{campos_pi} y debe obtenerse de sus simulaciones o medirse.
+
+\subsection{Resultado}
+\label{sec:req_ruido_resultado}
+
+La Tabla~\ref{tab:ruido_salida} aplica la ecuación~\eqref{eq:ruido_salida} a los tres niveles de ganancia de la Tabla~\ref{tab:ganancia_total}, con $L = 3$\,dB, para anchos de banda de ruido que van desde el ideal de 100\,kHz hasta el de los filtros SAW citados.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{cccc}
+        \toprule
+        $B_n$ & $G_\text{total} = 72{,}1$\,dB & $G_\text{total} = 57{,}1$\,dB & $G_\text{total} = 41{,}0$\,dB \\
+        \midrule
+        100\,kHz & 16,8\,dBm (48\,mW)  & 1,8\,dBm  & $-14{,}3$\,dBm \\
+        1\,MHz   & 26,8\,dBm (0,48\,W) & 11,8\,dBm & $-4{,}3$\,dBm \\
+        4\,MHz   & 32,8\,dBm (1,9\,W)  & 17,8\,dBm & 1,7\,dBm \\
+        10\,MHz  & 36,8\,dBm (4,8\,W)  & 21,8\,dBm & 5,7\,dBm \\
+        23\,MHz  & 40,4\,dBm (11\,W)   & 25,4\,dBm & 9,3\,dBm \\
+        \bottomrule
+    \end{tabular}
+    \caption[Potencia de ruido a la salida según el ancho de banda de ruido y la ganancia.]{Potencia de ruido a la salida, sin señal en la subida, según el ancho de banda de ruido de la cadena y la ganancia total, con $L = 3$\,dB (cálculo propio con la ecuación~\eqref{eq:ruido_salida}) (Fuente: Propia)}
+    \label{tab:ruido_salida}
+\end{table}
+
+Con la ganancia máxima, que es la que necesitan las señales recibidas en el límite de sensibilidad, cualquier ancho de banda de ruido de 4\,MHz o más produce a la salida una potencia de ruido igual o mayor que la potencia nominal de 1 a 1,5\,W: el PA quedaría ocupado, o saturado, solo con ruido. Aun con un $B_n$ de 100\,kHz, que no es alcanzable, saldrían unos 48\,mW de ruido de manera permanente.
+
+El mismo cálculo puede verse desde la señal. En la interfaz, la relación señal a ruido de una señal recibida en el límite de sensibilidad es de unos 13\,dB en 100\,kHz (Sección~\ref{sec:previo_senal}), pero el ruido que la acompaña ocupa todo $B_n$. La Tabla~\ref{tab:ruido_reparto} compara la señal más débil ($P_\text{mix} = -39{,}1$\,dBm) con el ruido total de la interfaz e indica qué fracción de la potencia de salida le correspondería a la señal si un control de nivel limitara la potencia total. La última columna estima el nivel de subida mínimo que podría distinguirse del ruido con un detector que exija 6\,dB por encima del ruido total (cálculo propio, con la ganancia de 70,9\,dB de la etapa previa).
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{c *{4}{>{\centering\arraybackslash}X}}
+        \toprule
+        $B_n$ & Ruido en la interfaz & S/N de la señal más débil & Fracción para la señal & Subida mínima detectable \\
+        \midrule
+        100\,kHz & $-52{,}3$\,dBm & 13,2\,dB       & 95\,\% & menor que la sensibilidad \\
+        1\,MHz   & $-42{,}3$\,dBm & 3,2\,dB        & 68\,\% & $-107$\,dBm \\
+        4\,MHz   & $-36{,}3$\,dBm & $-2{,}8$\,dB   & 34\,\% & $-101$\,dBm \\
+        10\,MHz  & $-32{,}3$\,dBm & $-6{,}8$\,dB   & 17\,\% & $-97$\,dBm \\
+        23\,MHz  & $-28{,}7$\,dBm & $-10{,}4$\,dB  & 8\,\%  & $-94$\,dBm \\
+        \bottomrule
+    \end{tabularx}
+    \caption[Reparto de la potencia de salida entre la señal más débil y el ruido.]{Relación entre la señal más débil y el ruido total en la interfaz, fracción de la potencia de salida que le corresponde y nivel de subida mínimo detectable con 6\,dB de margen (cálculo propio con la ecuación~\eqref{eq:n0_interfaz} y los datos de \cite{campos_pi}) (Fuente: Propia)}
+    \label{tab:ruido_reparto}
+\end{table}
+
+Con un ancho de banda de ruido de 4\,MHz o más, la señal más débil queda por debajo del ruido total, de modo que ni un control de nivel ni un detector pueden distinguirla. En la práctica, la sensibilidad útil del transpondedor completo no la fija la etapa receptora, sino el ancho de banda de ruido de la cadena.
+
+\subsection{Requerimiento y alternativas}
+\label{sec:req_ruido_alternativas}
+
+Se propone agregar a los requerimientos que el transpondedor no transmita ruido de manera permanente y que el ruido retransmitido junto con las señales no ocupe la mayor parte de la potencia de salida. El valor límite y el nivel de subida mínimo que debe atenderse con la potencia nominal deben acordarse con los docentes del proyecto. Para cumplirlo hay tres caminos, que pueden combinarse:
+\begin{itemize}
+    \item \textbf{Reducir el ancho de banda de ruido en la etapa previa.} Es la solución de FUNcube: una frecuencia intermedia baja con un filtro angosto \cite{weggelaar_funcube}. Exige cambiar la arquitectura de la etapa previa, por lo que debe acordarse con su responsable.
+    \item \textbf{Limitar la ganancia total.} Con 41\,dB el ruido a la salida queda por debajo de 10\,dBm para todos los anchos de banda de la Tabla~\ref{tab:ruido_salida}, pero solo las señales más fuertes alcanzan la potencia nominal. Equivale a aceptar una sensibilidad útil menor.
+    \item \textbf{Habilitar el PA solo cuando hay señal.} Un detector con umbral desconecta el PA, o su polarización, cuando a la entrada solo hay ruido. Evita transmitir ruido y ahorra energía en los períodos sin usuarios, y el mismo detector puede actuar sobre el control de nivel (Sección~\ref{sec:mm_control_nivel}), como en FUNcube \cite{weggelaar_funcube}. Su límite es el de la última columna de la Tabla~\ref{tab:ruido_reparto}: solo detecta señales que superan el ruido total.
+\end{itemize}
+
+La elección entre estas alternativas define la arquitectura del Capítulo~\ref{cap:arquitectura}, y depende de un dato que hoy falta: el ancho de banda de ruido real de la etapa previa.
+
 \section{Restricciones del estándar CubeSat}
 \label{sec:mm_sint_cubesat}
 \label{sec:req_cubesat}
@@ -177,6 +261,7 @@ El relevamiento deja abiertos los datos que dependen del proyecto y no de la bib
         Dato & Se usa en \\
         \midrule
         Frecuencia de salida definitiva de la etapa previa, adaptación de su filtro de salida y estrategia de control de nivel, a acordar con sus responsables (el resto de los datos de la interfaz ya se relevó) & Interfaz, filtro de entrada y control de nivel (Tabla~\ref{tab:datos_previo}) \\
+        Ancho de banda de ruido de la etapa previa, de sus simulaciones o medido a la salida sin señal & Presupuesto de ruido (Sección~\ref{sec:req_ruido}) y arquitectura \\
         Tensión del bus de alimentación del CubeSat & Tecnología del transistor y polarización (Secciones~\ref{sec:mt_transistores} y \ref{sec:mt_polarizacion}) \\
         Potencia de salida y ganancia de la etapa de potencia & Aislación y blindaje (Sección~\ref{sec:mt_aislacion}); térmica (Sección~\ref{sec:mt_camino_estructura}) \\
         Temperatura máxima admisible del amplificador & Térmica (Sección~\ref{sec:mt_camino_estructura}) \\
@@ -216,6 +301,7 @@ La Tabla~\ref{tab:req_resumen} reúne los requerimientos de la cadena de amplifi
         Intermodulación de tercer orden & No mayor que $-30$\,dBc por tono con dos tonos y 1\,W PEP & Propuesta (Sección~\ref{sec:mm_imd_propuesto}) \\
         Punto de compresión del PA & Al menos 33\,dBm & Propuesta (Sección~\ref{sec:mm_imd_propuesto}) \\
         Emisiones no esenciales & No mayores que $-13$\,dBm (armónicos, fuga del oscilador local, fuga de la subida y banda lateral superior) & \cite{uit_rr_ap3} \\
+        Ruido a la salida & Sin transmisión permanente de ruido; límite y subida mínima atendida a acordar & Propuesta (Sección~\ref{sec:req_ruido}) \\
         Consumo & El mínimo posible; polarización del PA desconectable & \cite{sat}; Sección~\ref{sec:mm_energia} \\
         Alimentación & Propia desde el bus; tensión a definir & Sección~\ref{sec:previo_interfaz} \\
         Restricciones CubeSat & Materiales, inhibiciones de RF y estado apagado & Sección~\ref{sec:req_cubesat} \\
