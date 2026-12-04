@@ -73,6 +73,12 @@
 \usepackage{longtable}
 \usepackage{multirow}
 \usepackage{tabularx}
+\usepackage{multicol}
+% Entradas de la Lista de Símbolos y de Siglas (a dos columnas).
+\newcommand{\simbgrupo}[1]{\par\addvspace{0.6\baselineskip}\penalty-200%
+    \noindent\textbf{#1}\par\nopagebreak\smallskip}
+\newcommand{\simb}[2]{\par\noindent\hangindent=1.5em\hangafter=1 #1\quad #2\par}
+\newcommand{\sigla}[2]{\par\noindent\hangindent=1.5em\hangafter=1 \textbf{#1}\quad #2\par}
 \usepackage{enumitem}
 \usepackage{pdfpages}
 \usepackage{tikz}
@@ -105,9 +111,19 @@
     {\item}
 % Espacio simple dentro de cada entrada y separación entre entradas.
 \setlength{\bibitemsep}{0.75\baselineskip}
-\AtBeginBibliography{\singlespacing}
-% Textos de acceso como en el ejemplo del manual: «Link: ... (accedido el ...)».
+% Bandera derecha: evita que las URL largas separen las letras del renglón.
+\AtBeginBibliography{\singlespacing\raggedright}
+% Textos de acceso como en el ejemplo del manual:
+% «Wikipedia, accedido el 24/10/2018. Link: https://...».
 \DefineBibliographyStrings{spanish}{url = {Link}, urlseen = {accedido el}}
+\DeclareFieldFormat{url}{\bibstring{url}\addcolon\space\url{#1}}
+\DeclareFieldFormat{urldate}{\bibstring{urlseen}\space#1}
+\renewbibmacro*{url+urldate}{%
+    \iffieldundef{urlyear}{}{\printurldate\setunit{\addperiod\space}}%
+    \printfield{url}}
+% Obras sin fecha: «(s. f.)», como en APA, en lugar del año de consulta.
+\DeclareLabeldate{\field{date}\field{year}\field{eventdate}\field{origdate}%
+    \field{pubstate}\literal{nodate}}
 % Permite cortar las URL largas en cualquier carácter (evita renglones desbordados).
 \setcounter{biburlnumpenalty}{100}
 \setcounter{biburlucpenalty}{100}

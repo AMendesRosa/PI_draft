@@ -13,7 +13,7 @@ Este capítulo define los requerimientos que debe cumplir la cadena de amplifica
 Los requerimientos de la cadena de amplificación tienen tres orígenes: los que fija la SAT \cite{sat}, los que impone la etapa previa, cuyos valores se relevaron en el Capítulo~\ref{cap:etapas_previas} a partir de \cite{campos_pi}, y los que se proponen en este capítulo a partir de los antecedentes y de la teoría del Marco Teórico. La cadena debe tomar la señal de la etapa previa en la interfaz de 50\,$\Omega$, filtrarla y amplificarla en la banda de 70\,cm hasta la potencia del enlace descendente, y entregarla a la antena cumpliendo los límites de emisiones no deseadas. Del relevamiento de la etapa previa se desprenden los siguientes requerimientos de entrada:
 
 \begin{itemize}
-    \item \textbf{Frecuencia y ancho de banda de la señal.} La señal llega centrada en 434\,MHz, con un ancho de banda de 80 a 100\,kHz \cite{campos_pi}; la frecuencia definitiva se trata en la Sección~\ref{sec:req_banda}.
+    \item \textbf{Frecuencia y ancho de banda de la señal.} La señal llega centrada en 434\,MHz. La etapa previa se especificó para un ancho de banda de 80 a 100\,kHz \cite{campos_pi}, y para la cadena de amplificación los docentes del proyecto fijaron 100\,kHz; la frecuencia definitiva se trata en la Sección~\ref{sec:req_banda}.
     \item \textbf{Nivel de entrada.} De $-39{,}1$ a $-24{,}1$\,dBm para señales recibidas en el rango de sensibilidad, y hasta unos $-8$\,dBm antes de que comprima el mezclador (Sección~\ref{sec:previo_senal}). La cadena debe entregar la potencia de salida en todo ese rango sin comprimir, lo que exige un control de nivel (Sección~\ref{sec:mm_control_nivel}).
     \item \textbf{Componentes no deseadas en la entrada.} La fuga del oscilador local (unos $-43{,}5$\,dBm en 580\,MHz), la fuga de la señal de subida (146\,MHz) y la banda lateral superior (726\,MHz) llegan junto con la señal deseada (Tabla~\ref{tab:espectro_interfaz}) y deben quedar, a la salida, por debajo del límite de emisiones no esenciales (Sección~\ref{sec:req_emisiones}).
     \item \textbf{Acoplamiento.} La entrada debe bloquear la continua hacia el puerto de frecuencia intermedia del mezclador (Sección~\ref{sec:previo_interfaz}).
@@ -207,7 +207,7 @@ La Tabla~\ref{tab:req_resumen} reúne los requerimientos de la cadena de amplifi
         Parámetro & Valor & Origen \\
         \midrule
         Frecuencia de entrada y de salida & 436,5\,MHz (434\,MHz con el plan actual de la etapa previa) & Propuesta (Sección~\ref{sec:req_banda}) \\
-        Ancho de banda de la señal & 80 a 100\,kHz & \cite{campos_pi} \\
+        Ancho de banda de la señal & 100\,kHz & Docentes del proyecto; la etapa previa, de 80 a 100\,kHz \cite{campos_pi} \\
         Banda de salida & 435--438\,MHz & \cite{iaru_short_info} \\
         Impedancia de entrada y de salida & 50\,$\Omega$, con bloqueo de continua a la entrada & \cite{sat}; Sección~\ref{sec:previo_interfaz} \\
         Nivel de entrada & De $-39{,}1$ a $-24{,}1$\,dBm en el rango de sensibilidad; hasta unos $-8$\,dBm & Sección~\ref{sec:previo_senal} \\
