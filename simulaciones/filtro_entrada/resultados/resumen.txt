@@ -1,0 +1,35 @@
+=== Plan de frecuencias ===
+Subida 145.950 MHz | Bajada 435.720 MHz | OL 581.670 MHz | BLS 727.620 MHz
+
+=== Resonadores SAW: 3 en serie ===
+L1 = 86 uH, C1 = 1.5514 fF, R1 = 18 ohm, C0 = 2.0 pF, Lp = 68 nH (Q = 60, R serie = 3.10 ohm)
+
+=== Pasabanda LC: Chebyshev 0,1 dB, orden 3, BW 20 MHz (valores para uSimmics) ===
+Ce (entrada y salida, en serie): 1.431 pF
+Resonador 1: L = 22.0 nH en serie con 1.00 ohm, en paralelo con C = 4.431 pF (a masa)
+Resonador 2: L = 22.0 nH en serie con 1.00 ohm, en paralelo con C = 5.553 pF (a masa)
+Resonador 3: L = 22.0 nH en serie con 1.00 ohm, en paralelo con C = 4.431 pF (a masa)
+Acople 1-2 (en serie): 0.256 pF
+Acople 2-3 (en serie): 0.256 pF
+
+=== Resultados (cálculo propio) ===
+--- LC solo ---
+Pérdida 4.92 dB en 437.3178 MHz | BW -3 dB 25522 kHz | caída ±50 kHz -0.0 / -0.0 dB
+Ancho de banda de ruido (±40 MHz) 26345 kHz | ruido a la salida 41.0 dBm (12610 mW)
+Señal más débil: S/N -11.0 dB, se lleva el 7 % de la potencia con ALC | subida mínima detectable -93.0 dBm
+Rechazo: Subida (f_up): -134.1 dB | Oscilador local: -47.1 dB | Banda lateral superior (f_OL + f_up): -55.3 dB | peor entre f0+20 MHz y 600 MHz: -8.2 dB
+--- SAW solos ---
+Pérdida 3.75 dB en 435.7199 MHz | BW -3 dB 95 kHz | caída ±50 kHz -3.2 / -3.3 dB
+Ancho de banda de ruido (±10 MHz) 148 kHz | ruido a la salida 18.5 dBm (71 mW)
+Señal más débil: S/N 11.5 dB, se lleva el 93 % de la potencia con ALC | subida mínima detectable -115.5 dBm
+Rechazo: Subida (f_up): -3.7 dB | Oscilador local: -15.5 dB | Banda lateral superior (f_OL + f_up): -10.5 dB | peor entre f0+20 MHz y 600 MHz: -14.7 dB
+--- LC + SAW directo ---
+Pérdida 8.37 dB en 435.7214 MHz | BW -3 dB 101 kHz | caída ±50 kHz -3.0 / -2.8 dB
+Ancho de banda de ruido (±10 MHz) 158 kHz | ruido a la salida 18.8 dBm (76 mW)
+Señal más débil: S/N 11.2 dB, se lleva el 93 % de la potencia con ALC | subida mínima detectable -115.2 dBm
+Rechazo: Subida (f_up): -127.8 dB | Oscilador local: -53.8 dB | Banda lateral superior (f_OL + f_up): -61.5 dB | peor entre f0+20 MHz y 600 MHz: -22.8 dB
+--- LC + SAW aislados ---
+Pérdida 8.69 dB en 435.7199 MHz | BW -3 dB 95 kHz | caída ±50 kHz -3.2 / -3.3 dB
+Ancho de banda de ruido (±10 MHz) 148 kHz | ruido a la salida 18.5 dBm (71 mW)
+Señal más débil: S/N 11.5 dB, se lleva el 93 % de la potencia con ALC | subida mínima detectable -115.5 dBm
+Rechazo: Subida (f_up): -137.8 dB | Oscilador local: -62.7 dB | Banda lateral superior (f_OL + f_up): -65.8 dB | peor entre f0+20 MHz y 600 MHz: -39.1 dB
