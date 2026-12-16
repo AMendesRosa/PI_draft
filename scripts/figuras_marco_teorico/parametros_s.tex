@@ -1,0 +1,39 @@
+%% Figura del Marco Teórico: parametros_s
+%% Rehecha a partir de la figura de la PS de Ernesto Monja (no se contaba con su fuente).
+%% Compilar con pdflatex; el PDF resultante va a Figuras/marco_teorico/parametros_s.pdf.
+\documentclass[12pt,border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[american]{circuitikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\begin{tikzpicture}[>={Stealth[length=2.5mm]}, font=\normalsize, scale=0.88, transform shape]
+  \definecolor{azul}{RGB}{0,0,170}
+  \definecolor{rojo}{RGB}{190,0,0}
+  % Red
+  \draw[thick, fill=gray!8] (0,0) rectangle (4,2.4);
+  \node[gray!70!black] at (2,1.2) {Red de dos puertos};
+  % Transmisiones
+  \draw[->, thick, azul] (0.4,1.9) -- node[above]{$S_{21}$} (3.6,1.9);
+  \draw[->, thick, rojo] (3.6,0.5) -- node[below]{$S_{12}$} (0.4,0.5);
+  % Puerto 1
+  \draw[->, thick, azul] (-1.6,1.9) node[above right=-2pt]{$a_1$} -- (-0.2,1.9);
+  \draw[->, thick, azul] (-1.6,1.9) arc[start angle=90, end angle=270, radius=0.7] -- (-1.0,0.5) node[below]{$b_1$};
+  \node[azul] at (-2.6,1.2) {$S_{11}$};
+  \node at (-0.9,2.65) {Puerto 1};
+  % Puerto 2
+  \draw[->, thick, rojo] (5.6,0.5) node[below left=-2pt]{$a_2$} -- (4.2,0.5);
+  \draw[->, thick, rojo] (5.6,0.5) arc[start angle=-90, end angle=90, radius=0.7] -- (5.0,1.9) node[above]{$b_2$};
+  \node[rojo] at (6.6,1.2) {$S_{22}$};
+  \node at (4.9,2.65) {Puerto 2};
+  % Definiciones
+  \node[anchor=west] at (7.4,1.2) {$\begin{aligned}
+    S_{11} &= \left.\frac{b_1}{a_1}\right|_{a_2=0} & S_{12} &= \left.\frac{b_1}{a_2}\right|_{a_1=0}\\[4pt]
+    S_{21} &= \left.\frac{b_2}{a_1}\right|_{a_2=0} & S_{22} &= \left.\frac{b_2}{a_2}\right|_{a_1=0}
+  \end{aligned}$};
+\end{tikzpicture}
+\end{document}

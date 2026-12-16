@@ -1,0 +1,62 @@
+% Figura del Marco Teórico: apilado_4capas
+% Origen: PS de Agustín Mendes Rosa (03_layout_pcb_rf.tex).
+% Compilar con pdflatex; el PDF resultante va a Figuras/marco_teorico/apilado_4capas.pdf.
+\documentclass[12pt,border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}, per-mode=symbol}
+\usepackage{circuitikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage{xcolor}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+    % Dieléctricos (de abajo hacia arriba): prepreg, núcleo, prepreg
+    \fill[yellow!25] (0,0.15) rectangle (10,0.75);
+    \fill[gray!25]   (0,0.90) rectangle (10,2.30);
+    \fill[yellow!25] (0,2.45) rectangle (10,3.05);
+    \draw (0,0.15) rectangle (10,3.05);
+    % Planos internos L2 (masa) y L3 (alimentación), con claros para la vía pasante
+    \fill[orange!80!black] (0,2.30) rectangle (1.55,2.45);
+    \fill[orange!80!black] (2.45,2.30) rectangle (10,2.45);
+    \fill[orange!80!black] (0,0.75) rectangle (1.55,0.90);
+    \fill[orange!80!black] (2.45,0.75) rectangle (10,0.90);
+    % Capas externas L1 y L4: pistas y pads
+    \fill[orange!80!black] (1.5,3.05) rectangle (2.5,3.20);
+    \fill[orange!80!black] (4.5,3.05) rectangle (5.5,3.20);
+    \fill[orange!80!black] (5.5,3.05) rectangle (7.0,3.20);
+    \fill[orange!80!black] (1.5,0.00) rectangle (2.5,0.15);
+    \fill[orange!80!black] (3.2,0.00) rectangle (4.6,0.15);
+    % Vía pasante (L1-L4)
+    \fill[white] (1.85,0.00) rectangle (2.15,3.20);
+    \fill[orange!80!black] (1.80,0.00) rectangle (1.85,3.20);
+    \fill[orange!80!black] (2.15,0.00) rectangle (2.20,3.20);
+    % Vía ciega (L1-L2)
+    \fill[white] (4.85,2.30) rectangle (5.15,3.20);
+    \fill[orange!80!black] (4.80,2.30) rectangle (4.85,3.20);
+    \fill[orange!80!black] (5.15,2.30) rectangle (5.20,3.20);
+    % Vía enterrada (L2-L3)
+    \fill[white] (7.85,0.75) rectangle (8.15,2.45);
+    \fill[orange!80!black] (7.80,0.75) rectangle (7.85,2.45);
+    \fill[orange!80!black] (8.15,0.75) rectangle (8.20,2.45);
+    % Etiquetas de capas (a la izquierda)
+    \node[anchor=east] at (-0.15,3.125) {L1 (señal)};
+    \node[anchor=east] at (-0.15,2.375) {L2 (plano de masa)};
+    \node[anchor=east] at (-0.15,0.825) {L3 (alimentación)};
+    \node[anchor=east] at (-0.15,0.075) {L4 (señal)};
+    \node[anchor=west] at (10.15,2.75) {prepreg};
+    \node[anchor=west] at (10.15,1.60) {núcleo};
+    \node[anchor=west] at (10.15,0.45) {prepreg};
+    % Etiquetas de vías
+    \draw[->] (2.0,-0.9) -- (2.0,-0.15);
+    \node[anchor=north,align=center] at (2.0,-0.9) {vía pasante\\(L1--L4)};
+    \draw[->] (5.0,3.95) -- (5.0,3.25);
+    \node[anchor=south,align=center] at (5.0,3.95) {vía ciega\\(L1--L2)};
+    \draw[->] (8.0,-0.9) -- (8.0,0.70);
+    \node[anchor=north,align=center] at (8.0,-0.9) {vía enterrada\\(L2--L3)};
+  \end{tikzpicture}
+\end{document}

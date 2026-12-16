@@ -1,0 +1,44 @@
+%% Figura del Marco Teórico: compresion_p1db
+%% Rehecha a partir de la figura de la PS de Ernesto Monja (no se contaba con su fuente).
+%% Curva real: modelo de Rapp con p = 1 (ilustrativa, sin valores numéricos).
+%% Compilar con pdflatex; el PDF resultante va a Figuras/marco_teorico/compresion_p1db.pdf.
+\documentclass[12pt,border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[american]{circuitikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\begin{tikzpicture}
+  \begin{axis}[
+    width=9cm, height=7.5cm,
+    xmin=-20, xmax=14, ymin=-12, ymax=24,
+    axis lines=left, xtick=\empty, ytick=\empty,
+    extra x ticks={-20,-15,...,14}, extra y ticks={-12,-8,...,24},
+    extra tick style={grid=major, tick style={draw=none}, ticklabel style={opacity=0}},
+    grid style={gray!20},
+    xlabel={Potencia de\\entrada [dBm]}, ylabel={Potencia de salida [dBm]},
+    xlabel style={at={(axis description cs:1.02,0)}, anchor=west, align=left},
+    ylabel style={rotate=-90, at={(axis description cs:0,1.02)}, anchor=south west},
+    clip=false]
+    % Recta ideal (ganancia de 10 dB) y curva real (Rapp, Psat = 16 dBm)
+    \addplot[blue!70!black, dashed, thick, domain=-20:14, samples=2] {x+10};
+    \addplot[red!75!black, very thick, domain=-20:14, samples=200]
+      {10*log10( (10^((x+10)/10)) / (1 + 10^((x+10)/10)/10^(16/10)) )};
+    % Psat
+    \addplot[gray, dotted, thick, domain=-20:14, samples=2] {16};
+    \node[gray!70!black, anchor=east] at (axis cs:-20,16) {$P_\text{sat}$};
+    % Punto de compresión: entrada 0.13 dBm -> salida 9.13 dBm (ideal 10.13 dBm)
+    \draw[densely dashed] (axis cs:-20,9.13) -| (axis cs:0.13,-12);
+    \draw[<->] (axis cs:0.13,9.13) -- node[right]{1\,dB} (axis cs:0.13,10.13);
+    \fill (axis cs:0.13,9.13) circle (1.8pt);
+    \node[anchor=east] at (axis cs:-20,9.13) {$P_\text{1dB,out}$};
+    \node[anchor=north] at (axis cs:0.13,-12) {$P_\text{1dB,in}$};
+    \node[blue!70!black, anchor=west] at (axis cs:-15,19.5) {Respuesta lineal ideal};
+    \node[red!75!black, anchor=north west] at (axis cs:6.5,8.5) {Respuesta real};
+  \end{axis}
+\end{tikzpicture}
+\end{document}

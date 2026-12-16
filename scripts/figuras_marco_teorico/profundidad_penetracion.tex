@@ -1,0 +1,36 @@
+% Figura del Marco Teórico: profundidad_penetracion
+% Origen: PS de Agustín Mendes Rosa (04_termica_emi.tex).
+% Compilar con pdflatex; el PDF resultante va a Figuras/marco_teorico/profundidad_penetracion.pdf.
+\documentclass[12pt,border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}, per-mode=symbol}
+\usepackage{circuitikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage{xcolor}
+\begin{document}
+\begin{tikzpicture}
+    \begin{axis}[
+        width=0.9\textwidth, height=7cm,
+        xmode=log, ymode=log, xmin=1, xmax=10000, ymin=0.5, ymax=100,
+        log ticks with fixed point, /pgf/number format/use comma,
+        xtick={1,10,100,1000,10000}, ytick={0.5,1,2,5,10,20,50,100},
+        xlabel={Frecuencia [\si{\mega\hertz}]}, ylabel={Profundidad de penetración $\delta$ [\si{\micro\metre}]},
+        grid=both, minor grid style={gray!15}, major grid style={gray!40},
+        legend style={font=\small, at={(0.97,0.97)}, anchor=north east},
+        every axis plot/.append style={thick}]
+      \addplot[orange!80!black] coordinates {(1,66.085) (1.778,49.557) (3.162,37.163) (5.623,27.868) (10,20.898) (17.78,15.671) (31.62,11.752) (56.23,8.813) (100,6.609) (177.8,4.956) (316.2,3.716) (562.3,2.787) (1000,2.090) (1778,1.567) (3162,1.175) (5623,0.881) (1e+04,0.661)};
+      \addlegendentry{Cobre (\SI{5,8e7}{\siemens\per\metre})}
+      \addplot[blue!60!black] coordinates {(1,82.741) (1.778,62.047) (3.162,46.529) (5.623,34.891) (10,26.165) (17.78,19.621) (31.62,14.714) (56.23,11.034) (100,8.274) (177.8,6.205) (316.2,4.653) (562.3,3.489) (1000,2.616) (1778,1.962) (3162,1.471) (5623,1.103) (1e+04,0.827)};
+      \addlegendentry{Aluminio (\SI{3,7e7}{\siemens\per\metre})}
+      \draw[dashed, gray] (axis cs:435,0.5) -- (axis cs:435,100);
+      \addplot[only marks, mark=*, mark size=2.2pt, red!70!black, forget plot] coordinates {(435,3.169) (435,3.967)};
+      \node[font=\small, anchor=west, red!70!black] at (axis cs:480,6.5) {\SI{435}{\mega\hertz}};
+    \end{axis}
+  \end{tikzpicture}
+\end{document}

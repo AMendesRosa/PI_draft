@@ -26,12 +26,12 @@ secciones/
                               Resumen/Abstract/Resumo, Lista de Símbolos y Convenciones
                               (incluye el Glosario)
   01_introduccion.tex         Cap. 1  Introducción (títulos del manual)
-  parte1_marco_teorico/       Parte I   Caps. 2 a 5  (fusión de las dos PS)
-  parte2_marco_metodologico/  Parte II  Caps. 6 a 14 (un capítulo por objetivo de la SAT;
-                              el 14 es la Descripción del modelo experimental)
+  parte1_marco_teorico/       Parte I   Caps. 2 a 6  (fusión de las dos PS)
+  parte2_marco_metodologico/  Parte II  Caps. 7 a 15 (un capítulo por objetivo de la SAT;
+                              el 15 es la Descripción del modelo experimental)
   parte3_resultados_conclusiones/  Parte III  Resultados y Conclusiones (sin número)
 anexos/                       Anexo I, II, III y Anexo del Proyecto Integrador (SAT e informes mensuales)
-Figuras/                      Imágenes en escala de grises, una subcarpeta por tema
+Figuras/                      Imágenes a color, una subcarpeta por tema
 docs/referencia/              SAT e informes de las PS (PDF)
 docs/hojas_de_datos/          Hojas de datos de los componentes
 scripts/                      Scripts de cálculo y de figuras (Python / Octave)

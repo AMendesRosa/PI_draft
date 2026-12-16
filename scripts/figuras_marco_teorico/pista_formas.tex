@@ -1,0 +1,46 @@
+% Figura del Marco Teórico: pista_formas
+% Origen: PS de Agustín Mendes Rosa (03_layout_pcb_rf.tex).
+% Compilar con pdflatex; el PDF resultante va a Figuras/marco_teorico/pista_formas.pdf.
+\documentclass[12pt,border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}, per-mode=symbol}
+\usepackage{circuitikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage{xcolor}
+\begin{document}
+\begin{minipage}[b]{4.6cm}\centering
+    
+    \begin{tikzpicture}[scale=0.85,font=\footnotesize]
+      \fill[orange!80!black] (0,0.4) -- (2.4,0.4) -- (3.4,0.8) -- (3.4,1.4) -- (2.4,1.8) -- (0,1.8) -- cycle;
+      \fill[orange!80!black] (3.4,0.8) rectangle (4.4,1.4);
+      \draw[<->] (-0.35,0.4) -- (-0.35,1.8) node[midway,left] {$w$};
+      \node[align=center] at (1.2,-0.35) {pista\\ de \SI{50}{\ohm}};
+      \node[align=center] at (3.9,-0.35) {pad};
+    \end{tikzpicture}
+    \par\smallskip\small (a) Transición cónica.
+  \end{minipage}\hspace{0.4cm}
+  \begin{minipage}[b]{4.6cm}\centering
+    
+    \begin{tikzpicture}[scale=0.85,font=\footnotesize]
+      \fill[orange!80!black] (0,0) -- (3.4,0) -- (3.4,3.4) -- (2.6,3.4) -- (2.6,0.8) -- (0,0.8) -- cycle;
+      \draw[red!70!black,thick] (3.4,0) circle (0.35);
+      \node[align=center] at (1.7,-0.9) {esquina de \SI{90}{\degree}};
+    \end{tikzpicture}
+    \par\smallskip\small (b) Esquina de \SI{90}{\degree}.
+  \end{minipage}\hspace{0.4cm}
+  \begin{minipage}[b]{4.6cm}\centering
+    
+    \begin{tikzpicture}[scale=0.85,font=\footnotesize]
+      \fill[orange!80!black] (0,0) -- (2.6,0) -- (3.4,0.8) -- (3.4,3.4) -- (2.6,3.4) -- (2.6,0.8) -- (0,0.8) -- cycle;
+      \draw[green!45!black,thick] (3.0,0.4) circle (0.35);
+      \node[align=center] at (1.7,-0.9) {esquina a \SI{45}{\degree}};
+    \end{tikzpicture}
+    \par\smallskip\small (c) Esquina a \SI{45}{\degree}.
+  \end{minipage}
+\end{document}

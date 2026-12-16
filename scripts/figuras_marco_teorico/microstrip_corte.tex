@@ -1,0 +1,50 @@
+% Figura del Marco Teórico: microstrip_corte
+% Origen: PS de Agustín Mendes Rosa (03_layout_pcb_rf.tex).
+% Compilar con pdflatex; el PDF resultante va a Figuras/marco_teorico/microstrip_corte.pdf.
+\documentclass[12pt,border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}, per-mode=symbol}
+\usepackage{circuitikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage{xcolor}
+\begin{document}
+\begin{tikzpicture}[>=stealth]
+    % origen en el centro de la pista
+    \fill[gray!25] (-4,0) rectangle (4,1.2);
+    \draw (-4,0) rectangle (4,1.2);
+    \fill[orange!80!black] (-4,-0.12) rectangle (4,0);
+    \fill[orange!80!black] (-0.75,1.2) rectangle (0.75,1.32);
+    \begin{scope}[blue!60!black,thin,line width=0.7pt]
+      % hacia arriba desde la pista y bajo la pista
+      \draw[->] (0,1.32) -- (0,2.8);
+      \draw[->] (0,1.2) -- (0,0.05);
+      \foreach \s in {1,-1} {
+        \begin{scope}[xscale=\s]
+          % bajo la pista: se abren hacia la masa
+          \draw[->] (0.2,1.2) .. controls (0.2,0.7) and (0.35,0.7) .. (0.35,0.05);
+          \draw[->] (0.4,1.2) .. controls (0.4,0.7) and (0.7,0.7) .. (0.7,0.05);
+          \draw[->] (0.6,1.2) .. controls (0.6,0.7) and (1.05,0.7) .. (1.05,0.05);
+          % por el aire y de vuelta al plano de masa
+          \draw[->] (0.72,1.32) .. controls (0.9,1.7) and (1.2,1.6) .. (1.2,1.2)
+                                .. controls (1.2,0.8) and (1.35,0.6) .. (1.35,0.05);
+          \draw[->] (0.55,1.32) .. controls (0.65,2.2) and (1.9,2.0) .. (1.9,1.2)
+                                .. controls (1.9,0.8) and (1.7,0.55) .. (1.7,0.05);
+          \draw[->] (0.38,1.32) .. controls (0.4,3.0) and (2.7,2.8) .. (2.7,1.2)
+                                .. controls (2.7,0.9) and (2.05,0.5) .. (2.05,0.05);
+          % líneas que se alejan por el aire
+          \draw[->] (0.2,1.32) .. controls (0.25,2.1) and (0.6,2.5) .. (1.1,2.9);
+        \end{scope}}
+    \end{scope}
+    \draw[<->] (-0.75,3.5) -- (0.75,3.5) node[midway,above,align=center] {\small pista de cobre (espesor $t$)\\ $w$};
+    \draw[<->] (4.4,0) -- (4.4,1.2) node[midway,right] {$h$};
+    \node[anchor=west] at (-3.9,0.6) {$\varepsilon_r$};
+    \node[anchor=east] at (3.9,3.0) {aire ($\varepsilon_r = 1$)};
+    \node[anchor=north] at (0,-0.2) {plano de masa};
+  \end{tikzpicture}
+\end{document}

@@ -1,0 +1,307 @@
+% =============================================================================
+% Capítulo 4: Amplificadores de potencia de RF
+% Origen: PS Monja, Secciones 5 y 6.
+% =============================================================================
+\chapter{Amplificadores de potencia de RF}
+\label{cap:mt_amplificadores}
+
+Este capítulo presenta la teoría de los amplificadores de potencia de RF en UHF. La Sección~\ref{sec:mt_clases} trata las clases de operación y su eficiencia, y la Sección~\ref{sec:mt_gran_senal}, el comportamiento a gran señal: compresión, intermodulación y armónicos. La Sección~\ref{sec:mt_deteccion} presenta los detectores de potencia y el control automático de nivel, y la Sección~\ref{sec:mt_transistores} compara las tecnologías de transistores de potencia disponibles para la banda.
+
+\section{Clases de operación de amplificadores de potencia de RF}
+\label{sec:mt_clases}
+\subsection{Ángulo de conducción}
+\label{sec:mt_angulo}
+
+Las clases A, AB, B y C se definen por la fracción del ciclo de la señal de RF durante la cual el transistor conduce corriente, es decir, por su ángulo de conducción $\theta$ \cite{orban_classes, long_pa_notes3}.
+
+\begin{itemize}
+    \item Un amplificador que conduce durante todo el ciclo ($\theta = 360^\circ$) opera en clase A.
+    \item Un amplificador que conduce durante medio ciclo ($\theta = 180^\circ$) opera en clase B.
+    \item Un amplificador que conduce menos de medio ciclo ($\theta < 180^\circ$) opera en clase C \cite{long_pa_notes3, rfe_amp_classes}.
+    \item La clase AB corresponde a ángulos intermedios, entre $180^\circ$ y $360^\circ$ \cite{rfe_amp_classes}, y algunas fuentes ubican su operación típica en torno a $270^\circ$ \cite{doubior_classes}.
+\end{itemize}
+
+El ángulo de conducción queda fijado por el punto de polarización del transistor respecto de su umbral de conducción \cite{cripps2006}, y en clase AB depende además del nivel de excitación, ya que la fracción del ciclo en la que el dispositivo conduce cambia con la amplitud de la señal \cite{cripps2006}.
+Un ángulo de conducción mayor implica mayor linealidad, pero a costa de menor eficiencia y de mayor disipación \cite{ametek_tn0111}.
+
+Existen además clases conmutadas (D, E y F), en las que el transistor opera como llave y la eficiencia teórica puede llegar al 100\,\%, pero no preservan la amplitud de la señal \cite{rfe_amp_classes}.
+
+\subsection{Eficiencia teórica y potencia de salida}
+\label{sec:mt_eficiencia_teorica}
+
+Con una carga sintonizada que cortocircuita los armónicos, máxima excursión de tensión y la misma corriente de pico en todos los casos, la eficiencia de drenador teórica en función del ángulo de conducción $\theta$ (en radianes) resulta \cite{cripps2006}:
+\begin{equation}
+    \eta(\theta) = \frac{\theta - \sin\theta}{4\left[\sin(\theta/2) - (\theta/2)\cos(\theta/2)\right]},
+    \label{eq:eficiencia_theta}
+\end{equation}
+y la componente fundamental de la corriente de drenador, que determina la potencia de salida, está dada por la ecuación~\eqref{eq:corriente_fundamental} \cite{cripps2006}:
+\begin{equation}
+    \frac{I_1}{I_\text{max}} = \frac{\theta - \sin\theta}{2\pi\left[1 - \cos(\theta/2)\right]}.
+    \label{eq:corriente_fundamental}
+\end{equation}
+
+Ambas expresiones se obtienen del análisis de Fourier de los pulsos de corriente del transistor, y el desarrollo completo se encuentra en \cite{cripps2006} y en \cite{epfl_pa}. Evaluándolas se verifican los valores límite reportados en la bibliografía:
+
+\begin{itemize}
+    \item \textbf{Clase A:} la eficiencia teórica máxima de esta clase es de $\eta = 50\,\text{\%}$ para un ángulo de conducción de $\theta = 2\pi$ \cite{orban_classes, long_pa_notes3}.
+    \item \textbf{Clase B:} la eficiencia en este caso está dada en $\eta = \pi/4 \approx 78{,}5\,\text{\%}$ \cite{orban_classes, rfe_amp_classes}, con la misma potencia de salida que la clase A para un $\theta = \pi$ \cite{long_pa_notes3}.
+    \item \textbf{Clase AB:} la eficiencia máxima queda entre 50\,\% y 78,5\,\% \cite{rfe_amp_classes}. Con $\theta = 270^\circ$ la ecuación~\eqref{eq:eficiencia_theta} da 60,2\,\%, y la potencia de salida resulta incluso algo mayor que en clase A.
+    \item \textbf{Clase C:} la eficiencia tiende a 100\,\% cuando $\theta \to 0$, pero la potencia de salida tiende simultáneamente a cero \cite{long_pa_notes3, rfe_amp_classes}.
+\end{itemize}
+
+La Figura~\ref{fig:eficiencia_angulo} muestra la ecuación~\eqref{eq:eficiencia_theta}, y la Tabla~\ref{tab:eficiencia_angulo} resume los valores de ambas ecuaciones.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]{marco_teorico/eficiencia_angulo.png}
+    \caption[Eficiencia de drenador teórica en función del ángulo de conducción.]{Eficiencia de drenador teórica en función del ángulo de conducción (cálculo propio a partir de la ecuación~\eqref{eq:eficiencia_theta}) (Fuente: Propia)}
+    \label{fig:eficiencia_angulo}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{cccc}
+        \toprule
+        Ángulo de conducción & Clase & $\eta$ teórica & $P_\text{out}$ relativa \\
+        \midrule
+        $360^\circ$ & A  & 50,0\,\% & 0\,dB \\
+        $270^\circ$ & AB & 60,2\,\% & $+0{,}55$\,dB \\
+        $180^\circ$ & B  & 78,5\,\% & 0\,dB \\
+        $120^\circ$ & C  & 89,7\,\% & $-2{,}1$\,dB \\
+        $90^\circ$  & C  & 94,0\,\% & $-4{,}2$\,dB \\
+        \bottomrule
+    \end{tabular}
+    \caption[Eficiencia y potencia de salida teóricas según el ángulo de conducción.]{Eficiencia y potencia de salida teóricas según el ángulo de conducción (cálculo propio con las ecuaciones~\eqref{eq:eficiencia_theta} y \eqref{eq:corriente_fundamental}; la potencia se expresa relativa a la clase A) (Fuente: Propia)}
+    \label{tab:eficiencia_angulo}
+\end{table}
+
+Estos valores son límites teóricos de un dispositivo ideal. En un diseño real la eficiencia depende además de las pérdidas de las redes de adaptación y de las características del transistor. Una referencia práctica indica eficiencias de drenador de entre 50\,\% y 70\,\% para amplificadores clase AB \cite{doubior_classes}.
+\subsection{Linealidad de cada clase}
+\label{sec:mt_linealidad_clases}
+
+La clase A es la de mayor linealidad y, por ello, se utiliza en bloques de baja potencia: casi todos los amplificadores de bajo ruido y de ganancia de baja potencia en RF se basan en ella \cite{orban_classes}. En el otro extremo, la clase C presenta la linealidad más pobre y solo es adecuada para señales de envolvente constante, como FM o FSK \cite{orban_classes, rfe_amp_classes}. La clase B pura sufre distorsión de cruce en el punto en que se encuentran los dos semiciclos, por lo que en general no resulta adecuada para amplificación lineal de RF, y la mayoría de los amplificadores de RF de onda continua se polarizan en clase A o AB \cite{ametek_tn0111}.
+
+La clase AB se presenta como el compromiso práctico: agrega una pequeña corriente de reposo respecto de la clase B, lo que mejora la linealidad a costa de algo de eficiencia \cite{orban_classes}, y ofrece un desempeño razonablemente lineal con mejor eficiencia que la clase A \cite{ametek_tn0111}.
+\subsection{Eficiencia en \emph{back-off}}
+\label{sec:mt_backoff}
+
+Un amplificador lineal no opera siempre a su potencia máxima. En un transpondedor lineal la potencia de salida varía con la cantidad y el nivel de las señales de la ventana, y para limitar la distorsión se trabaja por debajo del máximo (\emph{back-off}, Sección~\ref{sec:mt_gran_senal}). Por eso interesa cómo cae la eficiencia al reducir la potencia de salida, y no solo su valor máximo.
+
+En clase A la corriente de continua es constante, mientras que la potencia de salida es proporcional al cuadrado de la amplitud de la señal; en clase B la corriente de continua es proporcional a la amplitud \cite{epfl_pa, cripps2006}. Llamando $r$ a la amplitud de salida normalizada respecto de su máximo, resulta
+\begin{equation}
+    \begin{cases}
+        \eta_A = 0{,}5\,r^2, \\[2pt]
+        \eta_B = \dfrac{\pi}{4}\,r,
+    \end{cases}
+    \label{eq:eficiencia_backoff}
+\end{equation}
+de modo que la eficiencia de la clase B decae más lentamente que la de la clase A \cite{epfl_pa}. La Figura~\ref{fig:eficiencia_backoff} y la Tabla~\ref{tab:eficiencia_backoff} muestran el resultado: con 6\,dB de \emph{back-off}, la clase A cae al 12,6\,\% y la clase B se mantiene en 39,4\,\%. La clase AB queda entre ambas curvas, más cerca de la clase B cuanto menor es su corriente de reposo \cite{cripps2006}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]{marco_teorico/eficiencia_backoff.png}
+    \caption[Eficiencia de drenador teórica en función del \emph{back-off}.]{Eficiencia de drenador teórica en función del \emph{back-off} para las clases A y B (cálculo propio con la ecuación~\eqref{eq:eficiencia_backoff}) (Fuente: Propia)}
+    \label{fig:eficiencia_backoff}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{ccc}
+        \toprule
+        \emph{Back-off} & $\eta_A$ & $\eta_B$ \\
+        \midrule
+        0\,dB  & 50,0\,\% & 78,5\,\% \\
+        3\,dB  & 25,1\,\% & 55,6\,\% \\
+        6\,dB  & 12,6\,\% & 39,4\,\% \\
+        10\,dB &  5,0\,\% & 24,8\,\% \\
+        \bottomrule
+    \end{tabular}
+    \caption[Eficiencia teórica en \emph{back-off}.]{Eficiencia teórica en \emph{back-off} (cálculo propio con la ecuación~\eqref{eq:eficiencia_backoff}) (Fuente: Propia)}
+    \label{tab:eficiencia_backoff}
+\end{table}
+
+\subsection{Resumen comparativo}
+\label{sec:mt_resumen_clases}
+
+La Tabla~\ref{tab:resumen_clases} resume las características de cada clase de operación.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+        \toprule
+        Clase & Ángulo de conducción & $\eta$ máx.\ teórica & Linealidad & Uso típico \\
+        \midrule
+        A  & $360^\circ$ & 50\,\% & La mejor de las clases clásicas \cite{orban_classes} & Bloques de baja potencia \cite{orban_classes} \\
+        AB & entre $180^\circ$ y $360^\circ$ & entre 50\,\% y 78,5\,\% & Buena, cercana a la clase A \cite{ametek_tn0111} & PA lineales \cite{ametek_tn0111} \\
+        B  & $180^\circ$ & 78,5\,\% & Moderada; distorsión de cruce \cite{ametek_tn0111} & Configuraciones \emph{push-pull} \cite{orban_classes} \\
+        C  & menor que $180^\circ$ & hasta 100\,\% (con $P_\text{out} \to 0$) & La más pobre \cite{rfe_amp_classes} & Señales de envolvente constante (FM, FSK) \cite{rfe_amp_classes} \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Resumen comparativo de las clases de operación (Fuente: Propia, a partir de las fuentes indicadas en la tabla)}
+    \label{tab:resumen_clases}
+\end{table}
+
+\section{Comportamiento a gran señal, compresión e intermodulación}
+\label{sec:mt_gran_senal}
+\subsection{Compresión de ganancia y punto de compresión de \texorpdfstring{1\,dB}{1 dB}}
+\label{sec:mt_compresion}
+
+Cuando la amplitud de la señal de entrada crece, el amplificador deja de comportarse linealmente y su ganancia disminuye. El \emph{punto de compresión de 1\,dB} es el nivel en el cual la ganancia cayó 1\,dB respecto de su valor de pequeña señal \cite{kundert_ip3}. Puede expresarse referido a la entrada (iCP$_\text{1dB}$) o a la salida (oCP$_\text{1dB}$, también escrito P$_\text{1dB}$); en transmisores se usa normalmente el valor de salida \cite{kundert_ip3}. A diferencia del punto de intercepción de tercer orden, el punto de compresión se mide directamente y requiere un solo tono \cite{rogers_rfconcepts}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics{marco_teorico/compresion_p1db.pdf}
+    \caption[Compresión de ganancia y punto de compresión de 1\,dB.]{Compresión de ganancia y punto de compresión de 1\,dB. A baja potencia la salida sigue la recta ideal de pendiente 1\,dB/dB; al aumentar la excitación la ganancia cae hasta que la salida se satura (Fuente: Propia, a partir de \cite{kundert_ip3})}
+    \label{fig:compresion_p1db}
+\end{figure}
+
+Para un transpondedor, el P$_\text{1dB}$ del PA es un límite práctico de la potencia que se puede entregar con linealidad (Figura~\ref{fig:compresion_p1db}). Operar cerca de ese punto exige tolerar distorsión, mientras que operar con \emph{back-off} reduce la eficiencia (Sección~\ref{sec:mt_backoff}).
+\subsection{Distorsión por intermodulación}
+\label{sec:mt_imd}
+
+La caracterización habitual de la linealidad se realiza con el ensayo de dos tonos: se aplican dos señales de frecuencias cercanas $f_1$ y $f_2$ y se observan los productos de intermodulación a la salida \cite{rogers_rfconcepts, adi_mt053}. Los productos de segundo orden ($f_1 + f_2$, $f_2 - f_1$) quedan lejos de las señales y pueden filtrarse, pero los de tercer orden aparecen en $2f_1 - f_2$ y $2f_2 - f_1$, muy cerca de las señales originales, y por esa proximidad son difíciles de eliminar por filtrado \cite{rogers_rfconcepts, adi_mt053}. La Figura~\ref{fig:dos_tonos} muestra el espectro de un ensayo de dos tonos.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{marco_teorico/dos_tonos.pdf}
+    \caption[Espectro de un ensayo de dos tonos.]{Espectro de un ensayo de dos tonos: dos tonos de igual amplitud separados $\Delta f$ y los productos de tercer orden en $2f_1 - f_2$ y $2f_2 - f_1$, a la misma distancia $\Delta f$ de los tonos. El nivel de $-30$\,dBc corresponde a un OIP3 15\,dB por encima de la potencia de salida por tono, según la ecuación~\eqref{eq:imd3} (cálculo propio) (Fuente: Propia, a partir de \cite{rogers_rfconcepts, adi_mt053})}
+    \label{fig:dos_tonos}
+\end{figure}
+
+Los productos de tercer orden crecen 3\,dB por cada 1\,dB que aumenta la señal fundamental, mientras que la fundamental crece 1\,dB por dB \cite{kundert_ip3, adi_mt053}. Si se extrapolan ambas rectas, se cruzan en el punto de intercepción de tercer orden (IP3), que, como surge de una extrapolación, no corresponde a un nivel de operación real \cite{kundert_ip3, adi_mt053}. Conocido el IP3 de salida, el nivel de los productos de tercer orden respecto de cada tono de salida es \cite{kundert_ip3}
+\begin{equation}
+    \mathrm{IMD}_\text{3,dBc} = -2\left(\mathrm{OIP3}_\text{dBm} - P_\text{out,dBm}\right),
+    \label{eq:imd3}
+\end{equation}
+donde $P_\text{out,dBm}$ es la potencia de salida por tono. De la ecuación~\eqref{eq:imd3} se deduce que cada dB que se reduce la potencia de salida mejora en 2\,dB el nivel relativo de los productos de tercer orden.
+\subsection{Relación entre el punto de compresión y el IP3}
+\label{sec:mt_p1db_ip3}
+
+Ambas figuras de mérito están relacionadas. Cuando la compresión está dominada por la no linealidad de tercer orden, el punto de compresión de 1\,dB de un solo tono referido a la entrada se ubica aproximadamente 9,6\,dB por debajo del IP3 referido a la entrada \cite{kundert_ip3, rogers_rfconcepts}:
+\begin{equation}
+    \mathrm{iCP}_\text{1dB} \approx \mathrm{IIP3} - 9{,}6\ \text{dB}.
+    \label{eq:p1db_ip3}
+\end{equation}
+
+De aquí se desprenden dos aclaraciones importantes:
+
+\begin{itemize}
+    \item Primero, la relación vale entre magnitudes de entrada; referida a la salida, como $\mathrm{OIP3} = \mathrm{IIP3} + G$ \cite{rogers_rfconcepts} y en el punto de compresión la ganancia es $G - 1$\,dB, resulta $\mathrm{oCP}_\text{1dB} \approx \mathrm{OIP3} - 10{,}6$\,dB (cálculo propio).
+    \item Segundo, con dos tonos la compresión aparece antes: la relación entre las amplitudes de entrada pasa de 9,6\,dB a unos 14,4\,dB \cite{rogers_rfconcepts}. Además, la estimación ignora los términos de orden superior y puede resultar optimista \cite{kundert_ip3}, y estos parámetros varían con la frecuencia \cite{adi_mt053}. Por lo tanto, la ecuación~\eqref{eq:p1db_ip3} sirve para una estimación de primer orden a partir de la hoja de datos de un transistor, pero los valores reales deben verificarse mediante simulación y medición.
+\end{itemize}
+
+Por último, en un amplificador de potencia la no linealidad no se limita a la compresión de la amplitud (conversión AM-AM): la fase de la señal de salida también varía con el nivel de excitación (conversión AM-PM), lo que contribuye a la intermodulación y no queda representado por un modelo de serie de potencias de coeficientes reales \cite{cripps2006}.
+\subsection{Armónicos}
+\label{sec:mt_armonicos}
+
+La no linealidad también genera \gl{armónicos}{armonico} de la señal en $2f_0$, $3f_0$, etc. A diferencia de los productos de tercer orden, quedan lejos de la banda útil para un transponder. Por ejemplo, para una bajada en 435\,MHz, el segundo y el tercer armónico caen en torno a 870\,MHz y 1305\,MHz, aunque éstos armónicos pueden atenuarse fácilmente con un filtro pasabajos o pasabanda, tal que el compromiso con la linealidad se concentra en la intermodulación dentro de la ventana del transpondedor.
+
+\section{Detección de potencia y control automático de nivel}
+\label{sec:mt_deteccion}
+
+Medir el nivel de una señal de RF y usar esa medición para ajustar la ganancia de una cadena es una función habitual de transmisores y receptores. Del lado del transmisor hay dos motivos para medir y controlar la potencia: que el PA cumpla los requisitos de emisión y que no transmita por encima del nivel que lo dañaría por calentamiento \cite{nash_rfpower1}.
+
+\subsection{Detectores de potencia y amplificadores logarítmicos}
+\label{sec:mt_logamp}
+
+Un detector de potencia entrega una tensión continua que depende del nivel de la señal de RF que recibe. En un amplificador logarítmico (\emph{log amp}) esa tensión es proporcional al logaritmo de la amplitud de entrada \cite{adi_mt077}:
+\begin{equation}
+    V_\text{out} = V_Y \log_{10}\!\left(\frac{V_\text{in}}{V_X}\right),
+    \label{eq:logamp}
+\end{equation}
+donde:
+\begin{itemize}
+    \item $V_\text{in}$ es la amplitud de la señal de entrada;
+    \item $V_Y$ es la pendiente, que se expresa habitualmente en mV/dB;
+    \item $V_X$ es la intercepción, la amplitud de entrada para la cual la salida extrapolada vale cero.
+\end{itemize}
+
+En un amplificador logarítmico, un cambio de la salida equivale a un cambio de la amplitud de entrada en una proporción fija \cite{adi_mt077}. Por eso su salida es lineal en dB: cada dB que sube la señal sube la salida en el mismo número de milivolts.
+
+A frecuencias altas, la arquitectura más común es la de \emph{detección sucesiva} \cite{adi_mt078}. Una cadena de amplificadores lineales, cada uno con una ganancia de 10 a 20\,dB, recibe la señal; a medida que la señal crece, las etapas van saturando una tras otra. Un detector a la salida de cada etapa rectifica su señal, y las salidas de todos los detectores se suman. La corriente sumada crece linealmente cuando la entrada crece en forma exponencial, de modo que resulta proporcional al logaritmo de la envolvente \cite{adi_logamp_pulse}. Esa suma se filtra con un pasabajos, cuya frecuencia de corte fija el tiempo con que la salida responde a un cambio de la entrada \cite{adi_logamp_pulse}.
+
+El amplificador logarítmico recupera el logaritmo de la envolvente de la señal, en un proceso parecido a la demodulación de AM; su aplicación principal es medir la intensidad de una señal, no recuperar su contenido. El ejemplo clásico es un lazo de control automático de ganancia, y en los transmisores se usa para medir y regular la potencia \cite{adi_aae28}. Su ventaja es el rango dinámico: los amplificadores logarítmicos integrados detectan variaciones de amplitud de hasta 120\,dB \cite{adi_logamp_pulse}.
+
+Como ejemplo, el AD8307 funciona desde continua hasta 500\,MHz, con un rango dinámico de 92\,dB (de unos $-75$ a $+17$\,dBm) y una pendiente de 25\,mV/dB. Su entrada presenta 1,1\,k$\Omega$ en paralelo con 1,4\,pF \cite{adi_ad8307}. Con una entrada de impedancia tan alta, el detector casi no absorbe potencia y responde a la tensión aplicada: sus niveles en dBm se refieren a la tensión que tendría esa potencia sobre 50\,$\Omega$ \cite{adi_ad8307}.
+
+\subsection{Control automático de nivel}
+\label{sec:mt_alc}
+
+La Figura~\ref{fig:lazo_alc} muestra un lazo de control automático en su forma general. Un elemento de ganancia variable, lineal en dB, procesa la señal; un detector mide su nivel; la medición se compara con una consigna, y un integrador del error ajusta la ganancia hasta que ambas coinciden \cite{whitlow_agc}. En los receptores este lazo se conoce como control automático de ganancia (CAG, en inglés AGC); cuando regula la potencia de salida de un transmisor se habla también de control automático de potencia \cite{adi_an1507}.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        >=Stealth, font=\small,
+        bloque/.style={draw, rounded corners=2pt, minimum height=1cm, minimum width=2.2cm, align=center, fill=gray!8},
+        node distance=0.9cm and 1.0cm]
+        \node (in) {Entrada};
+        \node[bloque, right=of in] (vga) {Ganancia\\variable};
+        \node[bloque, right=of vga] (amp) {Amplificador};
+        \coordinate[right=1.0cm of amp] (tap);
+        \node[right=0.9cm of tap] (out) {Salida};
+        \node[bloque, below=1.4cm of tap] (det) {Detector};
+        \node[bloque] (int) at (vga |- det) {Comparador e\\integrador};
+        \node[left=0.9cm of int] (sp) {Consigna};
+        \draw[->] (in) -- (vga);
+        \draw[->] (vga) -- (amp);
+        \draw (amp) -- (tap);
+        \draw[->] (tap) -- (out);
+        \fill (tap) circle (1.5pt);
+        \draw[->] (tap) -- node[right] {muestra} (det);
+        \draw[->] (det) -- (int);
+        \draw[->] (sp) -- (int);
+        \draw[->] (int) -- node[left] {control} (vga);
+    \end{tikzpicture}
+    \caption[Lazo cerrado de control automático de nivel.]{Lazo cerrado de control automático de nivel: el detector mide una muestra de la salida, el error respecto de la consigna se integra y ajusta el elemento de ganancia variable (Fuente: Propia, a partir de \cite{whitlow_agc, adi_an1507})}
+    \label{fig:lazo_alc}
+\end{figure}
+
+\paragraph{Lazo cerrado y lazo abierto.} Cuando el detector mide la salida, el lazo es cerrado: la potencia de salida queda fijada por la consigna, y la estabilidad del detector con la temperatura pasa a ser la de la salida, aunque la ganancia del elemento variable cambie \cite{adi_an1507}. Sin ese detector, el elemento de ganancia variable trabaja en lazo abierto, y la potencia de salida depende de que su ganancia sea la esperada \cite{adi_an1507}. Una variante es medir el nivel a la entrada de la cadena y calcular la ganancia necesaria a partir de esa medición: no se observa la salida, por lo que la precisión depende de conocer la ganancia del resto de la cadena (cálculo propio a partir de \cite{adi_an1507}).
+
+\paragraph{El elemento de ganancia variable.} Puede armarse de dos formas \cite{whitlow_agc}:
+\begin{itemize}
+    \item un atenuador variable seguido de un amplificador de ganancia fija, que se usa en general en receptores para obtener un nivel de salida constante con una entrada variable;
+    \item un amplificador de ganancia fija seguido de un atenuador, más adecuado para variar el nivel de salida de un transmisor a partir de una entrada más o menos constante.
+\end{itemize}
+El atenuador puede ser analógico o digital. Un atenuador digital de pasos selecciona la atenuación con una palabra digital: por ejemplo, el PE4312 tiene 6 bits y cubre de 0 a 31,5\,dB en pasos de 0,5\,dB, entre 1\,MHz y 4\,GHz \cite{psemi_pe4312}.
+
+\paragraph{Señales de envolvente constante y variable.} FM y FSK son modulaciones de envolvente constante \cite{orban_classes, rfe_amp_classes}: su nivel no cambia con la información transmitida. En cambio, en una señal de amplitud variable, como SSB, el detector sigue la envolvente \cite{adi_aae28}, y la constante de tiempo del filtro de salida del detector decide cuán rápido sigue la lectura esas variaciones \cite{adi_logamp_pulse}. En un transpondedor lineal, además, el nivel total depende de cuántas señales hay en la ventana y con qué potencia llega cada una, y el lazo de FUNcube mencionado en la Sección~\ref{sec:mt_arquitecturas_transp} regula precisamente la excitación del amplificador de salida \cite{weggelaar_funcube}.
+
+\section{Tecnologías de transistores de RF para amplificación en UHF}
+\label{sec:mt_transistores}
+\subsection{Tecnologías disponibles}
+\label{sec:mt_tecnologias}
+
+Las tecnologías de transistores de potencia de RF de uso extendido son el transistor bipolar de silicio (BJT), el MOSFET de silicio, en particular el de difusión lateral (LDMOS), los dispositivos de arseniuro de galio (pHEMT y HBT) y los HEMT de nitruro de galio (GaN) \cite{vacca2006, baker_gan}.
+
+\begin{itemize}
+    \item \textbf{Silicio bipolar (BJT):} es la tecnología más antigua en potencia de RF. Frente a un MOSFET de potencia, la diferencia principal es la ganancia: para un mismo nivel de potencia de salida, un BJT ofrece típicamente entre 8 y 9\,dB, mientras que un dispositivo MOS puede alcanzar hasta 14\,dB \cite{vacca2006}. Además, los MOSFET presentan intrínsecamente menor distorsión por intermodulación en clase A y AB \cite{vacca2006}.
+    \item \textbf{Silicio LDMOS y MOSFET de RF:} el LDMOS fue desarrollado para trabajar con buena eficiencia entre 300\,MHz y 3\,GHz, es decir, desde UHF hasta las bandas L y S \cite{vacca2006}. Frente al bipolar presenta mayor eficiencia y mejor estabilidad térmica, y su ganancia típica es de 13\,dB en aplicaciones UHF de banda ancha, con valores superiores a 20\,dB en banda angosta \cite{vacca2006}. Se fabrica con procesos de silicio de bajo costo \cite{baker_gan}. Como limitación, sus impedancias de entrada y de salida son bajas y requieren redes de adaptación \cite{baker_gan}.
+
+    Los LDMOS de alta potencia para estaciones base operan típicamente con 28 a 32\,V \cite{rfe_breakdown}. Sin embargo, existen MOSFET y LDMOS de silicio pensados para radios portátiles, que operan con 7,2 a 7,5\,V y entregan algunos vatios en UHF \cite{mitsubishi_rd02mus1, nxp_aft05ms004n}.
+    \item \textbf{Arseniuro de galio (GaAs):} comprende los pHEMT y los HBT. Los HBT de GaAs son el estándar de los amplificadores de potencia de los teléfonos móviles: operan con unos 3,3\,V, entregan de 1 a 5\,W entre 0,5 y 6\,GHz, no requieren polarización negativa y su característica exponencial les da una buena linealidad \cite{rfe_hbt}. Los pHEMT de GaAs operan con tensiones de alimentación típicas de 5 a 8\,V \cite{rfe_breakdown}. La contracara de la baja tensión de operación es una tensión de ruptura baja, de 12 a 20\,V en los dispositivos estándar \cite{baker_gan}. Estas tecnologías se encuentran habitualmente integradas en amplificadores monolíticos (MMIC) que incluyen la polarización y parte de la adaptación \cite{rfe_hbt}.
+    \item \textbf{Nitruro de galio (GaN):} los HEMT de GaN tienen una tensión de ruptura de 80 a 200\,V y operan típicamente con 28 a 50\,V \cite{rfe_breakdown}. Presentan una transición más suave a la saturación, lo que permite trabajar más cerca de ella con menor \emph{back-off}, impedancias más altas que el LDMOS y el GaAs, lo que simplifica la adaptación, y una alta eficiencia de potencia agregada \cite{baker_gan}. Su densidad de potencia es de 5 a 10\,W/mm de periferia de compuerta \cite{rfe_hbt}.
+\end{itemize}
+\subsection{Comparación}
+\label{sec:mt_comparacion_tecnologias}
+
+La Tabla~\ref{tab:tecnologias} resume cualitativamente las tecnologías relevadas.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{1.6cm}}
+        \toprule
+        Tecnología & Ventajas reportadas & Limitaciones reportadas & Tensión típica & Fuentes \\
+        \midrule
+        BJT de Si & Tecnología madura & Ganancia típica de 8 a 9\,dB; peor linealidad que MOS & n.d. & \cite{vacca2006} \\
+        LDMOS / MOSFET de Si & Ganancia de 13\,dB o más en UHF; linealidad en clase AB; estabilidad térmica; bajo costo & Impedancias bajas & 28--32\,V (estación base); 7,2--7,5\,V (radios portátiles) & \cite{vacca2006, baker_gan, rfe_breakdown, mitsubishi_rd02mus1} \\
+        GaAs (HBT, pHEMT) & Baja tensión de operación; linealidad; integración en MMIC & Ruptura baja (12--20\,V) & 3,3\,V (HBT); 5--8\,V (pHEMT) & \cite{baker_gan, rfe_breakdown, rfe_hbt} \\
+        GaN HEMT & Transición suave a saturación; impedancias altas; alta eficiencia & Alta tensión de operación; orientado a potencias mayores & 28--50\,V & \cite{baker_gan, rfe_breakdown} \\
+        \bottomrule
+    \end{tabularx}
+    \caption[Resumen de las tecnologías de transistores de RF de potencia.]{Resumen cualitativo de las tecnologías de transistores de RF de potencia (Fuente: Propia, a partir de las fuentes indicadas en la tabla)}
+    \label{tab:tecnologias}
+\end{table}

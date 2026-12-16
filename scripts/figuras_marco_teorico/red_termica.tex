@@ -1,0 +1,21 @@
+% Figura del Marco Teórico: red_termica
+% Origen: PS de Agustín Mendes Rosa (04_termica_emi.tex).
+% Compilar con pdflatex; el PDF resultante va a Figuras/marco_teorico/red_termica.pdf.
+\documentclass[12pt,border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}, per-mode=symbol}
+\usepackage{circuitikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage{xcolor}
+\begin{document}
+\begin{circuitikz}
+    \draw (0,0) node[left,align=right] {componente\\(unión)} to[R=$R_{\text{jc}}$] (2.4,0) to[R=$R_{\text{vías}}$] (4.8,0) to[R=$R_{\text{plano}}$] (7.2,0) to[R=$R_{\text{sep}}$] (9.6,0) node[right,align=left] {estructura\\(rieles)};
+    \draw (4.8,0) to[R=$R_{\text{rad}}$] (4.8,-2.2) node[below] {interior del satélite};
+  \end{circuitikz}
+\end{document}

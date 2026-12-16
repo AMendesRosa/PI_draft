@@ -1,0 +1,238 @@
+% =============================================================================
+% Capítulo 3: Transpondedores de radioaficionado en CubeSat
+% Origen: PS Monja, Secciones 2, 3 (parte) y 4.
+% =============================================================================
+\chapter{Transpondedores de radioaficionado en CubeSat}
+\label{cap:mt_transpondedores}
+
+Este capítulo reúne el estado del arte de los transpondedores de radioaficionado en CubeSat. La Sección~\ref{sec:mt_transpondedores} describe los tipos de transpondedor, el corrimiento Doppler, la pérdida de propagación, las misiones relevadas y el marco de frecuencias del servicio de aficionados por satélite. La Sección~\ref{sec:mt_espectro_mezclador} describe el contenido espectral que entrega el mezclador que realiza la traslación de frecuencia. La teoría de los amplificadores de potencia de RF se trata en el Capítulo~\ref{cap:mt_amplificadores}.
+
+\section{Estado del arte de transpondedores de radioaficionado en CubeSat}
+\label{sec:mt_transpondedores}
+\subsection{Concepto y nomenclatura de modos}
+\label{sec:mt_modos}
+
+Un transpondedor de radioaficionado a bordo de un satélite recibe una banda de frecuencias en el enlace ascendente (\emph{uplink}), la traslada a otra banda y la retransmite en el enlace descendente (\emph{downlink}), de modo que varias estaciones terrenas puedan comunicarse entre sí a través del satélite. El par de bandas se designa con la notación $X/Y$, donde $X$ es la banda de subida e $Y$ la de bajada~\cite{ncvec_e2a}. Por ejemplo, el modo U/V corresponde a una subida en UHF (435\,MHz) y una bajada en VHF (145\,MHz)~\cite{ncvec_e2a}.
+\subsection{Arquitecturas de transpondedores}
+\label{sec:mt_arquitecturas_transp}
+
+\subsubsection{Transparente o regenerativo}
+
+En la literatura de comunicaciones satelitales se distinguen dos tipos de carga útil de comunicaciones: la transparente, que amplifica la señal recibida y cambia su frecuencia sin demodularla, y la regenerativa, que demodula la señal a bordo y la vuelve a modular antes de retransmitirla \cite{maral2020}. Los transpondedores de radioaficionado relevados pueden clasificarse con ese criterio en tres familias:
+
+\begin{itemize}
+    \item \textbf{Lineales:} son transpondedores transparentes que trasladan una ventana completa de espectro, típicamente de 20 a 30\,kHz, dentro de la cual varias estaciones pueden operar simultáneamente en SSB y CW \cite{amsat_ao73, amsat_ao109}. Como la ventana puede contener varias señales a la vez, la cadena de salida debe preservar la amplitud y la fase de todas ellas.
+    \item \textbf{FM:} retransmiten un único canal de voz en FM, como un repetidor terrestre. Ejemplos de este tipo son la serie Fox-1 de AMSAT y LilacSat-2 \cite{jordan2015fox1, krebs_lilacsat2}.
+    \item \textbf{Digitales:} reciben y retransmiten paquetes de datos (\emph{digipeater}), como el APRS de LilacSat-2 o el repetidor digital de GreenCube \cite{krebs_lilacsat2, hb9ryz_io117}. En LilacSat-2 tanto el repetidor FM como el \emph{digipeater} se implementan sobre una plataforma de radio definida por software (SDR) configurable \cite{krebs_lilacsat2}.
+\end{itemize}
+
+\subsubsection{Transpondedor lineal inversor}
+
+En un transpondedor lineal la traslación de frecuencia se realiza con un mezclador. Si se transmite el producto diferencia entre el oscilador local y la señal recibida, el espectro sale invertido: una señal en banda lateral superior en la subida aparece en banda lateral inferior en la bajada, y viceversa \cite{ncvec_e2a}. La Figura~\ref{fig:inversion_espectro} muestra esa traslación: una señal que entra cerca del borde superior de la ventana de subida sale cerca del borde inferior de la ventana de bajada. Esta es la configuración de la mayoría de los transpondedores lineales relevados \cite{amsat_ao73, amsat_ao109, amsatuk_jy1sat, arrl_huskysat1}.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=1cm, y=1cm, >=Stealth, font=\small]
+        % Ejes
+        \draw[->] (0,0) -- (5.6,0) node[below left] {$f$};
+        \draw[->] (7,0) -- (12.6,0) node[below left] {$f$};
+        % Ventanas de paso
+        \draw[dashed, gray] (1,0) rectangle (4.6,1.8);
+        \draw[dashed, gray] (8,0) rectangle (11.6,1.8);
+        \node[above] at (2.8,1.8) {Ventana de subida};
+        \node[above] at (9.8,1.8) {Ventana de bajada};
+        % Señal USB en la subida (crece hacia arriba en frecuencia)
+        \fill[blue!25, draw=blue!70!black] (3.2,0) -- (4.2,1.3) -- (4.2,0) -- cycle;
+        \node[below] at (3.7,0) {USB};
+        % Señal invertida (LSB) en la bajada
+        \fill[red!25, draw=red!70!black] (9.4,0) -- (8.4,1.3) -- (8.4,0) -- cycle;
+        \node[below] at (8.9,0) {LSB};
+        % Marcas de frecuencia
+        \draw (2.8,0.08) -- (2.8,-0.08) node[below=2pt] {$f_u$};
+        \draw (9.8,0.08) -- (9.8,-0.08) node[below=2pt] {$f_d$};
+        % Flecha de traslación
+        \draw[->, thick] (5.0,1.0) -- node[above] {$f_\text{LO} - f$} (7.6,1.0);
+    \end{tikzpicture}
+    \caption[Inversión del espectro en un transpondedor lineal inversor.]{Inversión del espectro en un transpondedor lineal inversor: la salida es el producto diferencia $f_\text{LO} - f$, de modo que el borde superior de la ventana de subida pasa al borde inferior de la de bajada y una señal en USB sale en LSB (Fuente: Propia, a partir de \cite{ncvec_e2a})}
+    \label{fig:inversion_espectro}
+\end{figure}
+
+\subsubsection{Corrimiento Doppler en un transpondedor lineal}
+\label{sec:mt_doppler}
+
+Cuando el transmisor y el receptor se mueven uno respecto del otro, la frecuencia recibida difiere de la transmitida: es el efecto Doppler. A primer orden en la velocidad, la frecuencia recibida es \cite{maral2020}
+\begin{equation}
+    f_r \approx f_t \left(1 + \frac{v_r}{c}\right) = f_t\,(1 + \beta),
+    \label{eq:doppler_simple}
+\end{equation}
+donde:
+\begin{itemize}
+    \item $f_t$ y $f_r$ son las frecuencias transmitida y recibida;
+    \item $v_r$ es la velocidad radial entre ambos, positiva cuando se acercan;
+    \item $c$ es la velocidad de la luz;
+    \item $\beta = v_r/c$ es la velocidad radial normalizada.
+\end{itemize}
+
+El corrimiento $\beta\,f_t$ es proporcional a la frecuencia: con la misma velocidad radial, una señal en 435\,MHz se corre unas tres veces más que una en 145\,MHz.
+
+\paragraph{El corrimiento durante una pasada.} En una órbita baja, la velocidad radial cambia durante cada pasada. Es positiva mientras el satélite se acerca, se anula en el punto de máxima aproximación y se vuelve negativa cuando se aleja, de modo que la frecuencia recibida baja continuamente a lo largo de la pasada. La Figura~\ref{fig:doppler_pasada} lo muestra para una órbita circular de 500\,km que pasa por el cenit de la estación, sin considerar la rotación terrestre. La pasada dura unos 11,5\,min y la velocidad radial llega a unos 7,1\,km/s cerca del horizonte, con lo que el corrimiento alcanza $\pm 3{,}4$\,kHz en 145,9\,MHz y $\pm 10{,}3$\,kHz en 435,8\,MHz (cálculo propio). Son valores del orden de los que informan los operadores de satélites de aficionados en órbita baja: unos $\pm 3{,}3$\,kHz en VHF y $\pm 10$\,kHz en UHF \cite{belter_amsatbb_doppler}.
+
+\paragraph{Los dos corrimientos de un transpondedor.} En un transpondedor intervienen dos corrimientos: el del enlace ascendente y el del descendente. Para una estación que escucha su propia señal a través del satélite, los dos enlaces tienen la misma geometría y, por lo tanto, el mismo $\beta$. Si la estación transmite en $f_u$ y la bajada nominal es $f_d$, la frecuencia que recibe se obtiene en tres pasos:
+\begin{enumerate}
+    \item El satélite recibe la subida corrida: $f_u\,(1 + \beta)$.
+    \item El transpondedor la traslada:
+    \begin{itemize}
+        \item uno \textbf{no inversor} le suma un desplazamiento fijo $f_d - f_u$, y entrega $f_d + \beta f_u$;
+        \item uno \textbf{inversor} entrega la diferencia con el oscilador local, $f_\text{LO} - f_u(1+\beta)$ \cite{ncvec_e2a}. Como $f_d = f_\text{LO} - f_u$, la salida es $f_d - \beta f_u$: el corrimiento de la subida cambia de signo.
+    \end{itemize}
+    \item La bajada vuelve a correrse en el camino de regreso: la estación recibe la salida multiplicada por $(1 + \beta)$.
+\end{enumerate}
+
+Despreciando los términos en $\beta^2$, resulta (cálculo propio)
+\begin{equation}
+    \begin{cases}
+        f_{rx} \approx f_d + \beta\,(f_d + f_u) & \text{(no inversor)},\\
+        f_{rx} \approx f_d + \beta\,(f_d - f_u) & \text{(inversor)}.
+    \end{cases}
+    \label{eq:doppler}
+\end{equation}
+
+En el transpondedor no inversor el corrimiento de la subida sale con el mismo signo que el de la bajada, y los dos se suman. En el inversor la inversión le cambia el signo, de modo que se opone al de la bajada y lo compensa en parte: es una de las características propias de los transpondedores lineales inversores \cite{ncvec_e2a}. La compensación no es total, porque cada corrimiento es proporcional a su propia frecuencia y las dos frecuencias son distintas.
+
+Para el par de la Figura~\ref{fig:doppler_pasada}, con subida en 145,9\,MHz y bajada en 435,8\,MHz, el corrimiento máximo es de $\pm 13{,}7$\,kHz sin inversión y de $\pm 6{,}8$\,kHz con inversión, es decir, un recorrido total de 27,4\,kHz frente a 13,7\,kHz a lo largo de la pasada (cálculo propio). Los operadores informan valores similares, de 26,6\,kHz y 13,4\,kHz \cite{belter_amsatbb_doppler}. Como el resultado depende solo de $|f_d - f_u|$, el mismo par de frecuencias usado en el sentido contrario (modo U/V) da el mismo corrimiento (cálculo propio).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{marco_teorico/doppler_pasada.pdf}
+    \caption[Corrimiento Doppler durante una pasada cenital en órbita baja.]{Corrimiento Doppler que recibe una estación durante una pasada cenital, para una órbita circular de 500\,km, una subida en 145,9\,MHz y una bajada en 435,8\,MHz, sin rotación terrestre. La curva gris corresponde a una señal generada a bordo, como una baliza (cálculo propio con las ecuaciones~\eqref{eq:doppler_simple} y \eqref{eq:doppler}) (Fuente: Propia)}
+    \label{fig:doppler_pasada}
+\end{figure}
+
+\paragraph{Quién corrige el corrimiento.} El transpondedor lineal traslada la ventana sin corregir el Doppler. Son las estaciones terrenas las que reajustan sus frecuencias durante la pasada para seguir escuchándose; con un transpondedor inversor el recorrido que deben cubrir es menor, y el ajuste puede automatizarse con una computadora \cite{belter_amsatbb_doppler}.
+
+\subsubsection{Ejemplo de arquitectura: FUNcube}
+
+El diagrama de bloques publicado de la placa de RF de FUNcube (Figura~\ref{fig:funcube_bloques}) muestra una cadena de transmisión en la que la señal pasa por un filtro de frecuencia intermedia de 10,7\,MHz con 20\,kHz de ancho de banda y luego por un amplificador de ganancia variable, controlado por la tensión de un detector ubicado en la placa del amplificador de potencia \cite{weggelaar_funcube}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{marco_teorico/funcube_bloques.png}
+    \caption[Diagrama en bloques de la placa de RF de FUNcube.]{Diagrama en bloques de la placa de RF de FUNcube (Fuente: AMSAT-UK y AMSAT-NL \cite{weggelaar_funcube})}
+    \label{fig:funcube_bloques}
+\end{figure}
+
+Es decir, el nivel de excitación del amplificador de salida está regulado por un lazo de control automático de nivel. Este aspecto es directamente relevante para la interfaz entre el mezclador y el amplificador de un transpondedor lineal.
+
+\subsubsection{Pérdida de propagación en el espacio libre}
+\label{sec:mt_friis}
+
+La potencia que llega de una antena a otra separadas por una distancia $R$ en el espacio libre está dada por la fórmula de Friis \cite{pozar2011}:
+\begin{equation}
+    \frac{P_r}{P_t} = G_t\,G_r \left( \frac{\lambda}{4\pi R} \right)^{2},
+    \label{eq:friis}
+\end{equation}
+donde:
+\begin{itemize}
+    \item $P_t$ y $P_r$ son las potencias transmitida y recibida;
+    \item $G_t$ y $G_r$ son las ganancias de las antenas de transmisión y de recepción;
+    \item $\lambda = c/f$ es la longitud de onda;
+    \item $R$ es la distancia entre las antenas.
+\end{itemize}
+
+El término $\left(\lambda/4\pi R\right)^{2}$ es la inversa de la pérdida de espacio libre, es decir:
+\begin{equation}
+    \mathrm{FSPL} = 20 \log_{10}\left( \frac{4\pi R f}{c} \right)\ \text{dB}.
+    \label{eq:fspl}
+\end{equation}
+
+Con las ganancias de las antenas fijas, la pérdida crece con el cuadrado de la frecuencia, es decir, 20\,dB por década. Por ejemplo, a la misma distancia, un enlace en 435\,MHz tiene unos 9,5\,dB más de pérdida que uno en 145\,MHz, ya que $20\log_{10}(435/145) \approx 9{,}5$\,dB (cálculo propio).
+
+Esa dependencia con la frecuencia vale para antenas de ganancia fija. La ganancia de una antena se relaciona con su área efectiva $A_e$ mediante $G = 4\pi A_e/\lambda^2$ \cite{pozar2011}: una antena del mismo tamaño físico tiene más ganancia a mayor frecuencia. Por eso, si en un extremo del enlace se usa una antena de área fija en lugar de una de ganancia fija, parte de la pérdida adicional se recupera (cálculo propio a partir de \cite{pozar2011}).
+\subsection{Misiones relevadas}
+\label{sec:mt_misiones}
+
+\subsubsection{Transpondedores lineales U/V}
+
+\begin{itemize}
+    \item \textbf{FUNcube-1 (AO-73):} es un CubeSat 1U ($10 \times 10 \times 10$\,cm) desarrollado por AMSAT-UK y AMSAT-NL con fines educativos, lanzado el 21 de noviembre de 2013 a una órbita heliosincrónica de aproximadamente $682 \times 595$\,km y $97{,}8^\circ$ de inclinación \cite{amsat_ao73}. Lleva un transpondedor lineal inversor U/V para SSB/CW con 20\,kHz de ancho de banda (subida en 435,130--435,150\,MHz y bajada en 145,950--145,970\,MHz) y una potencia de salida de 300\,mW PEP \cite{amsat_ao73}. La potencia eléctrica del satélite se informa en 2,2\,W \cite{wiki_funcube1}, y el transpondedor se activa en períodos determinados, como los eclipses y los fines de semana \cite{amsat_ao73, wiki_funcube1}. Un segundo juego de la carga útil fue integrado en UKube-1 como FUNcube-2 \cite{krebs_funcube1}.
+    \item \textbf{JY1Sat (JO-97):} es un CubeSat 1U descrito como una versión mejorada de FUNcube, lanzado el 3 de diciembre de 2018 \cite{amsatuk_jy1sat, krebs_jy1sat}. Su transpondedor es lineal e inversor, con subida en 435,100--435,120\,MHz (LSB) y bajada en 145,855--145,875\,MHz (USB) \cite{amsatuk_jy1sat}. Muestra que la plataforma FUNcube fue reutilizada en misiones posteriores.
+    \item \textbf{Serie XW-2 (CAS-3A a CAS-3F):} son seis satélites de CAMSAT lanzados el 19 de septiembre de 2015 con transpondedores lineales U/V para SSB/CW, en una órbita de $528 \times 551$\,km y $97{,}5^\circ$ \cite{amsatuk_xw2}. La base de datos SatNOGS los describe como picosatélites algo más grandes que un CubeSat 1U \cite{satnogs_xw2e}. Cada transpondedor ocupa una ventana de 20\,kHz en la banda de 145\,MHz con una potencia de salida de 20\,dBm (100\,mW) \cite{kung_xw2}. Algunas de las frecuencias utilizadas quedan fuera del plan de bandas internacional del servicio de aficionados por satélite \cite{amsatuk_xw2}.
+\end{itemize}
+
+\subsubsection{Transpondedores lineales V/U}
+
+\begin{itemize}
+    \item \textbf{RadFxSat-2 / Fox-1E (AO-109):} es un CubeSat 1U ($10 \times 10 \times 10$\,cm, 1,3\,kg) de AMSAT y la Universidad de Vanderbilt, lanzado el 17 de enero de 2021 \cite{wiki_fox1e, arrl_fox1e}. Es el único antecedente relevado de un transpondedor lineal V/U en formato 1U: un transpondedor inversor de 30\,kHz con subida en 145,860--145,890\,MHz y bajada en 435,760--435,790\,MHz \cite{amsat_ao109}. Después del lanzamiento la baliza de telemetría nunca fue recibida y el transpondedor funcionó solo parcialmente, con señales muy débiles \cite{wiki_fox1e, arrl_fox1e}, por lo que AMSAT recomendó usarlo con modos eficientes como CW o FT4 \cite{amsat_ao109}. El satélite reingresó a la atmósfera en abril de 2024 \cite{wiki_fox1e}.
+    \item \textbf{HuskySat-1 (HO-107):} es un CubeSat 3U de la Universidad de Washington, lanzado el 2 de noviembre de 2019, con un transpondedor lineal V/U inversor de 30\,kHz para SSB y CW \cite{arrl_huskysat1}. El transpondedor y la telemetría fueron provistos por AMSAT a partir del diseño de Fox-1E \cite{arrl_huskysat1}.
+    \item \textbf{CAS-9 (Hope-3, XW-3):} es un CubeSat 6U de unos 10\,kg lanzado el 26 de diciembre de 2021 a una órbita heliosincrónica de 770\,km \cite{camsat_cas9}. Lleva un transpondedor lineal V/U inversor de 30\,kHz (subida en 145,870\,MHz y bajada en 435,180\,MHz, frecuencias centrales) con 20\,dBm de potencia de salida \cite{camsat_cas9}. El manual informa un consumo de largo plazo de la plataforma de aproximadamente 15,2\,W \cite{camsat_cas9}, un valor muy superior a la potencia disponible en un 1U, que se reporta entre 1 y 2,5\,W \cite{arnold2012}.
+\end{itemize}
+
+\subsubsection{Transpondedores FM y digitales}
+
+\begin{itemize}
+    \item \textbf{Serie Fox-1 (AO-85, AO-91, AO-92 y Fox-1Cliff):} son CubeSats 1U de AMSAT con un transpondedor FM U/V de un canal, con subidas en torno a 435\,MHz y bajadas en torno a 145,9\,MHz \cite{jordan2015fox1, amsat_fox_guide}. Según la descripción del equipo de diseño, el transmisor de 2\,m entrega entre 400 y 800\,mW a la antena \cite{jordan2015fox1}, y es la mayor potencia de salida documentada entre las misiones 1U relevadas.
+    \item \textbf{LilacSat-2 (CAS-3H):} es un nanosatélite de $20 \times 20 \times 20$\,cm y 11\,kg del Instituto de Tecnología de Harbin, lanzado el 19 de septiembre de 2015 junto con la serie XW-2 \cite{krebs_lilacsat2, amsatuk_xw2}. Su plataforma SDR en banda V/U puede configurarse como repetidor FM (subida en 144,350\,MHz y bajada en torno a 437,2\,MHz) o como \emph{digipeater} APRS \cite{krebs_lilacsat2, kung_xw2}.
+    \item \textbf{GreenCube (IO-117):} es un CubeSat 3U lanzado el 13 de julio de 2022 a una órbita media (MEO) de aproximadamente 5800\,km, cuyo repetidor digital opera en la banda de 70\,cm con modulación GMSK a 1200 baudios \cite{hb9ryz_io117, amsatitalia_io117}. Es un ejemplo de transpondedor digital con bajada en UHF.
+\end{itemize}
+
+\subsubsection{Otros antecedentes de amplificación en UHF}
+
+\begin{itemize}
+    \item \textbf{Transpondedor de PSAT:} la especificación publicada del transpondedor que la Universidad Tecnológica de Brno desarrolló para el satélite PSAT describe una bajada FM en 435,350\,MHz con 27\,dBm (unos 500\,mW), obtenidos con una sola etapa de potencia basada en un MOSFET de RF comercial (Mitsubishi RD02MUS1B) \cite{brno_psat}. Aunque no se trata de un transpondedor lineal, es un antecedente concreto de amplificación de potencia en la banda de 70\,cm para un satélite pequeño.
+    \item \textbf{Transpondedor VHF-UHF de 1\,W para nanosatélites (APMC 2013):} un grupo de la Universidad Técnica de Estambul publicó un transpondedor analógico VHF a UHF para nanosatélites con control digital. El equipo entrega 1\,W (30\,dBm) en la frecuencia de 437,225\,MHz con un ancho de banda de $\pm 35$\,kHz y una sensibilidad de recepción de $-115$\,dBm \cite{yagci2013}. Un microcontrolador mantiene la potencia de salida con una ondulación de $\pm 1{,}5$\,dB, y el circuito ocupa $9 \times 9$\,cm con blindaje metálico, compatible con los buses comerciales de nanosatélites \cite{yagci2013}. Combina banda cruzada V/U, una salida de 1\,W en el segmento de 435--438\,MHz y un formato compatible con una placa de CubeSat. El mismo grupo publicó el diseño de un amplificador de potencia UHF para satélites pequeños centrado en 435,2\,MHz, con 8\,MHz de ancho de banda, una ganancia objetivo de 15 a 20\,dB y polarización en clase A para minimizar la distorsión \cite{duman2013}.
+\end{itemize}
+\subsection{Comparación de las misiones}
+\label{sec:mt_comparacion_misiones}
+
+La Tabla~\ref{tab:misiones} resume las características relevadas. Los valores marcados como n.d.\ no pudieron determinarse a partir de las fuentes consultadas.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{1.6cm} l}
+        \toprule
+        Misión & Formato & Modo & Ancho de banda & Potencia de salida & Fuentes \\
+        \midrule
+        FUNcube-1 (AO-73) & 1U & U/V lineal inversor & 20\,kHz & 300\,mW PEP & \cite{amsat_ao73} \\
+        JY1Sat (JO-97) & 1U & U/V lineal inversor & 20\,kHz & n.d. & \cite{amsatuk_jy1sat} \\
+        XW-2A a XW-2F & algo mayor que 1U & U/V lineal & 20\,kHz & 100\,mW & \cite{satnogs_xw2e, kung_xw2} \\
+        Fox-1E (AO-109) & 1U & V/U lineal inversor & 30\,kHz & n.d. & \cite{amsat_ao109, wiki_fox1e} \\
+        HuskySat-1 (HO-107) & 3U & V/U lineal inversor & 30\,kHz & n.d. & \cite{arrl_huskysat1} \\
+        CAS-9 (XW-3) & 6U & V/U lineal inversor & 30\,kHz & 100\,mW & \cite{camsat_cas9} \\
+        Serie Fox-1 & 1U & U/V FM & un canal & 400 a 800\,mW & \cite{jordan2015fox1} \\
+        LilacSat-2 (CAS-3H) & cubo de 20\,cm & V/U FM y APRS (SDR) & un canal & n.d. & \cite{krebs_lilacsat2} \\
+        GreenCube (IO-117) & 3U & \emph{Digipeater} en 70\,cm & 1200\,Bd & n.d. & \cite{hb9ryz_io117} \\
+        Transpondedor APMC 2013 & placa de $9 \times 9$\,cm & V/U analógico & $\pm 35$\,kHz & 1\,W & \cite{yagci2013} \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Transpondedores de radioaficionado relevados en CubeSat y satélites pequeños (Fuente: Propia, a partir de las fuentes indicadas en la tabla)}
+    \label{tab:misiones}
+\end{table}
+\subsection{Marco de frecuencias}
+\label{sec:mt_frecuencias}
+
+La banda de 435--438\,MHz está atribuida al servicio de aficionados por satélite con carácter secundario, según la nota RR~5.282 del Reglamento de Radiocomunicaciones, y es la banda que la \gl{IARU}{iaru} incluye para este servicio en los planes de las tres regiones \cite{iaru_short_info}. Es además la única atribución de aficionados en sentido espacio-Tierra entre 146\,MHz y 2,4\,GHz, y la IARU ha señalado su congestión por satélites y estaciones espaciales tripuladas \cite{iaru_requirements2010}. Las frecuencias de un satélite de aficionados se coordinan a través del panel de coordinación de frecuencias de la IARU, antes de la notificación ante la \gl{UIT}{uit} por parte de la administración nacional \cite{iaru_short_info}.
+
+En la banda de 2\,m, el segmento de 144--146\,MHz está atribuido en todo el mundo al servicio de aficionados y al de aficionados por satélite con carácter primario, con excepciones indicadas en algunas notas del Reglamento \cite{iaru_2m_coord}. Dentro de esa banda, los planes de la IARU reservan para el servicio por satélite un segmento de 200\,kHz, de 145,800 a 146,000\,MHz \cite{iaru_2m_coord}, y el plan de la Región~2 (las Américas) agregó en 2013 un segundo segmento, de 144,000 a 144,025\,MHz \cite{arrl_r2_bandplan2013}. La Tabla~\ref{tab:segmentos_satelite} resume los segmentos de las dos bandas.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X l}
+        \toprule
+        Banda & Segmento & Uso & Fuente \\
+        \midrule
+        2\,m  & 144--146\,MHz & Aficionados y aficionados por satélite, atribución primaria mundial & \cite{iaru_2m_coord} \\
+        2\,m  & 145,800--146,000\,MHz & Segmento del servicio por satélite en los planes de la IARU & \cite{iaru_2m_coord} \\
+        2\,m  & 144,000--144,025\,MHz & Segmento por satélite agregado en el plan de la Región~2 (2013) & \cite{arrl_r2_bandplan2013} \\
+        70\,cm & 435--438\,MHz & Aficionados por satélite, atribución secundaria (RR~5.282) & \cite{iaru_short_info} \\
+        \bottomrule
+    \end{tabularx}
+    \caption[Segmentos del servicio de aficionados por satélite en 2\,m y 70\,cm.]{Segmentos del servicio de aficionados por satélite en las bandas de 2\,m y 70\,cm (Fuente: Propia, a partir de las fuentes indicadas en la tabla)}
+    \label{tab:segmentos_satelite}
+\end{table}
+
+\section{Contenido espectral a la salida de un mezclador}
+\label{sec:mt_espectro_mezclador}
+
+Un mezclador no ideal no entrega únicamente la frecuencia deseada. Su salida contiene además productos espurios que provienen de la no linealidad del dispositivo, de la fuga de la señal del oscilador local y de las bandas laterales no deseadas \cite{long_mixers}. En una conversión que genera una banda lateral no deseada (imagen), esa señal adicional llega al amplificador junto con la deseada. Cuando coexisten varias señales de distinta frecuencia en un amplificador, estas pueden intermodular entre sí y generar nuevas \gl{espurias}{espuria}, de manera que la exigencia de linealidad del amplificador aumenta \cite{patente_7184724}. A la inversa, si al amplificador llega esencialmente una sola señal, sus requisitos de linealidad se relajan y el consumo de potencia en la amplificación se reduce \cite{patente_7184724}.
