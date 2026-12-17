@@ -15,3 +15,44 @@
 
 \section{Control y señales digitales}
 \label{sec:int_control}
+
+\section{Cambio de la frecuencia de trabajo}
+\label{sec:int_cambio_frecuencia}
+
+Las frecuencias de este trabajo, 145,95\,MHz de subida y 435,72\,MHz de bajada, son una elección de diseño dentro de los segmentos del servicio de aficionados por satélite (Sección~\ref{sec:req_banda}). La asignación definitiva depende de la coordinación de frecuencias de la IARU (Sección~\ref{sec:mt_frecuencias}), por lo que es probable que deba modificarse. Esta sección reúne qué hay que cambiar en ese caso y qué queda igual.
+
+\subsection{Bloques que dependen de la frecuencia}
+
+Con la conversión inversora de la etapa previa, el oscilador local queda en $f_\text{LO} = f_u + f_d$ (ecuación~\eqref{eq:doppler}). Si la subida está entre 145,800 y 146,000\,MHz y la bajada entre 435 y 438\,MHz (Tabla~\ref{tab:segmentos_satelite}), el oscilador local queda siempre entre 580,8 y 584\,MHz, y la frecuencia de cada componente no deseada respecto de la bajada depende solo de $f_u$ (Sección~\ref{sec:redes_bpf_separacion}). Por eso, un cambio de asignación dentro de los segmentos afecta a pocos bloques, que se repasan en el orden en que conviene revisarlos.
+
+\begin{enumerate}
+    \item \textbf{Resonadores SAW.} Fijan la bajada (Sección~\ref{sec:redes_bpf_saw}), por lo que son lo primero que se define. Hay que conseguir resonadores de un puerto en la nueva $f_d$, en cantidades pequeñas y a un costo razonable, y tomar de su hoja de datos $f_0$, su tolerancia, $R_1$, $L_1$ y $C_0$. Con esos valores se recalcula la bobina de compensación $L_p$ con la ecuación~\eqref{eq:saw_comp} y se repite la simulación de los tres resonadores en serie, verificando la pérdida y el ancho de banda de la ventana. Si no existe un resonador comercial cercano a la frecuencia asignada, el filtro de ventana debe resolverse con otra tecnología, y este punto pasa a ser el que más trabajo demanda.
+    \item \textbf{Programación del PLL de la etapa previa.} Con la frecuencia real de los resonadores elegidos y la subida asignada se obtiene $f_\text{LO}$. El ADF4351 de la etapa previa genera el oscilador local dividiendo por 4 la frecuencia de su VCO, que queda entre 2323 y 2336\,MHz, dentro de su rango de funcionamiento \cite{adi_adf4351}; el divisor de salida no cambia. La parte entera y la fraccional del cociente entre la frecuencia del VCO y la de comparación, de 10\,MHz, dan INT, FRAC y MOD \cite{adi_adf4351}. Si $f_\text{LO}$ es múltiplo de 2,5\,MHz, el PLL puede trabajar en modo entero, sin espurias fraccionales; con la subida entre 145,800 y 146,000\,MHz eso solo ocurre en 582,5\,MHz, para bajadas entre 436,5 y 436,7\,MHz (cálculo propio). En modo fraccional, MOD debe elegirse de modo que la separación de las espurias, que depende de MOD (Sección~\ref{sec:req_banda}), sea bastante mayor que el ancho de la ventana, y que el error de frecuencia que deja el redondeo de FRAC sea pequeño frente a ella. Un MOD chico aleja las espurias, pero hace más grueso el paso de sintonía, de 2,5\,MHz dividido por MOD. Si ningún MOD cumple ambas condiciones, puede cambiarse la frecuencia de comparación con el divisor de referencia del ADF4351 \cite{adi_adf4351}. La programación elegida se verifica simulando las espurias y el ruido de fase en ADIsimPLL \cite{adi_adisimpll}.
+    \item \textbf{Filtro pasabajos de salida de la etapa previa.} Su frecuencia de corte, de unos 450\,MHz, queda cerca del segmento de bajada (Sección~\ref{sec:req_banda}). Hay que verificar su pérdida y su adaptación en la nueva $f_d$, en especial si la bajada se acerca a 438\,MHz, y actualizar el nivel de la señal a la salida del mezclador (Tabla~\ref{tab:espectro_interfaz}).
+    \item \textbf{Rechazo de las espurias.} Con la nueva $f_u$ se recalculan las frecuencias de la fuga del oscilador local, de la fuga de la subida y de la banda lateral superior, y se verifica con la ecuación~\eqref{eq:rechazo_bpf} que el filtro de entrada siga cumpliendo la Tabla~\ref{tab:rechazo_requerido}. Como la separación respecto de la bajada cambia a lo sumo unos 2\,MHz, no se esperan diferencias apreciables (cálculo propio).
+\end{enumerate}
+
+\subsection{Bloques que no cambian}
+
+El preselector LC tiene 20\,MHz de ancho de banda centrado en 435,72\,MHz (Tabla~\ref{tab:lc_preselector}) y cubre todo el segmento de 435--438\,MHz, por lo que no necesita rediseñarse. La amplificación, la toma de muestra, el atenuador digital y el detector son de banda ancha, y las redes de adaptación y el filtro pasabajos de salida se diseñan para todo el segmento (Secciones~\ref{sec:redes_adaptacion} y~\ref{sec:redes_lpf}). La etapa receptora de VHF de la etapa previa cubre de 144 a 148\,MHz \cite{campos_pi} y tampoco se modifica. La Tabla~\ref{tab:cambio_frecuencia} resume lo anterior.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{l c >{\raggedright\arraybackslash}X}
+        \toprule
+        Bloque & ¿Cambia? & Qué hacer \\
+        \midrule
+        Resonadores SAW & Sí & Elegir resonadores en la nueva $f_d$, recalcular $L_p$ y simular la ventana (Sección~\ref{sec:redes_bpf_saw}) \\
+        PLL de la etapa previa & Sí & Calcular INT, FRAC y MOD, verificar espurias y ruido de fase, y reprogramarlo por software \\
+        Pasabajos de salida de la etapa previa & Verificar & Pérdida y adaptación en la nueva $f_d$ \\
+        Rechazo de espurias del filtro de entrada & Verificar & Recalcular con la nueva $f_u$ (Tabla~\ref{tab:rechazo_requerido}) \\
+        Preselector LC & No & Cubre todo el segmento de 435--438\,MHz \\
+        Amplificación, detector y atenuador & No & Componentes de banda ancha \\
+        Redes de adaptación y pasabajos de salida & No & Diseñados para todo el segmento \\
+        Receptor de VHF de la etapa previa & No & Cubre de 144 a 148\,MHz \\
+        \bottomrule
+    \end{tabularx}
+    \caption[Bloques afectados por un cambio de la frecuencia de trabajo.]{Bloques afectados por un cambio de la frecuencia de trabajo dentro de los segmentos del servicio de aficionados por satélite (Fuente: Propia)}
+    \label{tab:cambio_frecuencia}
+\end{table}
