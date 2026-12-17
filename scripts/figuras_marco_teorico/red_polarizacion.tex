@@ -1,0 +1,24 @@
+% Figura del Marco Teórico: red_polarizacion
+
+\documentclass[11pt,border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage[american]{circuitikz}
+\begin{document}
+\ctikzset{inductors/scale=0.8, capacitors/scale=0.8}
+\begin{tikzpicture}[font=\small]
+  \draw (0,0) node[nigfete, anchor=D] (Q) {};
+  \draw (Q.S) node[ground]{};
+  \draw (Q.G) -- ++(-0.6,0) node[ocirc]{} node[left, align=right]{Entrada de RF\\y polarización de compuerta};
+  \draw (Q.D) node[circ]{} coordinate (D);
+  \draw (D) to[cute inductor, l_=$L_\text{RFC}$] ++(0,3.0) node[circ]{} coordinate (A);
+  \draw (A) to[R, l_=$R_\text{pol}$] ++(0,1.8) node[ocirc]{} node[above]{$V_{DD}$};
+  \draw (A) -- ++(1.4,0) coordinate (c1) -- ++(1.4,0) coordinate (c2) -- ++(1.4,0) coordinate (c3);
+  \draw (c1) node[circ]{} to[C, l=$C_{D1}$] ++(0,-1.3) node[ground]{};
+  \draw (c2) node[circ]{} to[C, l=$C_{D2}$] ++(0,-1.3) node[ground]{};
+  \draw (c3) to[C, l=$C_{D3}$] ++(0,-1.3) node[ground]{};
+  \draw (D) to[C, l_=$C_B$] ++(3.2,0) node[ocirc]{} node[right, align=left]{Salida de RF\\(a la red de adaptación)};
+\end{tikzpicture}
+\end{document}

@@ -1,11 +1,8 @@
-% =============================================================================
-% Capítulo 3: Transpondedores de radioaficionado en CubeSat
-% Origen: PS Monja, Secciones 2, 3 (parte) y 4.
-% =============================================================================
+
 \chapter{Transpondedores de radioaficionado en CubeSat}
 \label{cap:mt_transpondedores}
 
-Este capítulo reúne el estado del arte de los transpondedores de radioaficionado en CubeSat. La Sección~\ref{sec:mt_transpondedores} describe los tipos de transpondedor, el corrimiento Doppler, la pérdida de propagación, las misiones relevadas y el marco de frecuencias del servicio de aficionados por satélite. La Sección~\ref{sec:mt_espectro_mezclador} describe el contenido espectral que entrega el mezclador que realiza la traslación de frecuencia. La teoría de los amplificadores de potencia de RF se trata en el Capítulo~\ref{cap:mt_amplificadores}.
+Este capítulo reúne el estado del arte de los transpondedores de radioaficionado en CubeSat. Explica cómo un transpondedor traslada una ventana de frecuencias de la subida a la bajada, qué efectos introducen sobre la señal el movimiento del satélite y la distancia del enlace, y qué contenido espectral aparece en esa traslación. Completa el panorama con las misiones de este tipo que volaron o están en desarrollo y con el marco de frecuencias en el que opera el servicio de aficionados por satélite.
 
 \section{Estado del arte de transpondedores de radioaficionado en CubeSat}
 \label{sec:mt_transpondedores}
@@ -75,9 +72,9 @@ donde:
 
 El corrimiento $\beta\,f_t$ es proporcional a la frecuencia: con la misma velocidad radial, una señal en 435\,MHz se corre unas tres veces más que una en 145\,MHz.
 
-\paragraph{El corrimiento durante una pasada.} En una órbita baja, la velocidad radial cambia durante cada pasada. Es positiva mientras el satélite se acerca, se anula en el punto de máxima aproximación y se vuelve negativa cuando se aleja, de modo que la frecuencia recibida baja continuamente a lo largo de la pasada. La Figura~\ref{fig:doppler_pasada} lo muestra para una órbita circular de 500\,km que pasa por el cenit de la estación, sin considerar la rotación terrestre. La pasada dura unos 11,5\,min y la velocidad radial llega a unos 7,1\,km/s cerca del horizonte, con lo que el corrimiento alcanza $\pm 3{,}4$\,kHz en 145,9\,MHz y $\pm 10{,}3$\,kHz en 435,8\,MHz (cálculo propio). Son valores del orden de los que informan los operadores de satélites de aficionados en órbita baja: unos $\pm 3{,}3$\,kHz en VHF y $\pm 10$\,kHz en UHF \cite{belter_amsatbb_doppler}.
+En una órbita baja, la velocidad radial cambia durante cada pasada. Es positiva mientras el satélite se acerca, se anula en el punto de máxima aproximación y se vuelve negativa cuando se aleja, de modo que la frecuencia recibida baja continuamente a lo largo de la pasada. 
 
-\paragraph{Los dos corrimientos de un transpondedor.} En un transpondedor intervienen dos corrimientos: el del enlace ascendente y el del descendente. Para una estación que escucha su propia señal a través del satélite, los dos enlaces tienen la misma geometría y, por lo tanto, el mismo $\beta$. Si la estación transmite en $f_u$ y la bajada nominal es $f_d$, la frecuencia que recibe se obtiene en tres pasos:
+En un transpondedor intervienen dos corrimientos: el del enlace ascendente y el del descendente. Para una estación que escucha su propia señal a través del satélite, los dos enlaces tienen la misma geometría y, por lo tanto, el mismo $\beta$. Si la estación transmite en $f_u$ y la bajada nominal es $f_d$, la frecuencia que recibe se obtiene en tres pasos:
 \begin{enumerate}
     \item El satélite recibe la subida corrida: $f_u\,(1 + \beta)$.
     \item El transpondedor la traslada:
@@ -88,7 +85,7 @@ El corrimiento $\beta\,f_t$ es proporcional a la frecuencia: con la misma veloci
     \item La bajada vuelve a correrse en el camino de regreso: la estación recibe la salida multiplicada por $(1 + \beta)$.
 \end{enumerate}
 
-Despreciando los términos en $\beta^2$, resulta (cálculo propio)
+Despreciando los términos en $\beta^2$, resulta
 \begin{equation}
     \begin{cases}
         f_{rx} \approx f_d + \beta\,(f_d + f_u) & \text{(no inversor)},\\
@@ -99,16 +96,7 @@ Despreciando los términos en $\beta^2$, resulta (cálculo propio)
 
 En el transpondedor no inversor el corrimiento de la subida sale con el mismo signo que el de la bajada, y los dos se suman. En el inversor la inversión le cambia el signo, de modo que se opone al de la bajada y lo compensa en parte: es una de las características propias de los transpondedores lineales inversores \cite{ncvec_e2a}. La compensación no es total, porque cada corrimiento es proporcional a su propia frecuencia y las dos frecuencias son distintas.
 
-Para el par de la Figura~\ref{fig:doppler_pasada}, con subida en 145,9\,MHz y bajada en 435,8\,MHz, el corrimiento máximo es de $\pm 13{,}7$\,kHz sin inversión y de $\pm 6{,}8$\,kHz con inversión, es decir, un recorrido total de 27,4\,kHz frente a 13,7\,kHz a lo largo de la pasada (cálculo propio). Los operadores informan valores similares, de 26,6\,kHz y 13,4\,kHz \cite{belter_amsatbb_doppler}. Como el resultado depende solo de $|f_d - f_u|$, el mismo par de frecuencias usado en el sentido contrario (modo U/V) da el mismo corrimiento (cálculo propio).
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.85\textwidth]{marco_teorico/doppler_pasada.pdf}
-    \caption[Corrimiento Doppler durante una pasada cenital en órbita baja.]{Corrimiento Doppler que recibe una estación durante una pasada cenital, para una órbita circular de 500\,km, una subida en 145,9\,MHz y una bajada en 435,8\,MHz, sin rotación terrestre. La curva gris corresponde a una señal generada a bordo, como una baliza (cálculo propio con las ecuaciones~\eqref{eq:doppler_simple} y \eqref{eq:doppler}) (Fuente: Propia)}
-    \label{fig:doppler_pasada}
-\end{figure}
-
-\paragraph{Quién corrige el corrimiento.} El transpondedor lineal traslada la ventana sin corregir el Doppler. Son las estaciones terrenas las que reajustan sus frecuencias durante la pasada para seguir escuchándose; con un transpondedor inversor el recorrido que deben cubrir es menor, y el ajuste puede automatizarse con una computadora \cite{belter_amsatbb_doppler}.
+Son las estaciones terrenas las que reajustan sus frecuencias durante la pasada para seguir escuchándose; con un transpondedor inversor el recorrido que deben cubrir es menor, y el ajuste puede automatizarse con una computadora \cite{belter_amsatbb_doppler}.
 
 \subsubsection{Ejemplo de arquitectura: FUNcube}
 

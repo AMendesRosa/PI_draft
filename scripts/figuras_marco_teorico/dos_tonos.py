@@ -1,13 +1,7 @@
-"""
-Espectro ilustrativo del ensayo de dos tonos.
+# Genera dos_tonos.pdf: espectro ilustrativo de un ensayo de dos tonos, con los
+# productos de intermodulación de tercer orden calculados para un OIP3 15 dB por
+# encima de la potencia de salida por tono.
 
-Dos tonos de igual amplitud en f1 y f2, separados df, y los productos de
-intermodulación de tercer orden en 2f1 - f2 y 2f2 - f1. El nivel de los
-productos se calcula con la ecuación eq:imd3 para un OIP3 15 dB por encima
-de la potencia de salida por tono: IMD3 = -2 (OIP3 - Pout) = -30 dBc.
-
-Salida: Figuras/marco_teorico/dos_tonos.pdf
-"""
 import os
 import matplotlib
 matplotlib.use("Agg")

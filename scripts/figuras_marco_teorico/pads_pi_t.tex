@@ -1,0 +1,23 @@
+% Figura del Marco Teórico: pads_pi_t
+
+\documentclass[11pt,border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage[american]{circuitikz}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+  % Pi
+  \draw (0,2) node[ocirc]{} -- (0.8,2) node[circ]{} to[R, l=$R_b$] (3.2,2) node[circ]{} -- (4,2) node[ocirc]{};
+  \draw (0.8,2) to[R, l_=$R_a$] (0.8,0) node[ground]{};
+  \draw (3.2,2) to[R, l=$R_a$] (3.2,0) node[ground]{};
+  \node at (2,-0.9) {(a) Atenuador en $\pi$};
+  % T
+  \begin{scope}[xshift=6cm]
+    \draw (0,2) node[ocirc]{} to[R, l=$R_a$] (2,2) node[circ]{} to[R, l=$R_a$] (4,2) node[ocirc]{};
+    \draw (2,2) to[R, l=$R_b$] (2,0) node[ground]{};
+    \node at (2,-0.9) {(b) Atenuador en T};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

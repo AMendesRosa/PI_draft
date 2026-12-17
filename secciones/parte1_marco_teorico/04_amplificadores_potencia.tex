@@ -1,11 +1,8 @@
-% =============================================================================
-% Capítulo 4: Amplificadores de potencia de RF
-% Origen: PS Monja, Secciones 5 y 6.
-% =============================================================================
+
 \chapter{Amplificadores de potencia de RF}
 \label{cap:mt_amplificadores}
 
-Este capítulo presenta la teoría de los amplificadores de potencia de RF en UHF. La Sección~\ref{sec:mt_clases} trata las clases de operación y su eficiencia, y la Sección~\ref{sec:mt_gran_senal}, el comportamiento a gran señal: compresión, intermodulación y armónicos. La Sección~\ref{sec:mt_deteccion} presenta los detectores de potencia y el control automático de nivel, y la Sección~\ref{sec:mt_transistores} compara las tecnologías de transistores de potencia disponibles para la banda.
+Este capítulo reúne la teoría de los amplificadores de potencia de RF en UHF. Explica cómo se relacionan la clase de operación, la eficiencia y la linealidad, qué limita la potencia que un amplificador puede entregar sin distorsionar la señal, y cómo se mide y se controla esa potencia. Cierra con una comparación de las tecnologías de transistores disponibles para amplificar en la banda.
 
 \section{Clases de operación de amplificadores de potencia de RF}
 \label{sec:mt_clases}
@@ -196,6 +193,76 @@ Por último, en un amplificador de potencia la no linealidad no se limita a la c
 \label{sec:mt_armonicos}
 
 La no linealidad también genera \gl{armónicos}{armonico} de la señal en $2f_0$, $3f_0$, etc. A diferencia de los productos de tercer orden, quedan lejos de la banda útil para un transponder. Por ejemplo, para una bajada en 435\,MHz, el segundo y el tercer armónico caen en torno a 870\,MHz y 1305\,MHz, aunque éstos armónicos pueden atenuarse fácilmente con un filtro pasabajos o pasabanda, tal que el compromiso con la linealidad se concentra en la intermodulación dentro de la ventana del transpondedor.
+
+
+\section{Polarización en continua, inyectores de RF y estabilidad}
+\label{sec:mt_polarizacion}
+\subsection{Rol de la polarización}
+\label{sec:mt_polarizacion_rol}
+
+El punto de polarización determina el ángulo de conducción y, con él, la clase de operación del amplificador y el compromiso entre linealidad, eficiencia y potencia de salida (Sección~\ref{sec:mt_clases}) \cite{cripps2006}.
+
+Dentro de la clase AB, el punto exacto de polarización tiene un efecto directo sobre la intermodulación. Polarizar más cerca de la clase B reduce los productos de orden bajo pero aumenta los de orden superior, y existe un punto de polarización en el que los productos de tercer y quinto orden se igualan, que permite mejorar entre 2 y 5\,dB las lecturas de intermodulación de orden bajo \cite{granberg_eb38}. Las etapas excitadoras, en cambio, pueden polarizarse en clase A, porque su eficiencia tiene menos peso en el consumo total \cite{granberg_eb38}. El costo de la linealidad es la corriente de reposo, que se consume aun sin señal. 
+
+\subsection{Estructura de la red de polarización}
+\label{sec:mt_polarizacion_red}
+
+La polarización puede inyectarse mediante inductores de choque de RF y capacitores de bloqueo de continua, o a través de los propios elementos de la red de adaptación, por ejemplo un inductor en paralelo conectado al dispositivo cuyo extremo a masa se desacopla con un capacitor \cite{long_bias}. Cuando es posible, se prefiere la segunda opción \cite{long_bias}. Una alternativa es una línea de alta impedancia de un cuarto de longitud de onda, que transforma el cortocircuito del desacople en un circuito abierto a la frecuencia de operación y cortocircuita los armónicos pares \cite{long_bias}.
+
+Los requisitos generales de una red de polarización, formulados para amplificadores MMIC pero aplicables en lo esencial a cualquier etapa, son \cite{rfe_bias_mmic}:
+
+\begin{itemize}
+    \item presentar baja impedancia en continua y alta impedancia a la frecuencia de RF (idealmente un circuito abierto);
+    \item desacoplar con varios capacitores de distinto valor en paralelo (por ejemplo, de 1\,pF a 100\,nF) para obtener un filtrado de banda ancha;
+    \item agregar una resistencia en serie de 5 a 50\,$\Omega$ en la alimentación para suprimir oscilaciones de baja frecuencia;
+    \item ubicar el primer capacitor de desacople lo más cerca posible del terminal de alimentación del dispositivo.
+\end{itemize}
+
+La Figura~\ref{fig:red_polarizacion} muestra una red de polarización típica del lado del drenador, con los elementos de la lista anterior: la resistencia en serie $R_\text{pol}$, los capacitores de desacople de distinto valor $C_{D1}$ a $C_{D3}$, el inductor de choque $L_\text{RFC}$ y el capacitor de bloqueo de continua $C_B$ hacia la red de adaptación.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics{marco_teorico/red_polarizacion.pdf}
+    \caption[Red de polarización típica del drenador.]{Red de polarización típica del drenador de un transistor de RF: la continua entra por $R_\text{pol}$ y el choque $L_\text{RFC}$, los capacitores $C_{D1}$ a $C_{D3}$ desacoplan la alimentación en una banda ancha y $C_B$ bloquea la continua hacia la red de adaptación (Fuente: Propia, a partir de \cite{rfe_bias_mmic, long_bias})}
+    \label{fig:red_polarizacion}
+\end{figure}
+
+
+Los capacitores de desacople de alta frecuencia se recomienda que sean cerámicos de chip con muy baja inductancia serie, y esa inductancia forma parte de la red de adaptación; los capacitores de tantalio o electrolíticos solo sirven para el desacople de baja frecuencia \cite{long_bias}.
+
+Un modo de falla frecuente es una resonancia de alto $Q$ entre la inductancia del choque y la capacidad de desacople, capaz de producir oscilación en una frecuencia específica \cite{rfe_bias_mmic}. Los inductores de choque tienen siempre resonancias propias, por lo que deben modelarse con un circuito equivalente completo \cite{long_bias}, y se recomienda simular la impedancia de toda la red de polarización (choque, capacitores y pistas) en función de la frecuencia, agregando amortiguamiento resistivo en las resonancias \cite{rfe_bias_mmic}. Si la polarización es activa, por ejemplo con un lazo que estabiliza la corriente de reposo, ese lazo es en sí mismo un sistema realimentado que debe tener margen de fase suficiente \cite{long_bias}.
+
+\subsubsection{Tensión de drenador y desadaptación}
+
+En operación clase AB la tensión de pico en el drenador es aproximadamente el doble de la tensión de alimentación, y con una carga desadaptada puede llegar a tres o cuatro veces ese valor \cite{rfe_breakdown}. La tensión de alimentación elegida debe dejar margen respecto de la tensión de ruptura del dispositivo, en especial para los casos donde la impedancia de carga no está garantizada en todas las condiciones (por ejemplo, antena del satélite).
+
+\subsection{Estabilidad del amplificador}
+\label{sec:mt_estabilidad}
+
+El análisis de estabilidad es el primer paso del diseño de cualquier amplificador: antes de ocuparse de la ganancia o la potencia, debe asegurarse que no oscile \cite{rfe_stability}.
+
+\subsubsection{Criterios de estabilidad}
+
+A partir de los parámetros S del transistor a un punto de polarización y una frecuencia dados, el factor de Rollett es \cite{rfe_stability}
+\begin{equation}
+    K = \frac{1 - |S_{11}|^2 - |S_{22}|^2 + |\Delta|^2}{2\,|S_{12}|\,|S_{21}|}, \qquad \Delta = S_{11}S_{22} - S_{12}S_{21}.
+    \label{eq:rollett}
+\end{equation}
+La estabilidad incondicional requiere $K > 1$ y $|\Delta| < 1$ simultáneamente \cite{rfe_stability, gonzalez1996}. Alternativamente, el parámetro $\mu$ de Edwards y Sinsky resume la condición en una sola desigualdad ($\mu > 1$), y un valor mayor indica más margen de estabilidad \cite{rfe_stability, rfe_aux_stability}. Si el amplificador es solo condicionalmente estable, los círculos de estabilidad dibujados sobre la Carta de Smith separan las impedancias de fuente y de carga estables de las inestables, y las redes de adaptación deben mantenerse en la región estable en toda la banda \cite{rfe_aux_stability}.
+
+\subsubsection{Estabilidad en todo el espectro}
+
+Un amplificador estable en su frecuencia de diseño puede oscilar en otras frecuencias: la ganancia del transistor es mayor a baja frecuencia, y los parásitos del encapsulado pueden crear caminos de realimentación \cite{rfe_stability}. Por eso la estabilidad debe analizarse desde continua hasta frecuencias bastante superiores a la de operación \cite{rfe_stability}. Si la red de polarización o la de adaptación presentan a baja frecuencia una impedancia reactiva que cae en la región inestable, el amplificador oscila en esa frecuencia \cite{rfe_aux_stability}.
+
+\subsubsection{Técnicas de estabilización}
+
+Las técnicas habituales son la carga resistiva (resistencia en paralelo en la entrada o en serie en la salida), la realimentación serie mediante degeneración de fuente, que además mejora la linealidad, la neutralización, que solo funciona en una banda angosta, y las redes RC que cargan al amplificador únicamente a baja frecuencia \cite{rfe_stability}. A ellas se suman el desacople de la polarización en todas las frecuencias en las que el transistor tiene ganancia, con desacople independiente para cada etapa en amplificadores de varias etapas, y el aislamiento físico entre etapas \cite{rfe_oscillation} (Sección~\ref{sec:mt_aislacion}). Toda resistencia agregada con fines de estabilidad reduce la ganancia o la eficiencia \cite{rfe_stability}.
+
+\subsection{Detección de oscilaciones en el laboratorio}
+\label{sec:mt_oscilaciones}
+
+Una oscilación se identifica con el analizador de espectro, y su frecuencia orienta la búsqueda de la causa \cite{rfe_oscillation}. Si coincide con una resonancia conocida, como la de la red de polarización, el origen es probablemente ese; una oscilación de baja frecuencia suele deberse a realimentación a través de las líneas de alimentación mal desacopladas o a una oscilación paramétrica, y una alejada de la frecuencia de diseño suele deberse a la ganancia fuera de banda del transistor \cite{rfe_oscillation}.
+
 
 \section{Detección de potencia y control automático de nivel}
 \label{sec:mt_deteccion}

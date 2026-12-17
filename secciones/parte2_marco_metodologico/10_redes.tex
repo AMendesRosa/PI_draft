@@ -1,7 +1,4 @@
-% =============================================================================
-% Capítulo 10: Diseño de las redes de polarización, adaptación y filtrado
-% Objetivo específico 5 de la SAT. Contenido inicial: PS Monja (Secciones 8.1, 8.4, 8.5 y 8.6) y síntesis.
-% =============================================================================
+
 \chapter{Diseño de las redes de polarización, adaptación y filtrado}
 \label{cap:redes}
 
@@ -28,7 +25,7 @@ Un aspecto que ninguno de los dos filtros puede resolver son los productos de in
 \subsection{Separación entre la señal y las espurias}
 \label{sec:redes_bpf_separacion}
 
-La selectividad que necesita el filtro de entrada depende del plan de frecuencias de la etapa previa. Esa etapa realiza una única conversión de la subida $f_u$ a la bajada $f_d$ con el oscilador local por encima de la señal ($f_\text{LO} = f_d + f_u$, conversión inversora, ecuación~\eqref{eq:doppler}): con $f_u = 146$\,MHz y $f_\text{LO} = 580$\,MHz, la bajada queda en 434\,MHz y la banda lateral superior en 726\,MHz \cite{campos_pi}. Con el oscilador local en 582,5\,MHz propuesto en la Sección~\ref{sec:req_banda}, esas frecuencias pasan a 436,5\,MHz y 728,5\,MHz. En la entrada de la cadena aparecen además la fuga del oscilador local y la de la señal de subida (Tabla~\ref{tab:espectro_interfaz}). La componente no deseada más cercana es la fuga del oscilador local, separada de la bajada por $f_u$, unos 146\,MHz, es decir, un 33\,\% de la frecuencia de operación; la fuga de la subida y la banda lateral superior están separadas por unos 290\,MHz.
+La selectividad que necesita el filtro de entrada depende del plan de frecuencias de la etapa previa. Esa etapa realiza una única conversión de la subida $f_u$ a la bajada $f_d$ con el oscilador local por encima de la señal ($f_\text{LO} = f_d + f_u$, conversión inversora, ecuación~\eqref{eq:doppler}): con $f_u = 146$\,MHz y $f_\text{LO} = 580$\,MHz, la bajada queda en 434\,MHz y la banda lateral superior en 726\,MHz \cite{campos_pi}. Con el plan de frecuencias adoptado para los resonadores SAW (Sección~\ref{sec:redes_bpf_saw}), con la subida en 145,95\,MHz y el oscilador local en 581,67\,MHz, la bajada pasa a 435,72\,MHz y la banda lateral superior a 727,62\,MHz. En la entrada de la cadena aparecen además la fuga del oscilador local y la de la señal de subida (Tabla~\ref{tab:espectro_interfaz}). La componente no deseada más cercana es la fuga del oscilador local, separada de la bajada por $f_u$, unos 146\,MHz, es decir, un 33\,\% de la frecuencia de operación; la fuga de la subida y la banda lateral superior están separadas por unos 290\,MHz.
 
 \subsubsection{Rechazo requerido}
 
@@ -56,7 +53,7 @@ donde $M$ es un margen de diseño (cálculo propio a partir de \cite{uit_rr_ap3}
 
 \subsubsection{Rechazo de un filtro Chebyshev}
 
-Para un filtro pasabanda Chebyshev de 0,1\,dB de ondulación, la Tabla~\ref{tab:rechazo_bpf} muestra la atenuación en las tres frecuencias, obtenida con la ecuación~\eqref{eq:chebyshev} y la transformación pasabajos-pasabanda \cite{pozar2011}. Incluso un filtro de tercer orden con 20\,MHz de ancho de banda ofrece 62\,dB de rechazo en la frecuencia del oscilador local, 17\,dB más de lo requerido. Los valores son los mismos, redondeados al decibel, con el filtro centrado en 434\,MHz o en 436,5\,MHz.
+Para un filtro pasabanda Chebyshev de 0,1\,dB de ondulación, la Tabla~\ref{tab:rechazo_bpf} muestra la atenuación en las tres frecuencias, obtenida con la ecuación~\eqref{eq:chebyshev} y la transformación pasabajos-pasabanda \cite{pozar2011}. Incluso un filtro de tercer orden con 20\,MHz de ancho de banda ofrece 62\,dB de rechazo en la frecuencia del oscilador local, 17\,dB más de lo requerido. Los valores son prácticamente los mismos con el filtro centrado en 434\,MHz o en 435,72\,MHz.
 
 \begin{table}[htbp]
     \centering
@@ -96,7 +93,141 @@ La Tabla~\ref{tab:perdida_bpf} aplica esta expresión a un prototipo Chebyshev d
     \label{tab:perdida_bpf}
 \end{table}
 
-La tabla muestra que un filtro que se ajuste a los 3\,MHz del segmento de aficionados por satélite es inviable con resonadores de elementos concentrados de $Q_u$ moderado, y exige resonadores de $Q_u$ de varios cientos. En cambio, con un ancho de banda de 10 a 20\,MHz, que según la Tabla~\ref{tab:rechazo_bpf} igualmente rechaza el oscilador local, las pérdidas se vuelven aceptables con tecnologías de mayor $Q_u$. El criterio de diseño es, por lo tanto, usar el ancho de banda más amplio compatible con el rechazo de las espurias reales del mezclador.
+La tabla muestra que un filtro que se ajuste a los 3\,MHz del segmento de aficionados por satélite es inviable con resonadores de elementos concentrados de $Q_u$ moderado, y exige resonadores de $Q_u$ de varios cientos. En cambio, con un ancho de banda de 10 a 20\,MHz, que según la Tabla~\ref{tab:rechazo_bpf} igualmente rechaza el oscilador local, las pérdidas se vuelven aceptables con tecnologías de mayor $Q_u$. El criterio de diseño para el rechazo de las espurias es, por lo tanto, usar el ancho de banda más amplio compatible con el rechazo de las espurias reales del mezclador. El ancho de banda de ruido, en cambio, exige un filtro mucho más angosto, que se resuelve con resonadores SAW en la sección siguiente.
+
+\subsection{Filtro de la ventana con resonadores SAW}
+\label{sec:redes_bpf_saw}
+
+El filtro pasabanda de 10 a 20\,MHz rechaza las espurias de la etapa previa, pero no limita el ruido: como se vio en la Sección~\ref{sec:req_ruido}, con ese ancho de banda de ruido la potencia de ruido a la salida supera la potencia nominal. Para que la cadena retransmita solo la ventana del transpondedor hace falta un filtro con un ancho de banda del orden de 100\,kHz en 435\,MHz, es decir, $\Delta \approx 2{,}3 \times 10^{-4}$. Con elementos concentrados eso no es realizable (Tabla~\ref{tab:perdida_bpf}). La solución adoptada reemplaza los resonadores LC por resonadores de cuarzo de onda acústica superficial (SAW), cuyo factor de calidad sin carga es dos órdenes de magnitud mayor. El ancho de banda de 100\,kHz es orientativo, según lo acordado con los docentes del proyecto, porque la ventana definitiva depende de la coordinación de frecuencias de la IARU.
+
+\subsubsection{Modelo del resonador}
+
+Se utilizan resonadores SAW de un puerto como los que se emplean en los controles remotos de UHF. El HDR435.7M tiene una frecuencia central de 435,700\,MHz con una tolerancia de $\pm 75$\,kHz, un coeficiente de temperatura de 0,032\,ppm/°C$^2$ con temperatura de inversión entre 10 y 40\,°C, y una potencia máxima admisible de 0\,dBm \cite{shoulder_hdr4357}. Eléctricamente, cerca de su resonancia se representa con el modelo de Butterworth-Van Dyke: una rama serie $R_1$, $L_1$, $C_1$, que representa la resonancia mecánica del cuarzo, en paralelo con la capacidad estática $C_0$ de los electrodos. Para la familia HDR, $L_1 = 86$\,$\mu$H, $R_1$ va de 10 a 26\,$\Omega$ y $C_0$ de 1,7 a 2,3\,pF \cite{shoulder_hdr_smd6}. En las simulaciones se tomó $R_1 = 18$\,$\Omega$, $C_0 = 2$\,pF y $C_1 = 1{,}5514$\,fF, valor elegido para que la frecuencia de resonancia serie
+\begin{equation}
+    f_0 = \frac{1}{2\pi\sqrt{L_1 C_1}}
+    \label{eq:saw_f0}
+\end{equation}
+quede en 435,72\,MHz. El factor de calidad sin carga del resonador es
+\begin{equation}
+    Q_u = \frac{\omega_0 L_1}{R_1},
+    \label{eq:saw_qu}
+\end{equation}
+que con estos valores resulta de unos 13\,000 (cálculo propio), frente a los 50 a 1000 de la Tabla~\ref{tab:perdida_bpf}.
+
+\subsubsection{Compensación de la capacidad estática}
+
+A 435\,MHz, la capacidad $C_0$ presenta una reactancia de unos 180\,$\Omega$, del mismo orden que la impedancia del sistema. La señal se acopla a través de $C_0$ y no solo por la rama del cuarzo, de modo que el resonador deja pasar una banda ancha y presenta, además, una antirresonancia por encima de $f_0$ (cálculo propio). Para anularla se conecta en paralelo con cada resonador una bobina $L_p$ que resuene con $C_0$ en las cercanías de $f_0$:
+\begin{equation}
+    f_p = \frac{1}{2\pi\sqrt{L_p C_0}} \approx f_0 .
+    \label{eq:saw_comp}
+\end{equation}
+Con $L_p = 68$\,nH y $C_0 = 2$\,pF, $f_p \approx 432$\,MHz (cálculo propio). El circuito $L_p C_0$ se comporta como un circuito abierto cerca de $f_0$, y la señal circula únicamente por la rama del cuarzo. Las pérdidas de la bobina se modelan con una resistencia serie $R_p = \omega_0 L_p / Q$, que para un $Q$ de 60, típico de una bobina de chip en UHF, vale 3,1\,$\Omega$. La compensación no es crítica: con $C_0$ entre 1,7 y 2,3\,pF la respuesta en la ventana prácticamente no cambia (cálculo propio). Su contrapartida es que, lejos de $f_0$, $L_p$ a baja frecuencia y $C_0$ a alta frecuencia vuelven a dejar pasar la señal, por lo que el resonador compensado necesita un filtro adicional para el rechazo de banda ancha.
+
+\subsubsection{Resonadores en serie}
+
+Los resonadores se conectan en serie entre la fuente y la carga, de $Z_0 = 50$\,$\Omega$ cada una. Como las impedancias en serie se suman, $N$ resonadores iguales equivalen, cerca de $f_0$, a un único resonador con $N L_1$ y $N R_1$. Su factor de calidad cargado, su ancho de banda a $-3$\,dB y su pérdida de inserción son (cálculo propio a partir del modelo anterior)
+\begin{equation}
+    Q_{L,N} = \frac{N \omega_0 L_1}{N R_1 + 2 Z_0}, \qquad
+    BW_N = \frac{f_0}{Q_{L,N}}, \qquad
+    IL_N = 20\log_{10}\!\left(1 + \frac{N R_1}{2 Z_0}\right)\ \text{dB}.
+    \label{eq:saw_serie}
+\end{equation}
+Al agregar resonadores aumentan la inductancia y el $Q$ cargado, y el ancho de banda disminuye, a costa de una pérdida mayor. La respuesta conserva la forma de un único polo,
+\begin{equation}
+    \frac{|S_{21}(f)|^2}{|S_{21}(f_0)|^2} \approx \frac{1}{1 + \left(2 Q_{L,N} \dfrac{f - f_0}{f_0}\right)^2},
+    \label{eq:saw_resp}
+\end{equation}
+cuyo ancho de banda equivalente de ruido es $B_n = (\pi/2)\, BW_N$ (cálculo propio). La Tabla~\ref{tab:saw_serie} aplica estas expresiones y las compara con la simulación del circuito completo en uSimmics (Figura~\ref{fig:saw_3res}).
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{ccccc}
+        \toprule
+        $N$ & $Q_{L,N}$ & $BW_N$ & $IL_N$ & Caída en $\pm 50$\,kHz \\
+        \midrule
+        1 & 1995 & 218\,kHz & 1,44\,dB & 0,8\,dB \\
+        2 & 3462 & 126\,kHz & 2,67\,dB & 2,0\,dB \\
+        3 & 4587 &  95\,kHz & 3,75\,dB & 3,2\,dB \\
+        \bottomrule
+    \end{tabular}
+    \caption[Resonadores SAW compensados en serie.]{Factor de calidad cargado, ancho de banda, pérdida de inserción y caída en los bordes de una ventana de 100\,kHz para $N$ resonadores SAW compensados en serie, con $R_1 = 18$\,$\Omega$ (cálculo propio con la ecuación~\eqref{eq:saw_serie}, verificado por simulación) (Fuente: Propia)}
+    \label{tab:saw_serie}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{redes/saw_3res_esquematico.png}
+    \caption[Tres resonadores SAW compensados en serie.]{Esquemático y respuesta simulada de tres resonadores SAW compensados en serie: pérdida de 3,75\,dB en 435,72\,MHz y ancho de banda de 95\,kHz a $-3$\,dB (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:saw_3res}
+\end{figure}
+
+Con tres resonadores el ancho de banda queda en 95\,kHz, con 3,75\,dB de pérdida. La simulación coincide con la ecuación~\eqref{eq:saw_serie}, lo que confirma que la cadena se comporta como un único resonador de $Q$ alto. Esto tiene dos consecuencias. La primera es favorable: la tolerancia de fabricación de cada resonador se promedia, de modo que un resonador corrido $+75$\,kHz y otro $-75$\,kHz prácticamente no deforman la respuesta (cálculo propio). La segunda es una limitación: por ser una respuesta de un polo, las estaciones ubicadas en los bordes de una ventana de 100\,kHz se reciben unos 3\,dB por debajo de las del centro, los flancos caen lentamente (unos $-28$\,dB a $\pm 1$\,MHz) y el ancho de banda de ruido es de unos 148\,kHz, mayor que los 95\,kHz a $-3$\,dB.
+
+\subsubsection{Preselector LC y aislación entre filtros}
+
+Lejos de $f_0$, los resonadores compensados solo atenúan entre 4 y 16\,dB las espurias de la Tabla~\ref{tab:rechazo_requerido}, por lo que se los combina con el pasabanda LC de la Sección~\ref{sec:redes_bpf_separacion}, que actúa como preselector. Se diseñó un Chebyshev de 0,1\,dB, de tercer orden y 20\,MHz de ancho de banda, con tres resonadores LC a masa acoplados por capacitores en serie, con la teoría de inversores de admitancia \cite{matthaei1964}. La Tabla~\ref{tab:lc_preselector} resume sus valores. Las resistencias de 1\,$\Omega$ en serie con las bobinas modelan un $Q$ de 60.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lc}
+        \toprule
+        Elemento & Valor \\
+        \midrule
+        Capacitores de entrada y de salida (en serie) & 1,431\,pF \\
+        Bobina de cada resonador (a masa, con 1\,$\Omega$ en serie) & 22\,nH \\
+        Capacitor de los resonadores 1 y 3 (a masa) & 4,431\,pF \\
+        Capacitor del resonador 2 (a masa) & 5,553\,pF \\
+        Capacitores de acople entre resonadores (en serie) & 0,256\,pF \\
+        \bottomrule
+    \end{tabular}
+    \caption[Valores del pasabanda LC preselector.]{Valores del pasabanda LC preselector: Chebyshev de 0,1\,dB, tercer orden y 20\,MHz de ancho de banda centrado en 435,72\,MHz (Fuente: Propia, a partir de \cite{matthaei1964})}
+    \label{tab:lc_preselector}
+\end{table}
+
+El preselector y los resonadores no deben conectarse directamente. Fuera de su banda de paso, ninguno de los dos filtros presenta 50\,$\Omega$: su impedancia es esencialmente reactiva, y la reactancia de uno resuena con la del otro y crea bandas de paso espurias que ninguno tiene por separado. Conectados en forma directa aparece una en torno a 490\,MHz, a solo 22,8\,dB por debajo de la banda de paso. Con una etapa activa entre ambos, que presente 50\,$\Omega$ a cada filtro, el peor rechazo entre $f_0 + 20$\,MHz y 600\,MHz pasa a 39,1\,dB (cálculo propio). En las simulaciones esa etapa se modeló como ideal, sumando en decibeles las respuestas de los dos filtros; en el diseño será uno de los amplificadores de la cadena. La Figura~\ref{fig:filtro_entrada_saw} compara las respuestas.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{redes/filtro_entrada_saw.png}
+    \caption[Respuesta del filtro de entrada con resonadores SAW.]{Respuesta del filtro de entrada en la banda de paso (izquierda) y en banda ancha (derecha), para los resonadores solos, el preselector solo y la combinación de ambos conectados en forma directa y aislados por una etapa activa ideal. Las líneas verticales indican la subida, el oscilador local y la banda lateral superior (Fuente: Propia)}
+    \label{fig:filtro_entrada_saw}
+\end{figure}
+
+\subsubsection{Resultados}
+
+La Tabla~\ref{tab:filtro_entrada_resultados} resume el desempeño de cada configuración con el plan de frecuencias de los resonadores: subida en 145,95\,MHz, bajada en 435,72\,MHz, oscilador local en 581,67\,MHz y banda lateral superior en 727,62\,MHz. El ruido a la salida se calculó con la ecuación~\eqref{eq:ruido_salida} y la ganancia máxima de la Tabla~\ref{tab:ganancia_total}.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} *{4}{>{\centering\arraybackslash}X}}
+        \toprule
+        Parámetro & LC solo & Resonadores solos & LC + resonadores, directo & LC + resonadores, aislados \\
+        \midrule
+        Pérdida en $f_0$ & 4,9\,dB & 3,75\,dB & 8,4\,dB & 8,7\,dB \\
+        Ancho de banda a $-3$\,dB & 25,5\,MHz & 95\,kHz & 101\,kHz & 95\,kHz \\
+        Ancho de banda de ruido & 26,3\,MHz & 148\,kHz & 158\,kHz & 148\,kHz \\
+        Ruido a la salida, sin señal & 41,0\,dBm (12,6\,W) & 18,5\,dBm (71\,mW) & 18,8\,dBm (76\,mW) & 18,5\,dBm (71\,mW) \\
+        Rechazo de la subida & 134\,dB & 3,7\,dB & 128\,dB & 138\,dB \\
+        Rechazo del oscilador local & 47,1\,dB & 15,5\,dB & 53,8\,dB & 62,7\,dB \\
+        Rechazo de la banda lateral superior & 55,3\,dB & 10,5\,dB & 61,5\,dB & 65,8\,dB \\
+        Peor rechazo entre $f_0 + 20$\,MHz y 600\,MHz & 8,2\,dB & 14,7\,dB & 22,8\,dB & 39,1\,dB \\
+        \bottomrule
+    \end{tabularx}
+    \caption[Desempeño del filtro de entrada.]{Desempeño del filtro de entrada en cada configuración (cálculo propio por simulación, con los modelos de las Tablas~\ref{tab:saw_serie} y \ref{tab:lc_preselector}) (Fuente: Propia)}
+    \label{tab:filtro_entrada_resultados}
+\end{table}
+
+La configuración con la etapa de aislación cumple holgadamente los rechazos requeridos de la Tabla~\ref{tab:rechazo_requerido} (62,7\,dB frente a 44,6\,dB en el oscilador local) y reduce el ruido a la salida de 12,6\,W a unos 71\,mW. Con el control de nivel de la Sección~\ref{sec:mm_control_nivel}, la señal más débil conserva una relación señal a ruido de 11,5\,dB y se lleva alrededor del 93\,\% de la potencia de salida, frente al 7\,\% con el preselector solo (cálculo propio). La pérdida total, de 8,7\,dB, es mayor que los 3\,dB supuestos para $L$ en la Tabla~\ref{tab:ganancia_total}, de modo que la ganancia de la cadena deberá aumentar unos 5,7\,dB cuando se defina la distribución entre etapas (Capítulo~\ref{cap:arquitectura}).
+
+\subsubsection{Limitaciones y datos pendientes}
+
+\begin{itemize}
+    \item \textbf{Frecuencia fijada por el cuarzo.} La bajada queda en la frecuencia de los resonadores, y la etapa previa debe ajustar su oscilador local para que la ventana de subida caiga en ella. Con el ADF4351 en modo fraccional ($\text{INT} = 232$, $\text{FRAC} = 167$, $\text{MOD} = 250$) el oscilador queda en 581,67\,MHz (cálculo propio). Ese ajuste se hace por software, lo que permite además compensar la tolerancia de $\pm 75$\,kHz \cite{shoulder_hdr4357} midiendo la frecuencia real de los resonadores.
+    \item \textbf{Temperatura.} Con el coeficiente de 0,032\,ppm/°C$^2$ \cite{shoulder_hdr4357}, la frecuencia de los resonadores baja unos 28\,kHz a $-20$\,°C y unos 50\,kHz a 85\,°C respecto de una inversión en 25\,°C (cálculo propio). Si el corrimiento resulta excesivo para el rango térmico real de la placa, el oscilador local podría corregirse en función de la temperatura medida.
+    \item \textbf{Nivel de señal.} La potencia admisible de 0\,dBm \cite{shoulder_hdr4357} obliga a ubicar los resonadores al comienzo de la cadena, antes de las etapas de mayor ganancia.
+    \item \textbf{Disponibilidad comercial.} En los distribuidores habituales la oferta de resonadores SAW de un puerto se concentra en 433,92 y 433,42\,MHz, por ejemplo \cite{rfmi_ro3101c}, frecuencias que quedan fuera del segmento de 435--438\,MHz. Queda pendiente confirmar la disponibilidad del HDR435.7M, o de un equivalente dentro del segmento, en cantidades pequeñas y a un costo razonable. Como preselector puede evaluarse también el filtro SAW comercial SF2446E, de 435\,MHz y 23\,MHz de ancho de banda, con 1,9\,dB de pérdida \cite{akoustis_sf2446e}, que reemplazaría al LC con menos pérdida.
+\end{itemize}
 
 \section{Redes de polarización}
 \label{sec:redes_polarizacion}
@@ -159,12 +290,12 @@ La Tabla~\ref{tab:filtros_sintesis} resume los criterios de diseño de los dos f
         \toprule
         Aspecto & Filtro pasabanda de entrada & Filtro pasabajos de salida \\
         \midrule
-        Función & Rechazar espurias, oscilador local y banda lateral no deseada del mezclado & Atenuar armónicos del PA \\
-        Requisito principal & Rechazo de al menos 44,6\,dB en la frecuencia del oscilador local (Tabla~\ref{tab:rechazo_requerido}) & $-13$\,dBm por emisión no esencial (Apéndice~3 de la UIT) \\
-        Nivel de señal & Bajo & Potencia completa (1 a 1,5\,W) \\
+        Función & Rechazar espurias, oscilador local y banda lateral no deseada del mezclado, y limitar el ancho de banda de ruido a la ventana del transpondedor & Atenuar armónicos del PA \\
+        Requisito principal & Rechazo de al menos 44,6\,dB en la frecuencia del oscilador local (Tabla~\ref{tab:rechazo_requerido}) y ancho de banda de ruido del orden de 100\,kHz (Sección~\ref{sec:req_ruido}) & $-13$\,dBm por emisión no esencial (Apéndice~3 de la UIT) \\
+        Nivel de señal & Bajo; como máximo 0\,dBm en los resonadores SAW & Potencia completa (1\,W PEP) \\
         Efecto de las pérdidas & Requiere algo más de ganancia & Reduce la potencia entregada y la eficiencia \\
-        Respuesta sugerida & Chebyshev de orden bajo, ancho de banda de 10 a 20\,MHz & Chebyshev de orden 5 a 7, o elíptica con cero en $2f_0$ \\
-        Tecnologías candidatas & SAW, resonadores helicoidales o cerámicos, LC & LC concentrado, integrado con la red de adaptación \\
+        Respuesta adoptada & Preselector Chebyshev de tercer orden y 20\,MHz, seguido de tres resonadores SAW compensados en serie (95\,kHz), con una etapa activa entre ambos & Chebyshev de orden 5 a 7, o elíptica con cero en $2f_0$ \\
+        Tecnologías & Resonadores SAW de un puerto; preselector LC o filtro SAW de 23\,MHz & LC concentrado, integrado con la red de adaptación \\
         \bottomrule
     \end{tabularx}
     \caption[Síntesis de los criterios de diseño de los filtros.]{Síntesis de los criterios de diseño de los filtros de la cadena de salida (Fuente: Propia)}
@@ -179,7 +310,7 @@ La Tabla~\ref{tab:filtros_sintesis} resume los criterios de diseño de los dos f
 
 \begin{itemize}
     \item \textbf{Adaptación.} El ancho de banda necesario es pequeño frente al que ofrecen las redes en L, $\pi$ o T, por lo que el criterio de diseño pasa a ser minimizar las pérdidas y aprovechar las redes pasabajos para atenuar armónicos. La adaptación de salida del PA debe basarse en las impedancias de gran señal y no en los parámetros S (Sección~\ref{sec:mt_adaptacion}).
-    \item \textbf{Filtros.} El filtro de entrada puede tener un ancho de banda de 10 a 20\,MHz y aun así rechazar el oscilador local de una conversión única; el de salida debe llevar cada emisión no esencial por debajo de $-13$\,dBm, con un Chebyshev de orden 5 a 7 o una respuesta elíptica con cero en $2f_0$ (Tabla~\ref{tab:filtros_sintesis}).
+    \item \textbf{Filtros.} El filtro de entrada combina un preselector LC de 20\,MHz, que rechaza el oscilador local y las demás espurias de la conversión única, con tres resonadores SAW compensados en serie, que limitan el ancho de banda de ruido a unos 150\,kHz, separados por una etapa activa (Sección~\ref{sec:redes_bpf_saw}); el de salida debe llevar cada emisión no esencial por debajo de $-13$\,dBm, con un Chebyshev de orden 5 a 7 o una respuesta elíptica con cero en $2f_0$ (Tabla~\ref{tab:filtros_sintesis}).
     \item \textbf{Polarización.} La corriente de reposo es un parámetro de diseño de primer orden en un CubeSat, y la polarización del PA debería poder apagarse cuando el transpondedor no está en uso (Sección~\ref{sec:mt_polarizacion_rol}).
     \item \textbf{Estabilidad.} Debe analizarse desde continua hasta frecuencias muy superiores a la de operación, incluyendo el modelo completo de la red de polarización (Secciones~\ref{sec:mt_estabilidad} y \ref{sec:mm_flujo_estabilidad}).
 \end{itemize}

@@ -1,13 +1,5 @@
-% =============================================================================
-% Bibliografía del Proyecto Integrador (biblatex + biber).
-% Según el Manual de Estilo, en «Bibliografía» van SOLO los libros con ISBN:
-% marcarlos con  keywords = {libro}  e incluir el campo isbn. Todo lo demás
-% (incluido un libro sin ISBN, como Matthaei 1964) va en «Referencias».
-% Reúne las referencias de los informes de las PS de Mendes Rosa y de Monja,
-% sin duplicados. Agrupadas por tema; el orden en el PDF lo da la cita.
-% =============================================================================
-
-% -------------------------------------------------------------- Documentos del proyecto
+% Bibliografía (biblatex + biber). Los libros con ISBN llevan keywords = {libro}
+% y van en «Bibliografía»; el resto va en «Referencias».
 @manual{sat,
   author       = {Mendes Rosa, Agustín and Monja, Ernesto Joaquín},
   title        = {Solicitud de Aprobación de Tema ({SAT}): Diseño, simulación e integración de la cadena de amplificación de un transponder de {RF} para aplicación en {CubeSat}},
@@ -22,22 +14,6 @@
   organization = {Facultad de Ciencias Exactas, Físicas y Naturales, Universidad Nacional de Córdoba},
   note         = {Documento interno},
   year         = {2026}
-}
-
-@report{mendesrosa_ps,
-  author      = {Mendes Rosa, Agustín},
-  title       = {Relevamiento técnico y normativo, estándares espaciales y técnicas de diseño de {PCB} orientadas a nanosatélites {CubeSat}},
-  type        = {Informe de Práctica Profesional Supervisada},
-  institution = {Laboratorio de Investigación Aplicada y Desarrollo, FCEFyN, Universidad Nacional de Córdoba},
-  year        = {2026}
-}
-
-@report{monja_ps,
-  author      = {Monja, Ernesto Joaquín},
-  title       = {Estado del arte de transponders y teoría de amplificadores de potencia {RF} en {UHF} orientados a nanosatélites {CubeSat}},
-  type        = {Informe de Práctica Profesional Supervisada},
-  institution = {Laboratorio de Investigación Aplicada y Desarrollo, FCEFyN, Universidad Nacional de Córdoba},
-  year        = {2026}
 }
 
 @report{campos_pi,
@@ -107,8 +83,7 @@
   publisher = {McGraw-Hill},
   location  = {New York},
   year      = {1964},
-  note      = {Edición sin ISBN}
-}
+  }
 
 @book{johnson1993,
   isbn      = {978-0-13-395724-2},
@@ -226,7 +201,6 @@
 @online{amsat_pacsatdev_pc104,
   title        = {Hilo de discusión sobre el uso de {PC/104} en {CubeSats}},
   organization = {Lista de correo pacsat-dev, AMSAT},
-  note         = {Fuente informal (comentario de un participante)},
   url          = {https://mailman.amsat.org/hyperkitty/list/pacsat-dev@amsat.org/thread/TSFK4L4TMMFEUTVG2WK52TQ5GRALC7RW},
   urldate      = {2026-10-18}
 }
@@ -326,20 +300,19 @@
   author       = {{RF Essentials}},
   title        = {Grounded Coplanar Waveguide (glosario de {RF})},
   organization = {RF Essentials, RF Glossary},
-  note         = {Fuente divulgativa, sin referencias},
   url          = {https://rfessentials.com/resources/rf-glossary/grounded-coplanar-waveguide/},
   urldate      = {2026-10-19}
 }
 
 @article{ghione1983,
   author       = {Ghione, Giovanni and Naldi, Carlo},
-  title        = {Parameters of coplanar waveguides with lower common planes},
+  title        = {Parameters of coplanar waveguides with lower ground planes},
   journaltitle = {Electronics Letters},
   volume       = {19},
   number       = {18},
   pages        = {734--735},
   year         = {1983},
-  note         = {Citado en el código fuente de KiCad; no consultado directamente}
+
 }
 
 @online{flexcompute_gcpw,
@@ -357,8 +330,7 @@
   volume       = {6},
   number       = {1},
   pages        = {136--144},
-  year         = {2015},
-  note         = {Citado en la documentación de Flexcompute; no consultado directamente}
+  year         = {2016},
 }
 
 @online{rogers_ro4350b,
@@ -379,7 +351,6 @@
 @manual{ecss_q_st_70_60c,
   organization = {{European Cooperation for Space Standardization}},
   title        = {{ECSS-Q-ST-70-60C} Rev.1: Qualification and procurement of printed circuit boards},
-  note         = {Se consultó la página descriptiva, no el texto completo},
   date         = {2025-04},
   url          = {https://ecss.nl/standard/ecss-q-st-70-60c-rev-1-qualification-and-procurement-of-printed-circuit-boards-30-april-2025/},
   urldate      = {2026-10-19}
@@ -388,7 +359,6 @@
 @manual{ipc_6012fs,
   organization = {{IPC}},
   title        = {{IPC-6012FS-2024}: Space and Military Avionics Applications Addendum to {IPC-6012F}, Qualification and Performance Specification for Rigid Printed Boards},
-  note         = {Se consultó la página de la tienda, no el texto completo},
   year         = {2024},
   url          = {https://webstore.ansi.org/standards/ipc/ipc6012fs2024},
   urldate      = {2026-10-19}
@@ -414,7 +384,6 @@
 @manual{ecss_q_st_70_02c,
   organization = {{European Cooperation for Space Standardization}},
   title        = {{ECSS-Q-ST-70-02C}: Thermal vacuum outgassing test for the screening of space materials},
-  note         = {Se consultó la página descriptiva, no el texto completo},
   date         = {2008-11},
   url          = {https://ecss.nl/standard/ecss-q-st-70-02c-thermal-vacuum-outgassing-test-for-the-screening-of-space-materials/},
   urldate      = {2026-10-19}
@@ -433,19 +402,19 @@
   author       = {{NASA}},
   title        = {State-of-the-Art of Small Spacecraft Technology, capítulo 7: Thermal Control},
   organization = {NASA Small Spacecraft Systems Virtual Institute},
-  note         = {La edición (circa 2022) se deduce del texto del capítulo},
   url          = {https://www.nasa.gov/wp-content/uploads/2023/05/7.-soa-thermal-2022.pdf},
-  urldate      = {2026-10-19}
+  urldate      = {2026-10-19},
+  year       = {2022}
 }
 
 @online{guerra_thermal,
   author     = {Guerra, A. G. C. and Nodar-López, D. and Tubío-Pardavila, R.},
   title      = {Thermal analysis of the electronics of a {CubeSat} mission},
-  note       = {Publicado en \emph{Applied Thermal Engineering}; el año surge del identificador de arXiv},
   eprint     = {1803.10468},
   eprinttype = {arXiv},
   url        = {https://arxiv.org/abs/1803.10468},
-  urldate    = {2026-10-19}
+  urldate    = {2026-10-19},
+  year       = {2018}
 }
 
 @manual{kummerl_powerpad,
@@ -469,7 +438,6 @@
 @manual{ecss_e_st_20_07c,
   organization = {{European Cooperation for Space Standardization}},
   title        = {{ECSS-E-ST-20-07C} Rev.2: Electromagnetic compatibility},
-  note         = {Se consultó la página descriptiva, no el texto completo},
   date         = {2022-01},
   url          = {https://ecss.nl/standard/ecss-e-st-20-07c-rev-2-electromagnetic-compatibility-3-january-2022/},
   urldate      = {2026-10-19}
@@ -478,7 +446,6 @@
 @online{rosehulman_shielding,
   author       = {{Rose-Hulman Institute of Technology}},
   title        = {Lecture 24 outline: shielding (apuntes de clase)},
-  note         = {Apuntes sin autor ni fecha en la página consultada},
   url          = {https://www.rose-hulman.edu/class/ee/HTML/NSF/CCLI_EMD_DUE_0088904/PDFS/lecture_notes_24.pdf},
   urldate      = {2026-10-19}
 }
@@ -495,7 +462,6 @@
   author       = {{RF Essentials}},
   title        = {How do I design a shielded compartment on a {PCB} to isolate sensitive {RF} stages?},
   organization = {RF Essentials, RF Knowledge Base},
-  note         = {Fuente divulgativa, sin referencias},
   url          = {https://rfessentials.com/rf-knowledge-base/how-do-i-design-a-shielded-compartment-on-a-pcb-to-isolate-sensitive-rf-stages/},
   urldate      = {2026-10-19}
 }
@@ -925,14 +891,6 @@
   urldate      = {2026-10-19}
 }
 
-@online{arar_tpi,
-  author       = {Arar, Steve},
-  title        = {Using the Smith Chart to Design a {T} and {Pi} Matching Network},
-  organization = {All About Circuits},
-  url          = {https://www.allaboutcircuits.com/technical-articles/using-the-smith-chart-to-design-a-t-and-pi-matching-network/},
-  urldate      = {2026-10-19}
-}
-
 @online{usimmics_smith,
   title        = {Carta de Smith interactiva: simulador {RF} con {uSimmics}},
   organization = {denki-sim.blog},
@@ -996,6 +954,33 @@
   urldate      = {2026-12-03}
 }
 
+@online{shoulder_hdr4357,
+  author       = {{Shoulder Electronics}},
+  title        = {{HDR435.7M S3}: {SAW} Resonator, Specification},
+  organization = {Shoulder Electronics Limited},
+  note         = {Hoja de datos publicada por ChipDip},
+  url          = {https://static.chipdip.ru/lib/918/DOC016918028.pdf},
+  urldate      = {2026-12-15}
+}
+
+@online{shoulder_hdr_smd6,
+  author       = {{Shoulder Electronics}},
+  title        = {{HDR} series {SMD-6}: 1-port {SAW} Resonator, Specification},
+  organization = {Shoulder Electronics Limited},
+  note         = {Hoja de datos de la familia, publicada por ChipDip},
+  url          = {https://static.chipdip.ru/lib/953/DOC006953316.pdf},
+  urldate      = {2026-12-15}
+}
+
+@online{rfmi_ro3101c,
+  author       = {{RFMi}},
+  title        = {{RO3101C-11}: 433.92 {MHz} {SAW} Resonator},
+  organization = {DigiKey},
+  note         = {Ficha de producto en DigiKey},
+  url          = {https://www.digikey.com/en/products/detail/rfmi/RO3101C-11/12178721},
+  urldate      = {2026-12-16}
+}
+
 @online{akoustis_sf2446e,
   author       = {{Akoustis-RFMi}},
   title        = {{SF2446E}: 435 {MHz} {SAW} Filter, 23 {MHz} Bandwidth},
@@ -1054,7 +1039,7 @@
   url          = {https://rfessentials.com/rf-knowledge-base/how-do-i-identify-the-source-of-an-oscillation-in-my-rf-amplifier-circuit/},
   urldate      = {2026-10-19}
 }
-% --- Agregadas en la revisión del Capítulo 3 (Doppler, frecuencias, detección y control de nivel) ---
+% -------------------------------------------------------------- Detección y control de nivel
 
 @online{iaru_2m_coord,
   author       = {{IARU}},
@@ -1127,10 +1112,9 @@
 @online{whitlow_agc,
   author       = {Whitlow, Dana},
   title        = {Design and Operation of Automatic Gain Control Loops for Receivers in Modern Communications Systems},
-  organization = {Analog Devices, Wireless Seminar, Cap.~{VIII}},
-  date         = {2006},
-  url          = {https://www-cce.cldnet.analog.com/media/en/training-seminars/seminar-materials/55377178350571ChapterVIII_DesignAndOperationOfAutomaticGainControlLoops_Revised.pdf},
-  urldate      = {2026-12-16}
+  organization = {Analog Devices},
+  url          = {https://analog.com/media/en/training-seminars/tutorials/42575412022953450461111812375Design_and_Operation_of_AGC_Loops.pdf},
+  urldate      = {2026-12-17}
 }
 
 @manual{adi_ad8307,
@@ -1158,4 +1142,139 @@
   date         = {2000-10-19},
   url          = {https://www.analog.com/en/technical-articles/measurement-control-rf-power-parti.html},
   urldate      = {2026-12-16}
+}
+
+
+% -------------------------------------------------------------- Atenuadores, muestreo y resonadores SAW
+
+@online{ve1alq_atenuadores,
+  author       = {{VE1ALQ}},
+  title        = {Attenuator Calculator},
+  organization = {QSL.net},
+  url          = {https://www.qsl.net/ve1alq/Attenuator%20Calculator_files/inccalcattenuator.htm},
+  urldate      = {2026-12-16}
+}
+
+@online{rfcafe_vswr_reduction,
+  author       = {{RF Cafe}},
+  title        = {{VSWR} Reduction with an Attenuator},
+  organization = {RF Cafe},
+  url          = {https://rfcafe.com/references/electrical/vswr-reduction.htm},
+  urldate      = {2026-12-16}
+}
+
+@online{minicircuits_an70001,
+  author       = {{Mini-Circuits}},
+  title        = {Fixed Attenuators (Nota de aplicación {AN-70-001})},
+  organization = {Mini-Circuits},
+  url          = {https://minicircuits.com/appdoc/AN70-001.html},
+  urldate      = {2026-12-16}
+}
+
+@online{westrelin2025,
+  author       = {Westrelin, Alexandre and Debavelear, Pierre and Lefevbre, Mathieu and Abdallah, Nour and Lmimouni, Kamal and Stienne, Olivier and Hafsi, Bilel},
+  title        = {Design and Fabrication of Multiplexed One-Port {SAW} Resonators on a Single Chip},
+  organization = {arXiv:2506.13788},
+  date         = {2025-06-11},
+  url          = {https://arxiv.org/abs/2506.13788},
+  urldate      = {2026-12-16}
+}
+
+@online{wagner2019,
+  author       = {Wagner, Michael and Gossmann, Timo and Tomasik, Jakob and Weigel, Robert and Hagelauer, Amelie},
+  title        = {Investigations of a New Design Concept for Wide-Band Hybrid Ladder Filters},
+  organization = {IEEE International Ultrasonics Symposium (IUS)},
+  date         = {2019},
+  url          = {https://ewh.ieee.org/conf/ius/2019/media/files/0317.pdf},
+  urldate      = {2026-12-16}
+}
+
+@online{srivastava2020,
+  author       = {Srivastava, Abhishek and Chatterjee, Baibhab and Rawat, Udit and He, Yanbo and Weinstein, Dana and Sen, Shreyas},
+  title        = {Analysis and Design Considerations for Achieving the Fundamental Limits of Phase Noise in {mmWave} Oscillators with On-Chip {MEMS} Resonator},
+  organization = {arXiv:2005.07138},
+  date         = {2020-05-13},
+  url          = {https://arxiv.org/pdf/2005.07138},
+  urldate      = {2026-12-16}
+}
+
+@manual{murata_sf2446e,
+  author       = {{Murata Manufacturing}},
+  title        = {{SF2446E}: 435 {MHz} {SAW} Filter},
+  type         = {Hoja de datos},
+  organization = {Murata Manufacturing},
+  date         = {2018},
+  url          = {https://www.mouser.com/datasheet/2/281/sf2446e-1773168.pdf},
+  urldate      = {2026-12-16}
+}
+
+% -------------------------------------------------------------- Layout de PCB
+
+@book{simons2001,
+  author    = {Simons, Rainee N.},
+  title     = {Coplanar Waveguide Circuits, Components, and Systems},
+  publisher = {Wiley-IEEE Press},
+  location   = {New York},
+  year      = {2001},
+  doi       = {10.1002/0471224758},
+  isbn      = {978-0-471-16121-9},
+  keywords  = {libro},
+}
+
+@online{jlcpcb_capabilities,
+  author  = {{JLCPCB}},
+  title   = {{PCB} Manufacturing \& Assembly Capabilities},
+  url     = {https://jlcpcb.com/capabilities/Capabilities},
+  urldate = {2026-12-16}
+}
+
+@article{douville1978,
+  author       = {Douville, R. J. P. and James, D. S.},
+  title        = {Experimental Study of Symmetric Microstrip Bends and Their Compensation},
+  journaltitle = {IEEE Transactions on Microwave Theory and Techniques},
+  volume       = {26},
+  number       = {3},
+  pages        = {175--182},
+  year         = {1978}
+}
+
+@book{ott2009,
+  author    = {Ott, Henry W.},
+  title     = {Electromagnetic Compatibility Engineering},
+  publisher = {Wiley},
+  location  = {Hoboken},
+  year      = {2009},
+    isbn      = {978-0-470-18930-6},
+  keywords  = {libro}
+}
+
+@online{adi_mt101,
+  author       = {{Analog Devices}},
+  title        = {Decoupling Techniques (Tutorial {MT-101})},
+  organization = {Analog Devices},
+  url          = {https://www.analog.com/media/en/training-seminars/tutorials/MT-101.pdf},
+  urldate      = {2026-12-17}
+}
+
+@manual{ipc_tm650_2557,
+  organization = {{IPC}},
+  title  = {{IPC-TM-650} 2.5.5.7: Characteristic Impedance of Lines on Printed Boards by {TDR}},
+  year   = {2004}
+}
+
+@manual{itu_sm1541,
+  organization = {{Unión Internacional de Telecomunicaciones}},
+  title        = {Recomendación {UIT-R} {SM.1541-7}: Unwanted emissions in the out-of-band domain},
+  date         = {2024-09},
+  url          = {https://www.itu.int/rec/R-REC-SM.1541},
+  urldate      = {2026-12-17}
+}
+
+@manual{minicircuits_gali1,
+  author       = {{Mini-Circuits}},
+  title        = {{GALI-1+}: Monolithic Amplifier, {DC} to 8 {GHz}},
+  type         = {Hoja de datos},
+  organization = {Mini-Circuits},
+  url          = {https://www.minicircuits.com/pdfs/GALI-1+.pdf},
+  urldate      = {2026-12-17}
 }

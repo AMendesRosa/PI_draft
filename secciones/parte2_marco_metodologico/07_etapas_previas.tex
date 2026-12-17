@@ -1,18 +1,13 @@
-% =============================================================================
-% Capítulo 7: Relevamiento de las etapas previas del transponder
-% Objetivo específico 2 de la SAT. Contenido inicial: PS Monja, Sección 3.
-% Datos de la etapa previa: informe provisional del PI de Campos
-% (campos_pi) y su repositorio (campos_repo), relevados el 02/12/2026.
-% =============================================================================
+
 \chapter{Relevamiento de las etapas previas del transponder}
 \label{cap:etapas_previas}
 
-Este capítulo describe la etapa receptora, el oscilador local y el mezclador que diseña el Proyecto Integrador previo, y define la interfaz entre esa etapa y la cadena de amplificación de este trabajo. Se presentan la arquitectura de la cadena de salida, los bloques de la etapa previa, la interfaz eléctrica, las condiciones de la señal que entrega el mezclador, la estrategia de control del nivel de excitación y los datos que todavía deben acordarse con los responsables de la etapa previa.
+El transpondedor se construye en dos partes: un Proyecto Integrador previo diseñó la etapa receptora, el oscilador local y el mezclador, y este trabajo diseña la cadena que lleva esa señal hasta la antena. Este capítulo releva lo que la etapa previa entrega en su salida, tanto en impedancia y conexión como en nivel y contenido espectral, porque esas condiciones son el punto de partida del diseño de la cadena. A partir de ese relevamiento se justifica la necesidad de un control del nivel de excitación y se reúnen los datos de la interfaz que condicionan las decisiones de los capítulos siguientes.
 
-\section{Arquitectura del transponder y de la cadena de salida}
+\section{El transpondedor y la etapa previa}
 \label{sec:previo_arquitectura}
 
-El transpondedor completo se obtiene de la unión de dos proyectos. El Proyecto Integrador previo diseña la etapa receptora, el oscilador local y el mezclador, mientras que el presente trabajo abarca la cadena de salida \cite{sat}. La señal que entrega el mezclador debe ser acondicionada, filtrada y amplificada hasta el nivel de potencia requerido para el enlace descendente, y luego entregada a la antena sobre una impedancia de 50\,$\Omega$ \cite{sat}. La cadena propuesta se compone de los bloques siguientes \cite{sat}:
+El transpondedor completo se obtiene de la unión de dos proyectos. El Proyecto Integrador previo diseña la etapa receptora, el oscilador local y el mezclador, mientras que el presente trabajo abarca la cadena de salida \cite{sat}. La señal que entrega el mezclador debe ser acondicionada, filtrada y amplificada hasta el nivel de potencia requerido para el enlace descendente, y luego entregada a la antena sobre una impedancia de 50\,$\Omega$ \cite{sat}. En la SAT, la cadena se planteó con los bloques siguientes \cite{sat}, que se revisan en el Capítulo~\ref{cap:arquitectura}:
 
 \begin{enumerate}
     \item Un filtro pasabanda de entrada, destinado a atenuar los productos de intermodulación y las frecuencias espurias generadas durante el mezclado.
@@ -20,7 +15,7 @@ El transpondedor completo se obtiene de la unión de dos proyectos. El Proyecto 
     \item Redes de adaptación de impedancia entre etapas y, a la salida del PA, un filtro pasabajos o pasabanda para suprimir armónicos.
 \end{enumerate}
 
-Este capítulo analiza qué condiciones debe cumplir la interfaz entre el mezclador y el primer bloque de la cadena para que los requisitos del proyecto sean alcanzables. Los datos de la etapa previa se tomaron de la versión provisional de su informe \cite{campos_pi} y de los archivos de diseño y simulación de su repositorio \cite{campos_repo}. Los valores que no figuran directamente en esas fuentes, sino que se obtuvieron combinándolos, se indican como cálculo propio.
+Los datos de la etapa previa se tomaron de la versión provisional de su informe \cite{campos_pi} y de los archivos de diseño y simulación de su repositorio \cite{campos_repo}. Los valores que no figuran directamente en esas fuentes, sino que se obtuvieron combinándolos, se indican como cálculo propio.
 
 \subsection{Etapa receptora del Proyecto Integrador previo}
 \label{sec:previo_etapa_receptora}
@@ -54,14 +49,14 @@ La figura de ruido calculada para la cadena completa es de 0,805\,dB, de modo qu
 
 El oscilador local en 580\,MHz y la señal de subida centrada en 146\,MHz producen las bandas laterales en 434\,MHz (inferior) y 726\,MHz (superior); la deseada es la inferior, y el filtro pasabajos de salida atenúa la superior y la fuga del oscilador local \cite{campos_pi}. Como el oscilador local queda por encima de la señal de subida ($f_\text{LO} = f_u + f_d$), la conversión es inversora: una señal en banda lateral superior en la subida aparece en banda lateral inferior en la bajada, y el corrimiento Doppler de los dos enlaces se resta parcialmente (ecuación~\eqref{eq:doppler}).
 
-La bajada en 434\,MHz queda fuera del segmento de 435--438\,MHz atribuido al servicio de aficionados por satélite (Sección~\ref{sec:mt_frecuencias}). La corrección propuesta se analiza en la Sección~\ref{sec:req_banda}.
+La bajada en 434\,MHz queda fuera del segmento de 435--438\,MHz atribuido al servicio de aficionados por satélite (Sección~\ref{sec:mt_frecuencias}). En este trabajo se adopta una bajada de 435,72\,MHz, fijada por los resonadores SAW del filtro de entrada, que con la subida en 145,95\,MHz requiere reprogramar el oscilador local de la etapa previa a 581,67\,MHz (Sección~\ref{sec:req_banda}). Los valores de este capítulo corresponden al plan actual de la etapa previa; el cambio de unos 2\,MHz no altera los niveles ni las separaciones que siguen.
 
 \section{Interfaz eléctrica a la salida del mezclador}
 \label{sec:previo_interfaz}
 
 \begin{itemize}
     \item \textbf{Impedancia.} La interfaz es de 50\,$\Omega$, tanto a la salida del mezclador como en la carga \cite{sat, campos_pi}.
-    \item \textbf{Adaptación real del filtro de salida.} En 434\,MHz el filtro pasabajos de la etapa previa refleja el 27,1\,\% de la potencia ($S_{11} = -5{,}67$\,dB) \cite{campos_pi}, por lo que el filtro de entrada de la cadena no ve una fuente de 50\,$\Omega$. Como la respuesta de un filtro depende de las impedancias que lo terminan, conviene corregir la adaptación del lado de la etapa previa o tenerla en cuenta en el diseño del filtro de entrada (Sección~\ref{sec:mm_bpf}).
+    \item \textbf{Adaptación real del filtro de salida.} En 434\,MHz el filtro pasabajos de la etapa previa refleja el 27,1\,\% de la potencia ($S_{11} = -5{,}67$\,dB) \cite{campos_pi}, por lo que el filtro de entrada de la cadena no ve una fuente de 50\,$\Omega$, y la respuesta de un filtro depende de las impedancias que lo terminan. Como la etapa previa se toma como dato, esa desadaptación se tiene en cuenta en el diseño del filtro de entrada (Sección~\ref{sec:mm_bpf}). Aunque su función se superpone con la del preselector de la cadena, el pasabajos se mantiene: sus rechazos se suman, y sin él la fuga del oscilador local llegaría a la cadena con unos $-24{,}5$\,dBm en lugar de $-43{,}5$\,dBm, lo que dejaría al filtro de entrada sin margen en esa frecuencia (cálculo propio).
     \item \textbf{Acoplamiento en continua.} El puerto de frecuencia intermedia del ADE-5+ opera desde continua hasta 1000\,MHz y admite una corriente máxima de 40\,mA \cite{campos_pi}. El filtro pasabajos de salida tiene inductores en serie, de modo que no bloquea la continua; la entrada de la cadena debe llevar un capacitor de bloqueo para no inyectar corriente en el mezclador.
     \item \textbf{Conexión física.} La placa previa tiene dos conectores SMA de montaje en borde (J3 y J4) \cite{campos_pi}, que permiten ensayar las dos etapas por separado. En la placa integrada prevista en la SAT \cite{sat}, la interfaz pasa a ser una pista de 50\,$\Omega$; sobre el apilado de la placa previa, el ancho calculado para la microstrip de 50\,$\Omega$ es de 0,36\,mm \cite{campos_pi}.
     \item \textbf{Alimentación.} La placa previa dispone de 5\,V, con reguladores ADP7118 de hasta 200\,mA, y de 3,3\,V, con un ADP150 de hasta 150\,mA \cite{campos_pi}. Un regulador de 5\,V y 200\,mA entrega como máximo 1\,W, frente a los 2 a 3,3\,W de continua que necesita el PA para 1\,W de salida (Sección~\ref{sec:mm_energia}), de modo que la cadena de salida necesita una alimentación propia desde el bus (cálculo propio). La tensión del bus de alimentación del CubeSat sigue sin definir.
@@ -75,7 +70,7 @@ El nivel de la señal deseada a la salida de la etapa previa resulta de la poten
     P_\text{mix} = P_\text{in} + G_\text{RF} - L_c - L_\text{LPF}.
     \label{eq:pmix}
 \end{equation}
-Con $G_\text{RF} = 80$\,dB, $L_c = 6{,}6$\,dB y $L_\text{LPF} = 2{,}5$\,dB \cite{campos_pi}, una señal recibida en el rango de sensibilidad especificado ($-110$ a $-95$\,dBm) llega a la interfaz con $-39{,}1$ a $-24{,}1$\,dBm (cálculo propio). El límite superior lo fija la compresión del mezclador. Su P$_\text{1dB}$ típico es de $+1$\,dBm a la entrada, y en 146\,MHz esa potencia lo comprime apenas unos 0,4\,dB \cite{campos_pi}; tomando $+1$\,dBm como límite conservador, se alcanza con unos $-79$\,dBm recibidos, que darían cerca de $-8$\,dBm en la interfaz (cálculo propio). Las señales de subida más fuertes que ese orden comprimen el mezclador antes de llegar a la cadena de salida.
+Con $G_\text{RF} = 80$\,dB, $L_c = 6{,}6$\,dB y $L_\text{LPF} = 2{,}5$\,dB \cite{campos_pi}, una señal recibida con un nivel entre $-110$ y $-95$\,dBm, el rango de sensibilidad especificado para la etapa previa, llega a la interfaz con $-39{,}1$ a $-24{,}1$\,dBm (cálculo propio). El límite superior lo fija la compresión del mezclador. Su P$_\text{1dB}$ típico es de $+1$\,dBm a la entrada, y en 146\,MHz esa potencia lo comprime apenas unos 0,4\,dB \cite{campos_pi}; tomando $+1$\,dBm como límite conservador, se alcanza con unos $-79$\,dBm recibidos, que darían cerca de $-8$\,dBm en la interfaz (cálculo propio). Las señales de subida más fuertes que ese orden comprimen el mezclador antes de llegar a la cadena de salida.
 
 La Tabla~\ref{tab:espectro_interfaz} reúne el contenido espectral esperado en la interfaz. La fuga del oscilador local tiene un nivel fijo, mientras que la fuga de la señal de subida y la banda lateral superior acompañan a la señal deseada con una diferencia constante.
 
@@ -93,7 +88,7 @@ La Tabla~\ref{tab:espectro_interfaz} reúne el contenido espectral esperado en l
         Ruido amplificado & 434\,MHz & Unos $-52{,}3$\,dBm en 100\,kHz \\
         \bottomrule
     \end{tabularx}
-    \caption[Contenido espectral esperado a la salida de la etapa previa.]{Contenido espectral esperado a la salida de la etapa previa (cálculo propio a partir de los datos de \cite{campos_pi}) (Fuente: Propia)}
+    \caption[Contenido espectral esperado a la salida de la etapa previa.]{Contenido espectral esperado a la salida de la etapa previa, con su plan de frecuencias actual (cálculo propio a partir de los datos de \cite{campos_pi}) (Fuente: Propia)}
     \label{tab:espectro_interfaz}
 \end{table}
 
@@ -106,13 +101,13 @@ Este contenido espectral justifica el filtro pasabanda de entrada previsto en el
 
 En un transpondedor lineal el nivel de la señal que llega al mezclador no es constante: depende de cuántas estaciones transmiten en la ventana de subida y con qué potencia. Si ese nivel se trasladara sin control a la cadena de salida, el amplificador podría llevarse a la compresión y generar productos de intermodulación sobre las demás señales de la ventana. El transpondedor de FUNcube resuelve este problema con un amplificador de ganancia variable en la frecuencia intermedia, controlado por un detector ubicado en la placa del amplificador de potencia (bloque azul claro de la Figura~\ref{fig:funcube_bloques}) \cite{weggelaar_funcube}.
 
-La etapa previa no incluye un control de nivel: su ganancia es fija, de 80\,dB, y los atenuadores previstos entre las etapas cascode son fijos y tienen como objetivo evitar oscilaciones \cite{campos_pi}. Por lo tanto, el control de nivel queda a cargo de la cadena de salida, salvo que se acuerde otra cosa con los responsables de la etapa previa. Según la Sección~\ref{sec:previo_senal}, el nivel de la señal en la interfaz puede variar entre unos $-39$\,dBm y $-8$\,dBm, es decir, unos 31\,dB (cálculo propio); queda por definir en qué punto se mide la potencia que realimenta el control y con qué dispositivo se varía la ganancia.
+La etapa previa no incluye un control de nivel: su ganancia es fija, de 80\,dB, y los atenuadores previstos entre las etapas cascode son fijos y tienen como objetivo evitar oscilaciones \cite{campos_pi}. Por lo tanto, el control de nivel queda a cargo de la cadena de salida. Según la Sección~\ref{sec:previo_senal}, el nivel de la señal en la interfaz puede variar entre unos $-39$\,dBm y $-8$\,dBm, es decir, unos 31\,dB (cálculo propio), que es el rango que debe cubrir el control. Los docentes del proyecto aprobaron la propuesta de un detector con umbral que habilite el PA solo cuando hay señal, combinado con un control automático de nivel (ALC) que use el mismo detector (Sección~\ref{sec:req_ruido_alternativas}); la ubicación del detector y del elemento de ganancia variable se define en el Capítulo~\ref{cap:arquitectura}.
 
-\section{Datos a relevar del proyecto previo}
+\section{Datos de la interfaz con la etapa previa}
 \label{sec:mm_datos_previo}
 \label{sec:previo_pendientes}
 
-La Tabla~\ref{tab:datos_previo} resume los parámetros de la salida del mezclador que condicionan el diseño y su estado a partir del relevamiento de la etapa previa. Quedan por acordar con sus responsables la frecuencia de salida definitiva, la adaptación del filtro de salida y la estrategia de control de nivel, y por definir la tensión del bus de alimentación.
+La Tabla~\ref{tab:datos_previo} resume los parámetros de la salida del mezclador que condicionan el diseño y su estado. Según lo acordado con los docentes, la etapa previa se toma como dato: solo se modifica la programación de su PLL para el plan de frecuencias adoptado. Queda por definir la tensión del bus de alimentación.
 
 \begin{table}[htbp]
     \centering
@@ -122,12 +117,12 @@ La Tabla~\ref{tab:datos_previo} resume los parámetros de la salida del mezclado
         Parámetro & Uso en el diseño & Estado \\
         \midrule
         Impedancia de salida & Define la adaptación entre el mezclador y el filtro o el \emph{driver}. & 50\,$\Omega$ nominal; el filtro de salida refleja el 27,1\,\% en 434\,MHz \cite{campos_pi} \\
-        Frecuencia de salida y banda ocupada & Define la banda de paso del filtro de entrada y de las redes de adaptación. & 434\,MHz, de 80 a 100\,kHz \cite{campos_pi}; se propone 436,5\,MHz (Sección~\ref{sec:req_banda}) \\
+        Frecuencia de salida y banda ocupada & Define la banda de paso del filtro de entrada y de las redes de adaptación. & 434\,MHz, de 80 a 100\,kHz \cite{campos_pi}; se adopta 435,72\,MHz, la frecuencia de los resonadores SAW, con el oscilador local reprogramado a 581,67\,MHz (Sección~\ref{sec:req_banda}) \\
         Nivel de potencia a la salida ($P_\text{mix}$) & Determina la ganancia total necesaria (ecuación~\eqref{eq:ganancia_total}). & De $-39{,}1$ a $-24{,}1$\,dBm en el rango de sensibilidad; unos $-8$\,dBm como máximo (ecuación~\eqref{eq:pmix}) \\
         Frecuencia y nivel de las espurias y del oscilador local & Determina la selectividad requerida en el filtro pasabanda de entrada. & Tabla~\ref{tab:espectro_interfaz} \\
         Tipo de transpondedor (lineal o FM) & Condiciona la clase de operación y el \emph{back-off} (Secciones~\ref{sec:mt_clases} y \ref{sec:mt_gran_senal}). & Lineal \cite{campos_pi} \\
-        Control de nivel (AGC o ALC) & Define dónde se regula la excitación del amplificador (Sección~\ref{sec:mm_control_nivel}). & La etapa previa no lo tiene; a cargo de la cadena de salida (pendiente de acordar) \\
-        Tensiones de alimentación disponibles & Condicionan la tecnología del transistor y la polarización. & 5\,V (200\,mA) y 3,3\,V (150\,mA) en la placa previa \cite{campos_pi}; la tensión del bus sigue sin definir \\
+        Control de nivel (AGC o ALC) & Define dónde se regula la excitación del amplificador (Sección~\ref{sec:mm_control_nivel}). & La etapa previa no lo tiene; a cargo de la cadena de salida: detector con umbral y control automático de nivel, aprobados por los docentes (Sección~\ref{sec:req_ruido_alternativas}; Capítulo~\ref{cap:arquitectura}) \\
+        Tensiones de alimentación disponibles & Condicionan la tecnología del transistor y la polarización. & 5\,V (200\,mA) y 3,3\,V (150\,mA) en la placa previa \cite{campos_pi}; para la cadena de salida, criterio de los docentes de 5 a 6\,V; la tensión del bus sigue sin definir \\
         \bottomrule
     \end{tabularx}
     \caption[Parámetros de la interfaz con la etapa de mezclado.]{Parámetros de la interfaz con la etapa de mezclado y su estado (Fuente: Propia, a partir de \cite{campos_pi})}

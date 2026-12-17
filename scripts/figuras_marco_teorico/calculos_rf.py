@@ -1,14 +1,9 @@
-"""Calculos propios del capitulo 3 (layout de PCB para RF).
+# Cálculos de líneas de transmisión del Capítulo 6: ancho de microstrip de 50 ohm
+# para distintos sustratos (Hammerstad-Jensen), longitudes de onda guiadas,
+# pérdidas en conductor y dieléctrico, brecha de CPWG de 50 ohm e inductancia de
+# vías. Imprime los valores de las tablas y genera las figuras
+# microstrip_atenuacion.pdf y via_reactancia.pdf.
 
-Reproduce las tablas y figuras del capitulo:
-  - microstrip de 50 ohm (Hammerstad-Jensen segun Steer, LibreTexts 4.4)
-  - perdidas dielectricas y de conductor (formulas habituales, ver Pozar sec. 3.8)
-  - CPWG (expresiones de Ghione y Naldi, tal como las implementa KiCad)
-  - inductancia de via (aproximacion de Johnson)
-Uso:  python calculos_rf.py        (requiere numpy, scipy y matplotlib)
-Genera Figuras/marco_teorico/microstrip_atenuacion.pdf y Figuras/marco_teorico/via_reactancia.pdf
-Origen: PS de Agustin Mendes Rosa (calculos/calculos_rf.py)
-"""
 import numpy as np
 from scipy.special import ellipk
 from scipy.optimize import brentq

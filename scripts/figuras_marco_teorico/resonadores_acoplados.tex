@@ -1,0 +1,23 @@
+% Figura del Marco Teórico: resonadores_acoplados
+
+\documentclass[11pt,border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage[american]{circuitikz}
+\begin{document}
+\ctikzset{inductors/scale=0.75, capacitors/scale=0.75}
+\begin{tikzpicture}[font=\small]
+  \draw (0,2) node[ocirc]{} node[left]{$Z_0$} to[C, l=$C_{01}$] (1.8,2) coordinate (n1)
+        to[C, l=$C_{12}$] (4.6,2) coordinate (n2)
+        to[C, l=$C_{23}$] (7.4,2) coordinate (n3)
+        to[C, l=$C_{34}$] (9.2,2) node[ocirc]{} node[right]{$Z_0$};
+  \foreach \n/\k in {n1/1, n2/2, n3/3} {
+    \draw (\n) node[circ]{} -- ++(-0.5,0) coordinate (l\k);
+    \draw (\n) -- ++(0.5,0) coordinate (c\k);
+    \draw (l\k) to[cute inductor, l_=$L_\k$] ++(0,-1.8) node[ground]{};
+    \draw (c\k) to[C, l=$C_\k$] ++(0,-1.8) node[ground]{};
+  }
+\end{tikzpicture}
+\end{document}

@@ -1,26 +1,8 @@
-"""
-Filtro de entrada de la cadena de amplificación:
-pasabanda LC (Chebyshev, acople capacitivo) + N resonadores SAW en serie.
+# Simula el filtro de entrada: pasabanda LC Chebyshev con acople capacitivo y N
+# resonadores SAW en serie (modelo BVD, HDR435.7M). Compara LC solo, SAW solos,
+# LC + SAW directo y LC + SAW aislados, y guarda en resultados/ el resumen
+# (pérdida, ancho de banda, ruido, rechazo de espurias) y las figuras.
 
-Calcula y grafica, para las configuraciones
-  - LC solo
-  - SAW solos
-  - LC + SAW conectados directo
-  - LC + SAW aislados (etapa activa ideal entre ambos: S12 = 0, 50 ohm)
-la pérdida, el ancho de banda a -3 dB, la caída en ±50 kHz, el ancho de banda
-de ruido, el ruido a la salida, el umbral del detector y el rechazo de las
-espurias de la etapa previa.
-
-Modelos:
-  - Resonador SAW: Butterworth-Van Dyke (BVD), datos Shoulder HDR435.7M S3,
-    con bobina de compensación de C0 en paralelo (con pérdidas).
-  - Pasabanda LC: prototipo Chebyshev, resonadores LC a masa acoplados por
-    capacitores (inversores J, Matthaei, Young y Jones, 1964).
-
-Uso:  python sim_filtro_entrada.py
-Requiere: numpy y matplotlib (pip install numpy matplotlib)
-Salidas: carpeta resultados/ con resumen.txt y figuras .png
-"""
 import os
 import numpy as np
 import matplotlib.pyplot as plt

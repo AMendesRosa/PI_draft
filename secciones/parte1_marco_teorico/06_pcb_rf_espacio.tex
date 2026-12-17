@@ -1,20 +1,15 @@
-% =============================================================================
-% Capítulo 6: Diseño de PCB para RF y entorno espacial
-% Origen: PS Mendes Rosa, Capítulos 4 y 5.
-% =============================================================================
 \chapter{Diseño de PCB para RF y entorno espacial}
 \label{cap:mt_pcb}
 
-Este capítulo reúne lo necesario para diseñar una placa de RF que va a operar en órbita. La Sección~\ref{sec:mt_layout} trata las líneas de transmisión planares de 50\,$\Omega$, los sustratos y el apilado, las normas de calificación de placas, las reglas de layout para una cadena de RF y las particularidades del entorno espacial. La Sección~\ref{sec:mt_termica} estudia la transferencia de calor en vacío, el camino del calor hasta la estructura del satélite, el blindaje y la compatibilidad electromagnética.
+En las bandas de VHF y UHF, las dimensiones de las pistas y de los planos de una placa dejan de ser despreciables frente a la longitud de onda, de modo que el layout pasa a formar parte del circuito. Este capítulo reúne los criterios para diseñar una placa de RF destinada a operar en órbita. Se parte de las líneas de transmisión planares de impedancia controlada y de la elección del sustrato y del apilado, para luego repasar las normas que califican a una placa para uso espacial y las reglas prácticas de layout de una cadena de amplificación. A continuación se analiza cómo se evacúa el calor en vacío, donde no hay convección y solo quedan la conducción hacia la estructura y la radiación. El capítulo cierra con el blindaje y la compatibilidad electromagnética, necesarios para que la placa no interfiera con el resto del satélite ni se vea afectada por él.
 
 \section{Técnicas de layout de PCB para RF y aplicaciones espaciales}
 \label{sec:mt_layout}
 
-Esta sección reúne lo necesario para diseñar una placa de RF para un CubeSat: qué línea de transmisión planar usar para obtener 50\,$\Omega$, qué sustrato elegir, cómo disponer masas, vías y componentes, y qué cambia cuando la placa va a operar en órbita. Los valores numéricos que aparecen (anchos de pista, pérdidas, reactancias) se calcularon con las fórmulas citadas, y cada uno está identificado como cálculo propio.
 \subsection{Por qué el layout importa en VHF/UHF}
 \label{sec:mt_layout_vhf}
 
-A frecuencias bajas se puede tratar una pista como una conexión ideal. La teoría de líneas de transmisión pasa a ser necesaria cuando la longitud del conductor es una fracción apreciable de la longitud de onda \cite{pozar2011}. Una placa PC/104 mide $90{,}2\,\text{mm} \times 95{,}9\,\text{mm}$ (Sección~\ref{sec:mt_pc104_dimensiones}), y la Tabla~\ref{tab:lambda_placa} muestra que a 435\,MHz equivale a casi un cuarto de longitud de onda. Es decir: en \gl{UHF}{vhf_uhf} una conexión que cruce la placa ya no es un cable ideal.
+A frecuencias bajas una pista de cobre se puede tratar como una conexión ideal. La teoría de líneas de transmisión pasa a ser necesaria cuando la longitud del conductor es una fracción apreciable de la longitud de onda \cite{pozar2011}. Por ejemplo, al tener una placa de $90{,}2\,\text{mm} \times 95{,}9\,\text{mm}$ (Sección~\ref{sec:mt_pc104_dimensiones}), la Tabla~\ref{tab:lambda_placa} muestra que a 435\,MHz equivale a casi un cuarto de longitud de onda. Es decir: en \gl{UHF}{vhf_uhf} una conexión que cruce esa placa ya no es un cable ideal.
 
 \begin{table}[htbp]
     \centering
@@ -68,8 +63,8 @@ donde $w$ es el ancho de la pista, $h$ el espesor del dieléctrico (Figura~\ref{
 
 Para diseñar hay que hacer el camino inverso (hallar $w/h$ para un $Z_0$ dado). Steer incluye fórmulas de síntesis \cite{steer_microstrip_design}.
 
-\paragraph{Anchos de pista para 50\,ohm.}
-La Tabla~\ref{tab:ancho_microstrip} muestra el ancho de una microstrip de 50\,$\Omega$ calculado con las ecuaciones~\eqref{eq:hammerstad_ee} y \eqref{eq:hammerstad_z0} para varios sustratos comerciales. Se tomó el \gl{FR-4}{fr4} como material de referencia, por ser el más común y accesible, y se agregaron laminados de la serie RO4000 de Rogers, que el fabricante declara procesables con las técnicas del FR-4 \cite{rogers_ro4000, rogers_ro4000_ds, rogers_ro4360g2}. Los materiales elegidos son ejemplos, no una exigencia de la CDS, que no fija el material de la placa y solo limita su desgasificación (Sección~\ref{sec:mt_entorno_espacial}).
+\paragraph{Anchos de pista para 50\,$\Omega$.}
+Para ilustrar las ecuaciones~\eqref{eq:hammerstad_ee} y \eqref{eq:hammerstad_z0}, la Tabla~\ref{tab:ancho_microstrip} da el ancho de una microstrip de 50\,$\Omega$ sobre algunos sustratos comerciales habituales: el \gl{FR-4}{fr4}, que es el más común y económico, y laminados de la serie RO4000 de Rogers, que el fabricante declara procesables con las mismas técnicas que el FR-4 \cite{rogers_ro4000, rogers_ro4000_ds, rogers_ro4360g2}. La CDS no fija el material de la placa; solo limita su desgasificación (Sección~\ref{sec:mt_entorno_espacial}).
 
 \begin{table}[htbp]
     \centering
@@ -86,16 +81,16 @@ La Tabla~\ref{tab:ancho_microstrip} muestra el ancho de una microstrip de 50\,$\
         RO4360G2 & 6,40 & 0,508 & 1,425 & 0,72 & 4,57 \\
         \bottomrule
     \end{tabular}
-    \caption[Ancho de microstrip de 50\,$\Omega$.]{Ancho de una microstrip de 50\,$\Omega$ para distintos sustratos (línea de espesor nulo; cálculo propio, script \archivo{calculos\_rf.py}) (Fuente: Propia)}
+    \caption[Ancho de microstrip de 50\,$\Omega$.]{Ancho de una microstrip de 50\,$\Omega$ para distintos sustratos, con línea de espesor nulo (Fuente: Propia)}
     \label{tab:ancho_microstrip}
 \end{table}
 
-Las permitividades del FR-4, el RO4350B y el RO4003C son parecidas, y por eso sus relaciones $w/h$ también (entre 2,06 y 2,24); lo que distingue a esos materiales es la pérdida, la estabilidad del $\varepsilon_r$ y el comportamiento térmico (Sección~\ref{sec:mt_sustratos}). En cambio, una permitividad alta como la del RO4360G2 da una pista más angosta para el mismo espesor. La Figura~\ref{fig:microstrip_z0} muestra cómo varía $Z_0$ con $w/h$ para tres permitividades.
+La relación $w/h$ depende solo de $\varepsilon_r$, de modo que, para un mismo material, el ancho escala con el espesor del dieléctrico: el mismo FR-4 pide una pista de 3,3\,mm sobre 1,6\,mm y de 0,4\,mm sobre 0,2\,mm. Las permitividades del FR-4, el RO4350B y el RO4003C son parecidas y dan $w/h$ entre 2,06 y 2,24; lo que distingue a esos materiales es la pérdida, la estabilidad de $\varepsilon_r$ y el comportamiento térmico (Sección~\ref{sec:mt_sustratos}). Una permitividad alta, como la del RO4360G2, da en cambio una pista más angosta para el mismo espesor. La Figura~\ref{fig:microstrip_z0} muestra cómo varía $Z_0$ con $w/h$ para tres permitividades.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics{marco_teorico/microstrip_z0.pdf}
-    \caption[Impedancia característica de una microstrip.]{Impedancia característica de una microstrip en función de $w/h$, calculada con las ecuaciones~\eqref{eq:hammerstad_ee} y \eqref{eq:hammerstad_z0} (línea de espesor nulo). Los puntos marcan los $w/h$ que dan 50\,$\Omega$ (Tabla~\ref{tab:ancho_microstrip}); cálculo propio, script \archivo{calculos\_rf.py} (Fuente: Propia)}
+    \caption[Impedancia característica de una microstrip.]{Impedancia característica de una microstrip en función de $w/h$, según las ecuaciones~\eqref{eq:hammerstad_ee} y \eqref{eq:hammerstad_z0}, con línea de espesor nulo. Los puntos marcan los $w/h$ que dan 50\,$\Omega$ (Fuente: Propia)}
     \label{fig:microstrip_z0}
 \end{figure}
 
@@ -119,10 +114,10 @@ donde:
     \item $L_\text{des}$ es la pérdida por desadaptación, en decibeles: la parte de la potencia incidente que se pierde por la reflexión.
 \end{itemize}
 
-Con la permitividad de 4,6, $Z = 47{,}0\,\Omega$ y $|\Gamma| = 3/97 \approx 0{,}0309$, es decir, una pérdida de retorno cercana a 30,2\,dB. La potencia perdida por desadaptación es de solo 0,0042\,dB, de modo que una desviación de ese orden en un tramo de línea resulta aceptable en la mayoría de las aplicaciones.
+Con la permitividad de 4,6, $Z = 47{,}0\,\Omega$ y, en el salto entre ambas impedancias, $|\Gamma| = 3/97 \approx 0{,}0309$, es decir, una pérdida de retorno cercana a 30,2\,dB. Un tramo de línea de 47\,$\Omega$ intercalado en una de 50\,$\Omega$ presenta dos saltos, cuyas reflexiones se suman o se cancelan según su longitud eléctrica; en el peor caso, un tramo de $\lambda/4$, la impedancia vista es $Z^2/Z_0 \approx 44{,}2\,\Omega$, $|\Gamma| \approx 0{,}062$ y la pérdida de retorno baja a unos 24\,dB. Aun así, la pérdida por desadaptación no supera los 0,02\,dB, de modo que una desviación de ese orden resulta aceptable en la mayoría de las aplicaciones.
 
 \paragraph{Pérdidas.}
-Hay dos mecanismos relevantes a estas frecuencias. Las pérdidas en el dieléctrico y en el conductor se pueden estimar con \cite{pozar2011}
+Hay dos mecanismos relevantes en VHF y UHF: las pérdidas en el dieléctrico y en el conductor. Se pueden estimar con las expresiones siguientes, la segunda de las cuales es la aproximación de cinta ancha, que supone corriente uniforme en la pista y por eso subestima algo la pérdida real \cite{pozar2011}:
 \begin{equation}
     \alpha_d = \frac{k_0\,\varepsilon_r\,(\varepsilon_e - 1)\tan\delta}{2\sqrt{\varepsilon_e}\,(\varepsilon_r - 1)}, \qquad \alpha_c \approx \frac{R_s}{Z_0\,w}, \qquad R_s = \sqrt{\frac{\omega\mu_0}{2\sigma}},
     \label{eq:perdidas_linea}
@@ -130,6 +125,8 @@ Hay dos mecanismos relevantes a estas frecuencias. Las pérdidas en el dieléctr
 donde $\alpha_d$ y $\alpha_c$ son las constantes de atenuación por pérdidas en el dieléctrico y en el conductor (en neper por metro; la Tabla~\ref{tab:perdidas_microstrip} las da en dB/m, multiplicando por 8,686), $k_0 = 2\pi/\lambda_0$ es el número de onda en el vacío, $\tan\delta$ es la \gl{tangente de pérdida}{tangente_perdida} del dieléctrico, $\omega = 2\pi f$ es la frecuencia angular, $\mu_0 = 4\pi \times 10^{-7}$\,H/m es la permeabilidad del vacío, $\sigma = 5{,}8 \times 10^{7}$\,S/m es la conductividad del cobre y $R_s$ es la \gl{resistencia superficial}{resistencia_superficial} del cobre.
 
 La Tabla~\ref{tab:perdidas_microstrip} muestra el resultado a 435\,MHz para las líneas de la Tabla~\ref{tab:ancho_microstrip}. Los valores de $\tan\delta$ se tomaron de las hojas de datos de cada sustrato \cite{rogers_ro4000_ds, rogers_ro4360g2, isola_fr406}. No se incluyó la rugosidad del cobre, que aumenta $\alpha_c$.
+
+La pérdida dieléctrica depende solo del material, no del espesor, mientras que la del conductor crece a medida que la pista se angosta. Por eso, sobre un mismo FR-4, adelgazar el dieléctrico de 1,6 a 0,2\,mm multiplica por ocho la pérdida en el conductor, y en los laminados de baja $\tan\delta$, que se usan delgados, la pérdida del conductor pasa a ser la dominante.
 
 \begin{table}[htbp]
     \centering
@@ -146,7 +143,7 @@ La Tabla~\ref{tab:perdidas_microstrip} muestra el resultado a 435\,MHz para las 
         RO4360G2 & 0,508 & 0,72 & 0,0038 & 0,30 & 1,31 \\
         \bottomrule
     \end{tabular}
-    \caption[Pérdidas estimadas de una microstrip de 50\,$\Omega$ a 435\,MHz.]{Pérdidas estimadas de una microstrip de 50\,$\Omega$ a 435\,MHz (cálculo propio con la ecuación~\eqref{eq:perdidas_linea}, script \archivo{calculos\_rf.py}) (Fuente: Propia)}
+        \caption[Pérdidas estimadas de una microstrip de 50\,$\Omega$ a 435\,MHz.]{Pérdidas estimadas de una microstrip de 50\,$\Omega$ a 435\,MHz según la ecuación~\eqref{eq:perdidas_linea}, sin rugosidad del cobre (Fuente: Propia)}
     \label{tab:perdidas_microstrip}
 \end{table}
 
@@ -155,14 +152,14 @@ La Figura~\ref{fig:microstrip_atenuacion} muestra cómo crece la atenuación con
 \begin{figure}[htbp]
     \centering
     \includegraphics{marco_teorico/microstrip_atenuacion.pdf}
-    \caption[Atenuación de una microstrip de 50\,$\Omega$ en función de la frecuencia.]{Atenuación en 10\,cm de una microstrip de 50\,$\Omega$ sobre FR-4 de 1,6\,mm y sobre RO4350B de 0,508\,mm, en total (línea continua) y solo la dieléctrica (línea de trazos). Cálculo propio con la ecuación~\eqref{eq:perdidas_linea}, sin rugosidad del cobre, script \archivo{calculos\_rf.py}; la línea punteada marca 435\,MHz (Fuente: Propia)}
+       \caption[Atenuación de una microstrip de 50\,$\Omega$ en función de la frecuencia.]{Atenuación en 10\,cm de una microstrip de 50\,$\Omega$ sobre FR-4 de 1,6\,mm y sobre RO4350B de 0,508\,mm, según la ecuación~\eqref{eq:perdidas_linea}, sin rugosidad del cobre. Línea continua: atenuación total; línea de trazos: solo la dieléctrica; línea punteada vertical: 435\,MHz (Fuente: Propia)}
     \label{fig:microstrip_atenuacion}
 \end{figure}
 
 \subsubsection{Guía de onda coplanar con plano de masa}
 \label{sec:mt_cpwg}
 
-En la guía de onda coplanar con plano de masa (\gl{CPWG}{cpwg}) la pista central está rodeada, en la misma cara, por dos planos de masa separados por una brecha $S$, y hay un tercer plano de masa debajo (Figura~\ref{fig:cpwg_corte}). Ofrece mejor aislamiento entre pistas vecinas, porque el campo queda confinado por las masas superior e inferior, y permite que un transistor se asiente sobre las masas superiores, conectadas a la inferior con vías, de modo que el calor no tenga que atravesar el sustrato \cite{rfe_gcpw}. A cambio, la atenuación es algo mayor que en la coplanar sin plano inferior. Estas son afirmaciones cualitativas de una fuente divulgativa, no de una referencia primaria.
+En la guía de onda coplanar con plano de masa (\gl{CPWG}{cpwg}) la pista central está rodeada, en la misma cara, por dos planos de masa separados por una brecha $S$, y hay un tercer plano de masa debajo (Figura~\ref{fig:cpwg_corte}). Como el campo queda confinado entre la pista y las masas cercanas, ofrece mejor aislamiento entre pistas vecinas que la microstrip. Además, al estar la masa en la misma cara, los componentes en derivación y los terminales de masa de los dispositivos se conectan directamente, sin atravesar una vía, lo que reduce la inductancia a masa \cite{simons2001, rfe_gcpw}. A cambio, exige brechas angostas, vías que unan las masas superiores con la inferior y cuidado con los modos parásitos que se describen más adelante.
 
 \begin{figure}[htbp]
     \centering
@@ -171,8 +168,8 @@ En la guía de onda coplanar con plano de masa (\gl{CPWG}{cpwg}) la pista centra
     \label{fig:cpwg_corte}
 \end{figure}
 
-\paragraph{Dimensiones para 50\,ohm.}
-Para 50\,$\Omega$, la Tabla~\ref{tab:brecha_cpwg} da las brechas resultantes, calculadas con las fórmulas de Ghione y Naldi para guías coplanares con plano inferior \cite{ghione1983}. La CPWG admite varias combinaciones $(W, S)$ para el mismo $Z_0$, a diferencia de la microstrip.
+\paragraph{Dimensiones para 50\,$\Omega$.}
+A diferencia de la microstrip, la CPWG admite varias combinaciones $(W, S)$ para el mismo $Z_0$. La Tabla~\ref{tab:brecha_cpwg} da la brecha necesaria para 50\,$\Omega$ con distintos anchos de pista, calculada con las fórmulas de Ghione y Naldi para guías coplanares con plano inferior \cite{ghione1983}. Cuando la brecha es chica frente al espesor del dieléctrico, el campo se cierra sobre las masas laterales y la línea se comporta como coplanar; a medida que la brecha crece, el campo se cierra sobre la masa inferior y la línea tiende a una microstrip, cuyo ancho para 50\,$\Omega$ es el límite de $W$ (Tabla~\ref{tab:ancho_microstrip}).
 
 \begin{table}[htbp]
     \centering
@@ -186,11 +183,11 @@ Para 50\,$\Omega$, la Tabla~\ref{tab:brecha_cpwg} da las brechas resultantes, ca
         RO4350B & 0,508 & 0,5 & 0,062 & 2,41 \\
         \bottomrule
     \end{tabular}
-    \caption[Brecha de una CPWG de 50\,$\Omega$.]{Brecha $S$ de una CPWG de 50\,$\Omega$ (cálculo propio, script \archivo{calculos\_rf.py}) (Fuente: Propia)}
+    \caption[Brecha de una CPWG de 50\,$\Omega$.]{Brecha $S$ de una CPWG de 50\,$\Omega$ para distintos anchos de pista (Fuente: Propia)}
     \label{tab:brecha_cpwg}
 \end{table}
 
-Se ven dos problemas. El primero es de fabricación: las brechas de entre 0,06\,mm y 0,12\,mm están en el límite de lo que muchos fabricantes garantizan. El segundo es la sensibilidad, mayor que en la microstrip: con $W = 1{,}0$\,mm sobre FR-4 de 1,6\,mm, un error de 0,02\,mm en la brecha lleva la impedancia a 47,9\,$\Omega$ o 51,9\,$\Omega$, es decir, $\pm 2\,\Omega$, mientras que en la microstrip un error de 0,05\,mm en el ancho produce $\pm 0{,}5\,\Omega$.
+Estas dimensiones muestran dos limitaciones de la CPWG. La primera es de fabricación: brechas de entre 0,06 y 0,12\,mm están en el límite de lo que ofrecen los fabricantes de bajo costo, que para cobre de 1\,oz indican separaciones mínimas del orden de 0,09\,mm \cite{jlcpcb_capabilities}. La segunda es la sensibilidad, mayor que en la microstrip: con $W = 1{,}0$\,mm sobre FR-4 de 1,6\,mm, un error de 0,02\,mm en la brecha lleva la impedancia a 47,9 o 51,9\,$\Omega$, unos $\pm 2\,\Omega$, mientras que en la microstrip un error de 0,05\,mm en el ancho produce $\pm 0{,}5\,\Omega$.
 
 \paragraph{Vías de costura.}
 En una CPWG con masas laterales anchas pueden aparecer modos de placas paralelas y resonancias en esas masas, que se suprimen con \gl{vías de costura}{vias_costura} (\emph{stitching vias}) colocadas a los lados (Figura~\ref{fig:cpwg_vias_costura}).
@@ -202,7 +199,8 @@ En una CPWG con masas laterales anchas pueden aparecer modos de placas paralelas
     \label{fig:cpwg_vias_costura}
 \end{figure}
 
-Un ejemplo con simulación y comparación con mediciones, que reproduce un artículo de Sain y Melde, muestra que sin vías la respuesta de una CPW de 1 a 100\,GHz se ve limitada por resonancias de las masas laterales por encima de unos 40\,GHz \cite{flexcompute_gcpw, sain2015}. Esa frecuencia está muy por encima de la banda de VHF y UHF. Para el espaciado entre vías, la única indicación numérica consultada es la de un glosario de RF: menor que $\lambda/4$ a la frecuencia máxima, e idealmente menor que $\lambda/10$, con vías simétricas a ambos lados y lo más cerca posible del borde de la brecha \cite{rfe_gcpw}. Con $\lambda_g = 393$\,mm a 435\,MHz, $\lambda_g/10$ son 39\,mm y $\lambda_g/20$, 20\,mm, de modo que unas pocas vías por lado cumplen holgadamente.
+Sain y Melde mostraron, con simulaciones y mediciones de 1 a 100\,GHz, que sin vías la respuesta de una CPW con plano inferior queda limitada por resonancias de las masas laterales, que aparecen cuando su ancho se vuelve comparable con una fracción de la longitud de onda; en su geometría, por encima de unos 40\,GHz \cite{sain2015, flexcompute_gcpw}. Como criterio de diseño suele indicarse una separación entre vías menor que $\lambda_g/4$ a la frecuencia máxima, e idealmente menor que $\lambda_g/10$, con vías simétricas a ambos lados y lo más cerca posible del borde de la brecha \cite{simons2001, rfe_gcpw}. A 435\,MHz, con $\varepsilon_e \approx 2{,}5$, resulta $\lambda_g \approx 430$\,mm, de modo que $\lambda_g/10$ son unos 43\,mm: en VHF y UHF el límite eléctrico es holgado, y la separación entre vías queda definida en la práctica por la continuidad de la masa y por el camino térmico más que por las resonancias.
+
 \subsection{Sustratos y apilado}
 \label{sec:mt_sustratos}
 
@@ -215,6 +213,8 @@ Una placa multicapa se arma apilando capas de cobre y de dieléctrico (núcleo y
     \label{fig:apilado_4capas}
 \end{figure}
 
+En RF, el apilado define la geometría de las líneas: si la capa que lleva las pistas de RF tiene un plano de masa inmediatamente debajo, separado por un dieléctrico delgado, las líneas de 50\,$\Omega$ resultan angostas (Tabla~\ref{tab:ancho_microstrip}) y el plano ofrece un camino de retorno continuo, debajo de cada pista. Una variante habitual es el apilado híbrido, en el que solo la capa externa de RF se hace sobre un laminado de baja pérdida y el resto de la placa sobre FR-4, para limitar el costo; exige que ambos materiales tengan coeficientes de dilatación compatibles y que se procesen juntos.
+
 La Tabla~\ref{tab:fr4_rogers} compara un FR-4 de alto \gl{$T_g$}{tg} con un laminado de RF, usando las hojas de datos de los fabricantes.
 
 \begin{table}[htbp]
@@ -225,23 +225,29 @@ La Tabla~\ref{tab:fr4_rogers} compara un FR-4 de alto \gl{$T_g$}{tg} con un lami
         Propiedad & FR406 & RO4350B \\
         \midrule
         $\varepsilon_r$ & 4,00 a 100\,MHz; 3,95 a 1\,GHz & $3{,}48 \pm 0{,}05$ (proceso); 3,66 (diseño) \\
-        $\tan\delta$ & 0,0130 a 100\,MHz; 0,0161 a 1\,GHz & 0,0037 a 10\,GHz \\
+        $\tan\delta$ & 0,0130 a 100\,MHz; 0,0161 a 1\,GHz & 0,0031 a 2,5\,GHz; 0,0037 a 10\,GHz \\
         Conductividad térmica & 0,3 a 0,4\,W/(m\,K) & 0,69\,W/(m\,K) \\
         \gl{CTE}{cte} en $z$ & 60\,ppm/$^\circ$C bajo $T_g$; 250\,ppm/$^\circ$C sobre $T_g$ & 32\,ppm/$^\circ$C ($-55\,^\circ$C a $288\,^\circ$C) \\
-        $T_g$ & $170\,^\circ$C & -- \\
+                $T_g$ & $170\,^\circ$C & $> 280\,^\circ$C \\
         Coef.\ térmico de $\varepsilon_r$ & -- & 50\,ppm/$^\circ$C ($-50\,^\circ$C a $150\,^\circ$C) \\
         Desgasificación (TML/CVCM) & -- & 0,12\,\% / 0,02\,\% \\
         \bottomrule
     \end{tabularx}
-    \caption[Comparación de un FR-4 y un laminado de RF.]{Propiedades típicas de un FR-4 (Isola FR406 \cite{isola_fr406}) y de un laminado de RF (Rogers RO4350B \cite{rogers_ro4350b, rogers_outgassing}) (Fuente: Propia, a partir de \cite{isola_fr406, rogers_ro4350b, rogers_outgassing})}
+        \par\smallskip
+    {\footnotesize --: dato no informado en la hoja de datos del fabricante.}
+    \caption[Comparación de un FR-4 y un laminado de RF.]{Propiedades típicas de un FR-4 (Isola FR406) y de un laminado de RF (Rogers RO4350B) (Fuente: Propia, a partir de \cite{isola_fr406, rogers_ro4350b, rogers_outgassing})}
     \label{tab:fr4_rogers}
 \end{table}
-
 Algunas observaciones:
 \begin{itemize}
-    \item El $\tan\delta$ del RO4350B está medido a 10\,GHz y el del FR406 entre 0,1\,GHz y 1\,GHz; no son comparables punto a punto, pero el orden de magnitud es claro. Por lo visto en la Sección~\ref{sec:mt_microstrip}, esto importa poco para un tramo de pista de pocos centímetros a 435\,MHz.
+    \item Rogers da dos permitividades para el RO4350B: 3,48, medida con un método de laboratorio y usada para control de proceso, y 3,66, que recomienda para el diseño de circuitos porque reproduce mejor el comportamiento de las líneas reales \cite{rogers_ro4350b}. Por eso los cálculos de este capítulo usan 3,66.
+    \item El $\tan\delta$ de ambos materiales está medido a frecuencias distintas, pero la diferencia de orden de magnitud es clara. Aun así, según la Tabla~\ref{tab:perdidas_microstrip}, un tramo de 10\,cm de microstrip sobre FR-4 de 1,6\,mm pierde alrededor de 0,13\,dB a 435\,MHz, de modo que en VHF y UHF la pérdida del sustrato importa poco en tramos de pocos centímetros.
     \item La conductividad térmica del RO4350B es casi el doble que la del FR406, aunque ambas son bajas frente a la del cobre; el camino de calor lo dan las vías y los planos (Sección~\ref{sec:mt_calor_vacio}).
+    \item El CTE en $z$ determina el esfuerzo sobre el cobre de las vías metalizadas durante los ciclos térmicos. En el FR-4 se multiplica por cuatro por encima de $T_g$, por lo que una $T_g$ alta mantiene la placa en el régimen de baja dilatación durante la soldadura y el uso; el RO4350B, con $T_g$ superior a 280\,$^\circ$C y un CTE en $z$ cercano al del cobre, es menos exigente en este aspecto.
+    \item La variación de $\varepsilon_r$ con la temperatura desplaza la impedancia y la frecuencia de los circuitos resonantes. Para el RO4350B el fabricante la acota en 50\,ppm/$^\circ$C, lo que en un intervalo de 100\,$^\circ$C representa un 0,5\,\%; para el FR-4 no se informa.
+    \item En vacío, los materiales liberan compuestos volátiles que pueden condensarse sobre superficies frías, como lentes o paneles solares. Se caracterizan por la pérdida de masa total (TML) y la fracción de material volátil condensable (CVCM), con límites usuales de 1\,\% y 0,1\,\% (Sección~\ref{sec:mt_entorno_espacial}). El RO4350B queda muy por debajo de ambos.
 \end{itemize}
+
 \subsection{Normas de calificación de placas}
 \label{sec:mt_normas_pcb}
 
@@ -261,21 +267,21 @@ La inductancia de una vía se puede estimar con la aproximación de Johnson \cit
     L \approx 5{,}08\,h\left[\ln\left(\frac{4h}{d}\right) + 1\right]\ \text{nH},
     \label{eq:inductancia_via}
 \end{equation}
-con $L$ la inductancia de la vía, y $h$ y $d$ (largo y diámetro del taladro) en pulgadas. Con esa fórmula, una vía de 0,3\,mm en una placa de 1,6\,mm resulta en 1,3\,nH, cuya \gl{reactancia}{reactancia} ($X = 2\pi f L$) es de 3,6\,$\Omega$ a 435\,MHz (cálculo propio, script \archivo{calculos\_rf.py}; la Figura~\ref{fig:via_reactancia} la muestra en función de la frecuencia).
+con $L$ la inductancia de la vía, y $h$ y $d$ (largo y diámetro del taladro) en pulgadas. Con esa fórmula, una vía de 0,3\,mm en una placa de 1,6\,mm resulta en 1,3\,nH, cuya \gl{reactancia}{reactancia} ($X = 2\pi f L$) es de 3,6\,$\Omega$ a 435\,MHz (cálculo propio).
 
 En un circuito de 50\,$\Omega$, una impedancia en serie de 3,6\,$\Omega$ en el retorno de un capacitor o del terminal de masa de un transistor no es despreciable, ya que desplaza la adaptación y reduce la ganancia. Cuatro vías en paralelo la bajan a unos 0,9\,$\Omega$, y con un dieléctrico de 0,8\,mm la inductancia de cada vía baja a 0,54\,nH. De ahí salen dos reglas: colocar varias vías en cada terminal de masa de los componentes de RF, y ubicarlas al lado del \gl{\emph{pad}}{pad}.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics{marco_teorico/via_reactancia.pdf}
-    \caption[Reactancia de una vía de masa en función de la frecuencia.]{Reactancia de una vía de 0,3\,mm en una placa de 1,6\,mm ($L \approx 1{,}3$\,nH, ecuación~\eqref{eq:inductancia_via}) y de dos y cuatro vías en paralelo. Cálculo propio, script \archivo{calculos\_rf.py}; la línea punteada marca 435\,MHz (Fuente: Propia)}
+    \caption[Reactancia de una vía de masa en función de la frecuencia.]{Reactancia de una vía de 0,3\,mm en una placa de 1,6\,mm ($L \approx 1{,}3$\,nH, ecuación~\eqref{eq:inductancia_via}) y de dos y cuatro vías en paralelo. Cálculo propio; la línea punteada marca 435\,MHz (Fuente: Propia)}
     \label{fig:via_reactancia}
 \end{figure}
 
 \subsubsection{Reglas de práctica}
 \label{sec:mt_reglas_practica}
 
-La Tabla~\ref{tab:reglas_layout} resume las reglas propuestas para la cadena de RF y la fuente de cada una.
+La Tabla~\ref{tab:reglas_layout} resume las reglas de layout habituales para una cadena de RF y la fuente de cada una.
 
 \begin{table}[htbp]
     \centering
@@ -284,24 +290,22 @@ La Tabla~\ref{tab:reglas_layout} resume las reglas propuestas para la cadena de 
         \toprule
         Tema & Regla & Origen \\
         \midrule
-        Plano de referencia & Plano de masa continuo bajo toda pista de RF, sin cortes ni ranuras. Es la condición de existencia de la microstrip y la CPWG. & Fuentes \cite{pozar2011, steer_microstrip, rfe_gcpw} \\
+        Plano de referencia & Plano de masa continuo bajo toda pista de RF, sin cortes ni ranuras. Es la condición de existencia de la microstrip y la CPWG. & \cite{pozar2011, steer_microstrip, rfe_gcpw} \\
         Vías de masa & Varias vías por terminal de masa de RF, junto al \emph{pad} (Sección~\ref{sec:mt_vias_masa}). & Cálculo propio y \cite{johnson_via} \\
-        Costura de masas & Vías entre masas superior e inferior con paso menor que $\lambda_g/20$ y en los bordes de la placa. & Cálculo propio y \cite{rfe_gcpw} \\
+        Costura de masas & Vías entre masas superior e inferior con paso menor que $\lambda_g/10$, y en los bordes de la placa (Sección~\ref{sec:mt_cpwg}); en vallados de blindaje, más densas (Sección~\ref{sec:mt_blindaje_placa}). & \cite{simons2001, rfe_gcpw} \\
         Ancho de pista & Ancho de 50\,$\Omega$ calculado con el \gl{apilado}{apilado} real del fabricante (Tabla~\ref{tab:ancho_microstrip}), y comprobado con su herramienta. & Cálculo propio y \cite{steer_microstrip} \\
-        Orden de la cadena & Disponer las etapas de la cadena en línea recta, con entrada y salida lo más separadas que permita la placa, para limitar el acople y la realimentación. & Práctica, sin fuente consultada \\
+        Orden de la cadena & Disponer las etapas en línea recta, con entrada y salida lo más separadas que permita la placa, para limitar el acople y la realimentación. & \cite{ott2009} \\
         Aislación & Compartimentos o blindajes entre etapas si la ganancia es alta. & Sección~\ref{sec:mt_blindaje} \\
-        Curvas & Pistas de 50\,$\Omega$ con ángulos de $45^\circ$ o curvas suaves, no de $90^\circ$. & Práctica, sin fuente consultada \\
-        Pads y pista & Adaptar el ancho de la pista al \emph{pad} del componente; una pista de 3,3\,mm es muy ancha para un \emph{pad} 0603 (\gl{\emph{taper}}{taper} o \gl{\emph{prepreg}}{prepreg} fino). & Cálculo propio (Tabla~\ref{tab:ancho_microstrip}); práctica \\
-        Desacople de continua & Capacitores de valores distintos en paralelo, cerca del pin de alimentación y con vías propias. & Práctica, sin fuente consultada \\
-        Cupones de ensayo & Una pista de 50\,$\Omega$ de prueba en el mismo panel para medir con un analizador. & Práctica, sin fuente consultada \\
+        Curvas & Pistas de 50\,$\Omega$ con esquinas recortadas o curvas suaves, no de $90^\circ$ (Figura~\ref{fig:pista_formas}). & \cite{douville1978} \\
+        Pads y pista & Adaptar el ancho de la pista al \emph{pad} del componente; una pista de 3,3\,mm es muy ancha para un \emph{pad} 0603 (\gl{\emph{taper}}{taper} o \gl{\emph{prepreg}}{prepreg} fino). & Cálculo propio (Tabla~\ref{tab:ancho_microstrip})\\
+        Desacople de continua & Capacitores de valores distintos en paralelo, cerca del pin de alimentación y con vías propias. & \cite{adi_mt101} \\
+        Cupones de ensayo & Una pista de 50\,$\Omega$ de prueba en el mismo panel, para medir su impedancia por reflectometría. & \cite{ipc_tm650_2557} \\
         \bottomrule
     \end{tabularx}
-    \caption{Reglas de layout propuestas para la cadena de RF y origen de cada una (Fuente: Propia)}
+    \caption{Reglas de layout para una cadena de RF y origen de cada una (Fuente: Propia)}
     \label{tab:reglas_layout}
 \end{table}
 
-% NOTA: la regla de desacople coincide con los requisitos de la red de
-% polarización de la Sección de polarización y estabilidad (rfe_bias_mmic).
 La Figura~\ref{fig:pista_formas} ilustra dos de estas reglas: la transición cónica para adaptar la pista al \emph{pad} y el recorte de las esquinas.
 
 \begin{figure}[htbp]
@@ -314,23 +318,23 @@ La Figura~\ref{fig:pista_formas} ilustra dos de estas reglas: la transición có
 \label{sec:mt_entorno_espacial}
 
 \begin{description}[style=unboxed, leftmargin=0pt]
-    \item[Vacío y calor.] Sin convección, el calor de una etapa de potencia solo sale por conducción y radiación. Para el layout implica \emph{pads} térmicos grandes, vías térmicas bajo el encapsulado y un camino de cobre hasta la estructura; el desarrollo está en la Sección~\ref{sec:mt_calor_vacio}. La CPWG, que permite apoyar el componente sobre las masas superiores, favorece este camino \cite{rfe_gcpw}.
-    \item[Ciclado térmico.] La expansión en $z$ del FR406 (60\,ppm/$^\circ$C bajo $T_g$) es casi el doble que la del RO4350B (32\,ppm/$^\circ$C), mientras que el cobre de las vías metalizadas tiene un CTE bastante menor que el laminado en $z$ (Tabla~\ref{tab:fr4_rogers}); esa diferencia es la que fatiga las vías con los ciclos térmicos.
-    \item[Desgasificación.] La CDS exige que los materiales cumplan TML $\leq 1\,\text{\%}$ y CVCM $\leq 0{,}1\,\text{\%}$ (Sección~\ref{sec:mt_cds_generales} \cite{cds_rev14_1}). Esto alcanza al laminado, la máscara, los recubrimientos y los adhesivos. El RO4350B figura con TML de 0,12\,\% y CVCM de 0,02\,\% \cite{rogers_outgassing}, y un laminado epoxi--vidrio FR-4 (N-205) tiene 0,24\,\% y 0,01\,\% en la base de la NASA \cite{spacematdb_n205}; ambos cumplen el criterio, pero el segundo no es el FR406 de esta sección. El ensayo de desgasificación en vacío térmico para el cribado de materiales espaciales está normalizado en la ECSS-Q-ST-70-02C \cite{ecss_q_st_70_02c}.
-    \item[Estaño puro.] Los acabados de estaño puro pueden generar «bigotes» (\gl{\emph{whiskers}}{bigotes_estano}) que provocan desde derivas hasta cortocircuitos; en vacío, uno de ellos puede vaporizarse y sostener un arco de plasma. La NASA recomienda evitar el estaño puro y considera aceptable alearlo con plomo, en una proporción de al menos 3\,\% en peso. Los recubrimientos conformales ayudan, pero se desconocen sus límites \cite{brusse_tin}. Esto afecta tanto al acabado de la placa como a los terminales de los componentes que se elijan.
-    \item[Recubrimiento \gl{conformal}{recubrimiento_conformal}.] Un recubrimiento sobre una línea de RF modifica su $\varepsilon_e$ y su impedancia. No se encontró un valor numérico en las fuentes consultadas; si se usa, hay que incluirlo en la simulación.
+    \item[Vacío y calor.] Sin convección, el calor de una etapa de potencia solo sale por conducción y radiación. Para el layout implica \emph{pads} térmicos grandes, vías térmicas bajo el encapsulado y un camino de cobre hasta la estructura; el desarrollo está en la Sección~\ref{sec:mt_calor_vacio}.
+    \item[Ciclado térmico.] La diferencia entre el CTE en $z$ del laminado y el del cobre fatiga las vías metalizadas con los ciclos térmicos de la órbita; la comparación entre materiales está en la Sección~\ref{sec:mt_sustratos}.
+    \item[Desgasificación.] La CDS exige que los materiales cumplan TML $\leq 1\,\text{\%}$ y CVCM $\leq 0{,}1\,\text{\%}$ (Sección~\ref{sec:mt_cds_generales} \cite{cds_rev14_1}). Esto alcanza al laminado, la máscara, los recubrimientos y los adhesivos. El RO4350B figura con TML de 0,12\,\% y CVCM de 0,02\,\% \cite{rogers_outgassing}, y un laminado epoxi--vidrio FR-4 (N-205) tiene 0,24\,\% y 0,01\,\% en la base de la NASA \cite{spacematdb_n205}; ambos cumplen el criterio, aunque el segundo es un laminado distinto del de la Tabla~\ref{tab:fr4_rogers}.
+    \item[Estaño puro.] Los acabados de estaño puro pueden generar «bigotes» (\gl{\emph{whiskers}}{bigotes_estano}) que provocan desde derivas hasta cortocircuitos; en vacío, uno de ellos puede vaporizarse y sostener un arco de plasma. La NASA recomienda evitar el estaño puro y considera aceptable alearlo con plomo, en una proporción de al menos 3\,\% en peso. Los recubrimientos conformales ayudan, pero se desconocen sus límites \cite{brusse_tin}. Esto afecta tanto al acabado de la placa como a los terminales de los componentes.
+    \item[Recubrimiento \gl{conformal}{recubrimiento_conformal}.] El efecto depende del espesor y de la permitividad del recubrimiento, por lo que conviene incluirlo en el cálculo de las líneas.
 \end{description}
 
 \section{Gestión térmica y apantallamiento electromagnético}
 \label{sec:mt_termica}
 
-Esta sección trata dos problemas que el layout de RF de la Sección~\ref{sec:mt_layout} deja abiertos. El primero es dónde va el calor que disipa la placa cuando no hay aire, y el segundo es cómo evitar que una cadena de RF se acople consigo misma o con el resto del satélite. Los valores marcados como «cálculo propio» se reproducen con el script de Python \archivo{calculos\_termica\_emi.py}.
+Esta sección trata dos problemas que el layout de RF de la Sección~\ref{sec:mt_layout} deja abiertos. El primero es dónde va el calor que disipa la placa cuando no hay aire, y el segundo es cómo evitar que una cadena de RF se acople consigo misma o con el resto del satélite.
 \subsection{Transferencia de calor en vacío}
 \label{sec:mt_calor_vacio}
 
 \subsubsection{Mecanismos y planteo}
 
-En órbita no hay convección: el calor se mueve por conducción dentro del satélite y por radiación hacia el exterior \cite{nasa_soa_thermal}. El balance de energía del satélite incluye las cargas solar, de \gl{albedo}{albedo} (luz solar reflejada por el planeta) y de emisión planetaria (radiación infrarroja que emite el propio planeta), más el calor generado y el almacenado, y se cierra con la radiación emitida \cite{nasa_soa_thermal}. Un CubeSat tiene poca \gl{masa térmica}{masa_termica}, superficie y volumen limitados, poca potencia disponible para control activo y electrónica apilada muy cerca, de modo que disipar potencia es difícil y los componentes quedan muy acoplados entre sí \cite{nasa_soa_thermal}. En los CubeSat suele no haber lugar para aislación multicapa, por lo que la solución térmica es en gran parte un problema de recubrimientos \cite{nasa_soa_thermal} (esto último es una decisión de la estructura del satélite y no de la placa).
+En órbita no hay convección: el calor se mueve por conducción dentro del satélite y por radiación hacia el exterior \cite{nasa_soa_thermal}. El balance de energía del satélite incluye las cargas solar, de \gl{albedo}{albedo} (luz solar reflejada por el planeta) y de emisión planetaria (radiación infrarroja que emite el propio planeta), más el calor generado y el almacenado, y se cierra con la radiación emitida \cite{nasa_soa_thermal}. Un CubeSat tiene poca \gl{masa térmica}{masa_termica}, superficie y volumen limitados, poca potencia disponible para control activo y electrónica apilada muy cerca, de modo que disipar potencia es difícil y los componentes quedan muy acoplados entre sí \cite{nasa_soa_thermal}. En los CubeSat suele no haber lugar para aislación multicapa, por lo que la solución térmica es en gran parte un problema de recubrimientos \cite{nasa_soa_thermal}.
 
 Para el diseño de la placa interesa el tramo interior: el camino del calor desde el componente hasta la estructura (Figura~\ref{fig:red_termica}). Cada tramo se modela como una \gl{resistencia térmica}{resistencia_termica} en serie, y la temperatura del componente es la de la estructura más la potencia por la suma de las resistencias. En la figura, $R_\text{jc}$ es la resistencia entre la unión del componente y su encapsulado (\emph{junction-to-case}), $R_\text{vías}$ la de las vías térmicas, $R_\text{plano}$ la del cobre de la placa hasta el separador, $R_\text{sep}$ la del separador con sus uniones atornilladas y $R_\text{rad}$ la del intercambio radiante con el interior del satélite, que es un camino alternativo de menor peso (Sección~\ref{sec:mt_radiacion_conduccion}).
 
@@ -369,7 +373,7 @@ Con $T = 300$\,K y $\varepsilon_\text{rad} = 0{,}9$ resulta $h_r = 5{,}5$\,W/(m$
         0,1 & 0,61 & 0,011 & 15 a 24 \\
         \bottomrule
     \end{tabular}
-    \caption[Intercambio radiante de una placa PC/104 para distintas emisividades.]{Intercambio radiante de una placa PC/104 a 300\,K para distintas emisividades (ecuación~\eqref{eq:hr}), y cociente entre la conducción por los separadores (0,16 a 0,26\,W/K) y la radiación (cálculo propio, script \archivo{calculos\_termica\_emi.py}) (Fuente: Propia)}
+    \caption[Intercambio radiante de una placa PC/104 para distintas emisividades.]{Intercambio radiante de una placa PC/104 a 300\,K para distintas emisividades (ecuación~\eqref{eq:hr}), y cociente entre la conducción por los separadores (0,16 a 0,26\,W/K) y la radiación (cálculo propio) (Fuente: Propia)}
     \label{tab:radiacion_placa}
 \end{table}
 
@@ -405,7 +409,7 @@ La Tabla~\ref{tab:k_equivalente} da el resultado para tres apilados, suponiendo 
         4 capas de 70\,µm & 0,280 & 68,1 & 0,424 \\
         \bottomrule
     \end{tabular}
-    \caption[Conductividad equivalente de una placa de 1,6\,mm.]{Conductividad térmica equivalente de una placa de 1,6\,mm (cálculo propio con la ecuación~\eqref{eq:k_equivalente}, script \archivo{calculos\_termica\_emi.py}); los apilados son ejemplos (Fuente: Propia)}
+    \caption[Conductividad equivalente de una placa de 1,6\,mm.]{Conductividad térmica equivalente de una placa de 1,6\,mm (cálculo propio); los apilados son ejemplos (Fuente: Propia)}
     \label{tab:k_equivalente}
 \end{table}
 
@@ -440,7 +444,7 @@ Para un taladro de 0,3\,mm ($r_e = 0{,}15$\,mm) en una placa de 1,6\,mm, sin rel
 \begin{figure}[htbp]
     \centering
     \includegraphics{marco_teorico/vias_rtermica.pdf}
-    \caption[Resistencia térmica de un conjunto de vías.]{Resistencia térmica de un conjunto de vías de 0,3\,mm en paralelo con el FR-4 bajo un \emph{pad} de $5\,\text{mm} \times 5\,\text{mm}$, en una placa de 1,6\,mm (cálculo propio con la ecuación~\eqref{eq:r_via}, script \archivo{calculos\_termica\_emi.py}) (Fuente: Propia)}
+    \caption[Resistencia térmica de un conjunto de vías.]{Resistencia térmica de un conjunto de vías de 0,3\,mm en paralelo con el FR-4 bajo un \emph{pad} de $5\,\text{mm} \times 5\,\text{mm}$, en una placa de 1,6\,mm (cálculo propio con la ecuación~\eqref{eq:r_via}) (Fuente: Propia)}
     \label{fig:vias_rtermica}
 \end{figure}
 
@@ -453,7 +457,7 @@ En una pila PC/104 no hay una placa madre: el calor llega a la estructura por lo
 La NASA publica \gl{conductancias}{conductancia_termica} de uniones atornilladas que dependen del tamaño del tornillo y del par: por ejemplo, 3,51\,W/K para un tornillo de 1/4--28 sobre una superficie chica y rígida y 1,054\,W/K sobre superficies grandes y delgadas, y 0,21\,W/K y 0,105\,W/K para un tornillo 2--56 en los mismos dos casos \cite{nasa_soa_thermal}. Un ensayo de Goddard sobre una caja electrónica real en vacío mostró que los datos de catálogo, medidos en muestras chicas a presión alta, sobrestiman lo que logra una unión atornillada real, porque con tornillos solo en el perímetro el centro se separa. Los materiales de interfaz mejoraron la conductancia entre 1,2 y 28 veces según el material \cite{steinfeld_tfaws}. Los rellenos térmicos comerciales que cita la NASA tienen conductividades de 5\,W/(m\,K) y 6\,W/(m\,K) \cite{nasa_soa_thermal}.
 
 \paragraph{Estimación para una pila PC/104.}
-Se estima la conductancia de los cuatro separadores con los datos anteriores. Hipótesis: separadores de aluminio ($k = 218$\,W/(m\,K) \cite{guerra_thermal}) de 5\,mm de diámetro exterior, 3,2\,mm interior y 15\,mm de largo (separación entre módulos supuesta, a confirmar con la pila real; Sección~\ref{sec:mt_pc104}), con dos uniones atornilladas por separador cuya conductancia se toma como la del tornillo chico de la NASA, 0,105\,W/K y 0,21\,W/K. El cuerpo del separador aporta 0,17\,W/K, y la Tabla~\ref{tab:separadores} resume el resultado. En ella, $R$ es la resistencia térmica del camino de un separador (su cuerpo más las dos uniones), $G = 4/R$ es la conductancia de los cuatro separadores en paralelo y $\Delta T$ es el salto de temperatura entre la placa y la estructura para una disipación de ejemplo de 2\,W.
+Se estima la conductancia de los cuatro separadores con los datos anteriores. Hipótesis: separadores de aluminio ($k = 218$\,W/(m\,K) \cite{guerra_thermal}) de 5\,mm de diámetro exterior, 3,2\,mm interior y 15\,mm de largo (valor cercano a la separación nominal de 15,24\,mm entre módulos PC/104 \cite{pc104_spec_v24}; Sección~\ref{sec:mt_pc104}), con dos uniones atornilladas por separador cuya conductancia se toma como la del tornillo chico de la NASA, 0,105\,W/K y 0,21\,W/K. El cuerpo del separador aporta 0,17\,W/K, y la Tabla~\ref{tab:separadores} resume el resultado. En ella, $R$ es la resistencia térmica del camino de un separador (su cuerpo más las dos uniones), $G = 4/R$ es la conductancia de los cuatro separadores en paralelo y $\Delta T$ es el salto de temperatura entre la placa y la estructura para una disipación de ejemplo de 2\,W.
 
 \begin{table}[htbp]
     \centering
@@ -465,7 +469,7 @@ Se estima la conductancia de los cuatro separadores con los datos anteriores. Hi
         0,21  & 15,5 & 0,259 &  7,7 \\
         \bottomrule
     \end{tabularx}
-    \caption[Estimación de la conductancia de los separadores.]{Estimación del camino por cuatro separadores de aluminio, con dos uniones atornilladas cada uno (cálculo propio, script \archivo{calculos\_termica\_emi.py}) (Fuente: Propia)}
+    \caption[Estimación de la conductancia de los separadores.]{Estimación del camino por cuatro separadores de aluminio, con dos uniones atornilladas cada uno (cálculo propio) (Fuente: Propia)}
     \label{tab:separadores}
 \end{table}
 
@@ -476,7 +480,7 @@ Primero, las uniones dominan la resistencia: más de la mitad de $R$ está en el
 \subsubsection{Qué se necesita y qué normas existen}
 \label{sec:mt_emc_normas}
 
-En el relevamiento de la CDS de la Sección~\ref{sec:mt_cds} la RF aparece desde la seguridad (inhibiciones y licencias), y no se relevó un requisito numérico de emisión o inmunidad electromagnética. Para satélites en general, la norma ECSS-E-ST-20-07C Rev.~2 (3 de enero de 2022), \emph{Electromagnetic compatibility}, fija requisitos detallados de sistema, condiciones de ensayo, verificación a nivel de sistema y métodos de ensayo de subsistemas y equipos, con límites informativos en un anexo \cite{ecss_e_st_20_07c}.
+La CDS trata la RF desde la seguridad (inhibiciones y licencias) y no fija requisitos numéricos de emisión o inmunidad electromagnética (Sección~\ref{sec:mt_cds}). Para satélites en general, la norma ECSS-E-ST-20-07C Rev.~2 (3 de enero de 2022), \emph{Electromagnetic compatibility}, fija requisitos detallados de sistema, condiciones de ensayo, verificación a nivel de sistema y métodos de ensayo de subsistemas y equipos, con límites informativos en un anexo \cite{ecss_e_st_20_07c}.
 
 Para una cadena de RF hay tres necesidades concretas. La primera es que la etapa de potencia no se realimente y oscile (Sección~\ref{sec:mt_aislacion}). La segunda es que el transmisor no interfiera al receptor ni a la electrónica digital del satélite, cuya fuente de ruido son además los reguladores conmutados y los \emph{clocks}. La tercera es que los armónicos y las espurias que genera el amplificador no salgan a la antena, tarea de un filtro a la salida de la cadena (Sección~\ref{sec:mt_filtros}). Las dos primeras son de layout y blindaje, y son el tema de esta sección.
 
@@ -499,7 +503,7 @@ con $t$ el espesor del blindaje, $\omega$ la frecuencia angular, $\mu$ la permea
         Aluminio & 435 & 3,97 & 9,63 & 438 & 79,8 \\
         \bottomrule
     \end{tabular}
-    \caption[Blindaje de una lámina de 0,2\,mm de cobre o aluminio.]{Profundidad de penetración y pérdidas de una lámina de 0,2\,mm (cálculo propio con la ecuación~\eqref{eq:blindaje}, script \archivo{calculos\_termica\_emi.py}). Conductividades: cobre $5{,}8 \times 10^{7}$\,S/m y aluminio $3{,}7 \times 10^{7}$\,S/m \cite{rosehulman_shielding} (Fuente: Propia)}
+    \caption[Blindaje de una lámina de 0,2\,mm de cobre o aluminio.]{Profundidad de penetración y pérdidas de una lámina de 0,2\,mm (cálculo propio con la ecuación~\eqref{eq:blindaje}). Conductividades: cobre $5{,}8 \times 10^{7}$\,S/m y aluminio $3{,}7 \times 10^{7}$\,S/m \cite{rosehulman_shielding} (Fuente: Propia)}
     \label{tab:blindaje_lamina}
 \end{table}
 
@@ -508,7 +512,7 @@ La conclusión de la Tabla~\ref{tab:blindaje_lamina} es que en UHF cualquier lá
 \begin{figure}[htbp]
     \centering
     \includegraphics{marco_teorico/profundidad_penetracion.pdf}
-    \caption[Profundidad de penetración en cobre y aluminio.]{Profundidad de penetración $\delta = 1/\sqrt{\pi f \mu_0 \sigma}$ del cobre y del aluminio en función de la frecuencia (cálculo propio, script \archivo{calculos\_termica\_emi.py}, con las conductividades de la Tabla~\ref{tab:blindaje_lamina}). A 435\,MHz, $\delta$ es de 3,17\,µm en el cobre y de 3,97\,µm en el aluminio (Fuente: Propia)}
+    \caption[Profundidad de penetración en cobre y aluminio.]{Profundidad de penetración $\delta = 1/\sqrt{\pi f \mu_0 \sigma}$ del cobre y del aluminio en función de la frecuencia (cálculo propio). A 435\,MHz, $\delta$ es de 3,17\,µm en el cobre y de 3,97\,µm en el aluminio (Fuente: Propia)}
     \label{fig:profundidad_penetracion}
 \end{figure}
 
@@ -529,14 +533,14 @@ Una abertura de dimensión mayor $l$ deja pasar la señal de forma apreciable po
         20 & 7,5 & 24,7 & 18,7 \\
         \bottomrule
     \end{tabular}
-    \caption[Efectividad de blindaje limitada por una abertura.]{Efectividad de blindaje limitada por una abertura de dimensión mayor $l$ (cálculo propio, $R \approx 20\log(f_c/f)$ con $f_c = 15\,000\ \text{MHz}/l$, script \archivo{calculos\_termica\_emi.py}) (Fuente: Propia)}
+    \caption[Efectividad de blindaje limitada por una abertura.]{Efectividad de blindaje limitada por una abertura de dimensión mayor $l$ (cálculo propio, $R \approx 20\log(f_c/f)$ con $f_c = 15\,000\ \text{MHz}/l$) (Fuente: Propia)}
     \label{tab:blindaje_abertura}
 \end{table}
 
 \begin{figure}[htbp]
     \centering
     \includegraphics{marco_teorico/blindaje_abertura.pdf}
-    \caption[Efectividad de blindaje frente al tamaño de la abertura.]{Efectividad de blindaje limitada por una abertura, según su dimensión mayor, a dos frecuencias (cálculo propio con el modelo de la Sección~\ref{sec:mt_aberturas}, script \archivo{calculos\_termica\_emi.py}) (Fuente: Propia)}
+    \caption[Efectividad de blindaje frente al tamaño de la abertura.]{Efectividad de blindaje limitada por una abertura, según su dimensión mayor, a dos frecuencias (cálculo propio con el modelo de la Sección~\ref{sec:mt_aberturas}) (Fuente: Propia)}
     \label{fig:blindaje_abertura}
 \end{figure}
 
@@ -545,7 +549,7 @@ El modelo es una cota simple: trata la abertura como un orificio aislado en una 
 \subsubsection{Blindaje a nivel de placa}
 \label{sec:mt_blindaje_placa}
 
-El blindaje de una etapa de RF sobre la placa se realiza con una carcasa metálica soldada a un marco de cobre, unido al plano de masa inferior con una hilera de vías. El artículo de síntesis del anteproyecto de guía IEEE P2716 sobre blindajes de placa confirma que las aberturas (rendijas entre la tapa y el marco, huecos en las esquinas, orificios de ventilación) son un factor mayor en la efectividad real, y que las vías demasiado separadas pueden producir fugas, aunque no da una regla de separación \cite{dawson2023}. Una fuente divulgativa propone un paso de vías menor que $\lambda/20$, con carcasas de acero estañado o \gl{alpaca}{alpaca} de 0,2 a 0,3\,mm, y da 40 a 60\,dB de efectividad para una carcasa y 40 a 70\,dB de aislación entre dos adyacentes \cite{rfe_shielded_compartment}. Esa fuente no cita referencias, y se la toma con cautela.
+El blindaje de una etapa de RF sobre la placa se realiza con una carcasa metálica soldada a un marco de cobre, unido al plano de masa inferior con una hilera de vías. El artículo de síntesis del anteproyecto de guía IEEE P2716 sobre blindajes de placa señala que las aberturas (rendijas entre la tapa y el marco, huecos en las esquinas, orificios de ventilación) son un factor mayor en la efectividad real, y que las vías demasiado separadas pueden producir fugas, aunque no da una regla de separación \cite{dawson2023}. Es habitual indicar un paso de vías menor que $\lambda/20$, con carcasas de acero estañado o \gl{alpaca}{alpaca} de 0,2 a 0,3\,mm, y se mencionan efectividades de 40 a 60\,dB para una carcasa y de 40 a 70\,dB de aislación entre dos adyacentes \cite{rfe_shielded_compartment}.
 
 Aplicando el modelo de la Sección~\ref{sec:mt_aberturas} al espacio entre vías, un paso de $\lambda/20$ corresponde a una abertura de $l = \lambda/20$ y a una efectividad de $20\log 10 = 20$\,dB exactamente, sin importar la frecuencia. Es decir, $\lambda/20$ es un mínimo, y para llegar a 40\,dB hace falta un paso diez veces menor ($\lambda/200$). La Tabla~\ref{tab:vallado_vias} muestra los números para 435\,MHz y para su segundo armónico.
 
@@ -562,13 +566,13 @@ Aplicando el modelo de la Sección~\ref{sec:mt_aberturas} al espacio entre vías
         2  & 44,7 & 38,7 \\
         \bottomrule
     \end{tabular}
-    \caption[Efectividad del vallado de vías según su paso.]{Efectividad estimada del vallado de vías de masa según el paso (cálculo propio, $20\log(\lambda/2p)$, con $p$ el paso entre vías y $\lambda$ la longitud de onda; script \archivo{calculos\_termica\_emi.py}) (Fuente: Propia)}
+    \caption[Efectividad del vallado de vías según su paso.]{Efectividad estimada del vallado de vías de masa según el paso (cálculo propio, $20\log(\lambda/2p)$, con $p$ el paso entre vías y $\lambda$ la longitud de onda) (Fuente: Propia)}
     \label{tab:vallado_vias}
 \end{table}
 
 \begin{description}[style=unboxed, leftmargin=0pt]
-    \item[Material de la carcasa.] Una carcasa de acero estañado trae el problema de los filamentos de estaño de la Sección~\ref{sec:mt_entorno_espacial}: la NASA recomienda evitar los acabados de estaño puro \cite{brusse_tin}. La alpaca (\emph{nickel silver}) figura como alternativa en la fuente anterior \cite{rfe_shielded_compartment}.
-    \item[Líneas de continua y control.] La fuente divulgativa recomienda filtrar las líneas de alimentación y control en la pared del blindaje con \gl{capacitores pasantes}{capacitor_pasante} o pines filtrados \cite{rfe_shielded_compartment}, para que el cable no sea la abertura.
+    \item[Material de la carcasa.] Una carcasa de acero estañado trae el problema de los filamentos de estaño de la Sección~\ref{sec:mt_entorno_espacial}: la NASA recomienda evitar los acabados de estaño puro \cite{brusse_tin}. La alpaca (\emph{nickel silver}) es una alternativa habitual \cite{rfe_shielded_compartment}.
+    \item[Líneas de continua y control.] Se recomienda filtrar las líneas de alimentación y control en la pared del blindaje con \gl{capacitores pasantes}{capacitor_pasante} o pines filtrados \cite{rfe_shielded_compartment}, para que el cable no sea la abertura.
     \item[Calor.] Una carcasa cerrada sobre el amplificador cubre justo el punto caliente; la tapa no debe ser el único camino de calor (Sección~\ref{sec:mt_camino_estructura}).
     \item[Desgasificación.] Las juntas conductoras, los absorbentes y los adhesivos del blindaje deben cumplir el criterio de TML y CVCM de la CDS (Secciones~\ref{sec:mt_cds_generales} y \ref{sec:mt_entorno_espacial}).
 \end{description}
@@ -576,6 +580,6 @@ Aplicando el modelo de la Sección~\ref{sec:mt_aberturas} al espacio entre vías
 \subsubsection{Aislación entre etapas de la cadena}
 \label{sec:mt_aislacion}
 
-Un amplificador con ganancia $G$ y una trayectoria parásita de aislación $I$ entre su salida y su entrada forman un lazo de realimentación con ganancia $G - I$ ($G$ e $I$ en decibeles; la aislación es la atenuación de esa trayectoria). Para que el lazo no oscile hace falta $I > G$ con un margen. Por ejemplo, con $G = 20$\,dB y un margen de 10\,dB, la aislación necesaria es de 30\,dB. Es un criterio propio que no sustituye un análisis de estabilidad como el que se hace con los parámetros S del dispositivo \cite{gonzalez1996} (Sección~\ref{sec:mt_estabilidad}).
+Un amplificador con ganancia $G$ y una trayectoria parásita de aislación $I$ entre su salida y su entrada forman un lazo de realimentación con ganancia $G - I$ ($G$ e $I$ en decibeles; la aislación es la atenuación de esa trayectoria). Para que el lazo no oscile hace falta $I > G$ con un margen. Por ejemplo, con $G = 20$\,dB y un margen de 10\,dB, la aislación necesaria es de 30\,dB. Es un criterio simplificado que no sustituye un análisis de estabilidad como el que se hace con los parámetros S del dispositivo \cite{gonzalez1996} (Sección~\ref{sec:mt_estabilidad}).
 
-La misma fuente divulgativa estima una aislación natural de 30 a 50\,dB para etapas separadas por más de 20\,mm y de 40 a 70\,dB con carcasas adyacentes \cite{rfe_shielded_compartment}. Si esos órdenes de magnitud fueran correctos, una cadena de etapas en línea recta cumpliría el ejemplo de 30\,dB sin blindaje, y la carcasa sería necesaria si la ganancia es mayor o si el espacio obliga a juntar etapas. Esto debe confirmarse con la ganancia real y por simulación o medición.
+Como orden de magnitud, se mencionan aislaciones de 30 a 50\,dB entre etapas separadas más de 20\,mm y de 40 a 70\,dB con carcasas adyacentes \cite{rfe_shielded_compartment}. Con esos valores, una cadena de etapas en línea recta alcanzaría los 30\,dB del ejemplo sin blindaje, y la carcasa se vuelve necesaria cuando la ganancia es mayor o cuando el espacio obliga a juntar las etapas; en cualquier caso, la aislación real debe verificarse por simulación o medición.

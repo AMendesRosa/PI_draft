@@ -1,0 +1,29 @@
+% Figura del Marco Teórico: pasabanda_transformacion
+
+\documentclass[11pt,border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath}
+\usepackage[american]{circuitikz}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\ctikzset{inductors/scale=0.8, capacitors/scale=0.8}
+\begin{tikzpicture}[font=\small]
+  % Elemento serie
+  \draw (0,3) node[ocirc]{} to[cute inductor, l={$L_k = g_k$}] (2.2,3) node[ocirc]{};
+  \draw[-{Latex[length=3mm]}, thick] (2.8,3) -- (3.8,3);
+  \draw (4.4,3) node[ocirc]{} to[cute inductor, l=$L'_k$] (6.2,3) to[C, l=$C'_k$] (7.8,3) node[ocirc]{};
+  \node[align=left, anchor=west] at (8.4,3) {$L'_k = \dfrac{L_k Z_0}{\omega_0 \Delta}$\\[6pt] $C'_k = \dfrac{\Delta}{\omega_0 L_k Z_0}$};
+  % Elemento en paralelo
+  \draw (0,1.2) node[ocirc]{} -- (2.2,1.2) node[ocirc]{};
+  \draw (1.1,1.2) node[circ]{} to[C, l={$C_k = g_k$}] (1.1,-0.4) node[ground]{};
+  \draw[-{Latex[length=3mm]}, thick] (2.8,0.6) -- (3.8,0.6);
+  \draw (4.4,1.2) node[ocirc]{} -- (7.8,1.2) node[ocirc]{};
+  \draw (5.4,1.2) node[circ]{} to[cute inductor, l_=$L'_k$] (5.4,-0.4) node[ground]{};
+  \draw (6.8,1.2) node[circ]{} to[C, l=$C'_k$] (6.8,-0.4) node[ground]{};
+  \node[align=left, anchor=west] at (8.4,0.6) {$L'_k = \dfrac{\Delta Z_0}{\omega_0 C_k}$\\[6pt] $C'_k = \dfrac{C_k}{\omega_0 \Delta Z_0}$};
+  \node at (1.1,4.1) {Prototipo pasabajos};
+  \node at (6.1,4.1) {Filtro pasabanda};
+\end{tikzpicture}
+\end{document}

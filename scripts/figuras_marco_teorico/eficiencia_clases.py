@@ -1,13 +1,7 @@
-"""
-Eficiencia de drenador teórica de las clases de operación.
+# Genera eficiencia_angulo.png y eficiencia_backoff.png: eficiencia de drenador
+# teórica en función del ángulo de conducción, y eficiencia de las clases A y B en
+# función del back-off de la potencia de salida.
 
-Rehecho a partir de las figuras de la PS de Ernesto Monja (no se contaba con
-su script). Genera, en Figuras/marco_teorico/:
-  - eficiencia_angulo.png:  ecuación eq:eficiencia_theta, eficiencia en función
-    del ángulo de conducción, con la zona de clase AB sombreada.
-  - eficiencia_backoff.png: ecuación eq:eficiencia_backoff, eficiencia de las
-    clases A y B en función del back-off de la potencia de salida.
-"""
 import os
 import numpy as np
 import matplotlib

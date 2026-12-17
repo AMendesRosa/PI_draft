@@ -1,8 +1,9 @@
-"""Calculos propios del capitulo 4 de la PS (termica en vacio y blindaje).
+# Cálculos térmicos y de blindaje del Capítulo 6: conductividad equivalente de la
+# placa, resistencia térmica de vías, radiación frente a conducción, camino por los
+# separadores, profundidad de penetración, efectividad de blindaje de aberturas y
+# vallado de vías. Imprime los valores de las tablas y genera las figuras
+# blindaje_abertura.pdf y vias_rtermica.pdf.
 
-Origen: PS de Agustin Mendes Rosa (calculos/calculos_termica_emi.py)
-Genera Figuras/marco_teorico/blindaje_abertura.pdf y Figuras/marco_teorico/vias_rtermica.pdf
-"""
 import numpy as np
 c=299792458.0; mu0=4e-7*np.pi; sb=5.670374419e-8
 kcu=387.6; kfr=0.35; kal=218.0           # Guerra et al.
