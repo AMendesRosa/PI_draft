@@ -28,6 +28,7 @@ docs/hojas_de_datos/          Hojas de datos, una carpeta por fabricante
 docs/referencias/             Documentos citados, por tema
 scripts/                      Scripts de cálculo y de figuras (Python)
 simulaciones/                 Proyectos de Qucs / ADISimPLL
+                              (los .s2p del PE4312 no se versionan por la licencia de pSemi: cada uno los descarga de psemi.com y los copia en simulaciones/cadena/)
 pcb/                          Proyecto de la placa (KiCad)
 ```
 

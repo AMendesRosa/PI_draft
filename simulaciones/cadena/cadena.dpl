@@ -1,0 +1,48 @@
+<QucsStudio Schematic 5.9>
+<Properties>
+View=-206.992,-468.163,3001.39,1164.35,0.576984,0,0
+Grid=10,10,0
+DataSet=*.dat
+DataDisplay=*.sch
+OpenDisplay=1
+showFrame=0
+FrameText0=Title \n @PATH@@FILE@
+FrameText1=Drawn By:
+FrameText2=Date: @DATE@
+FrameText3=Revision:
+</Properties>
+<Symbol>
+</Symbol>
+<Components>
+</Components>
+<Wires>
+</Wires>
+<Diagrams>
+<Rect 290 -130 360 220 31 #c0c0c0 1 00 1 4.35e+08 500000 4.38e+08 1 -9.77358 0.02 -9.72 1 -1 0.5 1 -1 -1 -1 "" "" "">
+	<Legend 10 -100 0>
+	<"Muestra0" "" #0000ff 2 3 0 0 0 1 "">
+	  <Mkr 4.3572e+08 390 -180 5 1 0 0 0 50>
+	<"Muestra16" "" #ff0000 2 3 0 0 0 1 "">
+	<"Muestra31" "" #00dc00 2 3 0 0 0 1 "">
+</Rect>
+<Rect 290 160 360 220 31 #c0c0c0 1 00 1 4.35e+08 500000 4.38e+08 1 1 0.05 1.35 1 -1 0.5 1 -1 -1 -1 "" "" "">
+	<Legend 10 -100 0>
+	<"Main0.v" "V" #0000ff 2 3 0 0 0 1 "">
+	  <Mkr 4.3572e+08 390 -60 5 1 0 0 0 50>
+	<"Main16.v" "V" #ff0000 2 3 0 0 0 1 "">
+	  <Mkr 4.3572e+08 390 -130 5 1 0 0 0 50>
+	<"Main31.v" "V" #00dc00 2 3 0 0 0 1 "">
+	  <Mkr 4.3572e+08 390 -200 5 1 0 0 0 50>
+</Rect>
+<Rect 290 440 360 220 31 #c0c0c0 1 00 1 0 0.2 1 1 -0.1 0.5 1.1 1 -0.1 0.5 1.1 -1 -1 -1 "" "" "">
+	<Legend 10 -100 0>
+	<"Det0.v" "V" #0000ff 2 3 0 0 0 1 "">
+	  <Mkr 4.3572e+08 390 -60 5 1 0 0 0 50>
+	<"Det16.v" "V" #ff0000 2 3 0 0 0 1 "">
+	  <Mkr 4.3572e+08 390 -130 5 1 0 0 0 50>
+	<"Det31.v" "V" #00dc00 2 3 0 0 0 1 "">
+	  <Mkr 4.3572e+08 390 -200 5 1 0 0 0 50>
+</Rect>
+</Diagrams>
+<Paintings>
+</Paintings>

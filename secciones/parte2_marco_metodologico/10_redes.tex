@@ -184,7 +184,7 @@ Lejos de $f_0$, los resonadores compensados solo atenúan entre 4 y 16\,dB las e
     \label{tab:lc_preselector}
 \end{table}
 
-El preselector y los resonadores no deben conectarse directamente. Fuera de su banda de paso, ninguno de los dos filtros presenta 50\,$\Omega$: su impedancia es esencialmente reactiva, y la reactancia de uno resuena con la del otro y crea bandas de paso espurias que ninguno tiene por separado. Conectados en forma directa aparece una en torno a 490\,MHz, a solo 22,8\,dB por debajo de la banda de paso. Con una etapa activa entre ambos, que presente 50\,$\Omega$ a cada filtro, el peor rechazo entre $f_0 + 20$\,MHz y 600\,MHz pasa a 39,1\,dB (cálculo propio). En las simulaciones esa etapa se modeló como ideal, sumando en decibeles las respuestas de los dos filtros; en el diseño será uno de los amplificadores de la cadena. La Figura~\ref{fig:filtro_entrada_saw} compara las respuestas.
+El preselector y los resonadores no deben conectarse directamente. Fuera de su banda de paso, ninguno de los dos filtros presenta 50\,$\Omega$: su impedancia es esencialmente reactiva, y la reactancia de uno resuena con la del otro y crea bandas de paso espurias que ninguno tiene por separado. Conectados en forma directa aparece una en torno a 490\,MHz, a solo 22,8\,dB por debajo de la banda de paso. Si entre ambos se intercala un bloque que presente 50\,$\Omega$ a cada filtro, el peor rechazo entre $f_0 + 20$\,MHz y 600\,MHz pasa a 39,1\,dB (cálculo propio). Ese caso se modeló como una etapa ideal, sumando en decibeles las respuestas de los dos filtros, y sirve de referencia: en la cadena adoptada (Sección~\ref{sec:arq_seleccionada}) la separación la da el atenuador en $\pi$ de 3\,dB, cuyo efecto se verifica más adelante con la simulación del filtro completo. La Figura~\ref{fig:filtro_entrada_saw} compara las respuestas.
 
 \begin{figure}[htbp]
     \centering
@@ -193,6 +193,37 @@ El preselector y los resonadores no deben conectarse directamente. Fuera de su b
     \label{fig:filtro_entrada_saw}
 \end{figure}
 
+\subsubsection{Simulación del filtro completo}
+
+El filtro se simuló en uSimmics tal como queda en la cadena (Figura~\ref{fig:filtro_completo_esquematico}): el preselector de la Tabla~\ref{tab:lc_preselector}, el atenuador en $\pi$ de 3\,dB con los valores comerciales de 300 y 18\,$\Omega$ (Sección~\ref{sec:mt_atenuadores}), los tres resonadores compensados y el GALI-1+, representado por los parámetros S que publica el fabricante para 40\,mA y 25\,°C \cite{minicircuits_gali1}. Se hicieron dos simulaciones de parámetros S: una entre 435,2 y 436,2\,MHz, con pasos de 1\,kHz, para la banda de paso, y otra entre 50 y 1000\,MHz, con pasos de 0,5\,MHz, para el rechazo de las componentes no deseadas.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{redes/filtro_completo_esquematico.png}
+    \caption[Esquema de simulación del filtro de entrada completo.]{Esquema de simulación del filtro de entrada completo: preselector LC, atenuador en $\pi$ de 3\,dB, tres resonadores SAW compensados y GALI-1+ (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:filtro_completo_esquematico}
+\end{figure}
+
+La Figura~\ref{fig:filtro_completo_respuesta} muestra el resultado. En 435,72\,MHz la ganancia neta es de $+0{,}84$\,dB, es decir, el preselector, el atenuador y los resonadores restan unos 11,5\,dB a los 12,3\,dB del GALI-1+ en esa frecuencia, 0,2\,dB menos que la suma de sus pérdidas por separado. El ancho de banda a $-3$\,dB es de 99\,kHz, entre 435,673 y 435,772\,MHz. Fuera de la banda de paso la respuesta cae en forma continua, sin la banda espuria de la conexión directa: el atenuador basta para aislar los dos filtros, y el peor rechazo entre $f_0 + 20$\,MHz y 600\,MHz, en 455\,MHz, es de 36,9\,dB, solo 2,2\,dB menos que con la etapa ideal. Por debajo de la banda, en 415\,MHz, el rechazo es de 46,5\,dB (cálculo propio por simulación).
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{redes/filtro_completo_banda.png}
+        \caption{}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{redes/filtro_completo_ancha.png}
+        \caption{}
+    \end{subfigure}
+    \caption[Respuesta simulada del filtro de entrada completo.]{Respuesta simulada del filtro de entrada completo: (a) ganancia ($G$) y adaptación de entrada y de salida en la banda de paso; (b) ganancia entre 50 y 1000\,MHz, con marcadores en la subida, el oscilador local, la banda lateral superior y a $\pm 20$\,MHz de $f_0$ (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:filtro_completo_respuesta}
+\end{figure}
+
+La pérdida de retorno en la banda es de 15,7\,dB a la entrada y de 11,9\,dB a la salida. La de salida es bastante peor que la del GALI-1+ solo, de unos 26\,dB \cite{minicircuits_gali1}, y fuera de la banda baja a unos 4\,dB. La causa es la aislación inversa del GALI-1+: con $S_{12} \approx -17$\,dB y una ganancia de 12,3\,dB, lo que se refleja en su entrada vuelve a la salida atenuado solo unos 5\,dB, y fuera de la banda los resonadores reflejan casi toda la señal (cálculo propio). La derivación y el PE4312 ven, por lo tanto, unos 12\,dB de pérdida de retorno en la banda, y no los 26\,dB del amplificador aislado.
+
 \subsubsection{Resultados}
 
 La Tabla~\ref{tab:filtro_entrada_resultados} resume el desempeño de cada configuración con el plan de frecuencias de los resonadores: subida en 145,95\,MHz, bajada en 435,72\,MHz, oscilador local en 581,67\,MHz y banda lateral superior en 727,62\,MHz. El ruido a la salida se calculó con la ecuación~\eqref{eq:ruido_salida} y la ganancia máxima de la Tabla~\ref{tab:ganancia_total}.
@@ -200,25 +231,25 @@ La Tabla~\ref{tab:filtro_entrada_resultados} resume el desempeño de cada config
 \begin{table}[htbp]
     \centering
     \small
-    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} *{4}{>{\centering\arraybackslash}X}}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} *{5}{>{\centering\arraybackslash}X}}
         \toprule
-        Parámetro & LC solo & Resonadores solos & LC + resonadores, directo & LC + resonadores, aislados \\
+        Parámetro & LC solo & Resonadores solos & LC + resonadores, directo & LC + resonadores, etapa ideal & Filtro completo (atenuador y GALI-1+) \\
         \midrule
-        Pérdida en $f_0$ & 4,9\,dB & 3,75\,dB & 8,4\,dB & 8,7\,dB \\
-        Ancho de banda a $-3$\,dB & 25,5\,MHz & 95\,kHz & 101\,kHz & 95\,kHz \\
-        Ancho de banda de ruido & 26,3\,MHz & 148\,kHz & 158\,kHz & 148\,kHz \\
-        Ruido a la salida, sin señal & 41,0\,dBm (12,6\,W) & 18,5\,dBm (71\,mW) & 18,8\,dBm (76\,mW) & 18,5\,dBm (71\,mW) \\
-        Rechazo de la subida & 134\,dB & 3,7\,dB & 128\,dB & 138\,dB \\
-        Rechazo del oscilador local & 47,1\,dB & 15,5\,dB & 53,8\,dB & 62,7\,dB \\
-        Rechazo de la banda lateral superior & 55,3\,dB & 10,5\,dB & 61,5\,dB & 65,8\,dB \\
-        Peor rechazo entre $f_0 + 20$\,MHz y 600\,MHz & 8,2\,dB & 14,7\,dB & 22,8\,dB & 39,1\,dB \\
+        Pérdida en $f_0$ & 4,9\,dB & 3,75\,dB & 8,4\,dB & 8,7\,dB & 11,5\,dB \\
+        Ancho de banda a $-3$\,dB & 25,5\,MHz & 95\,kHz & 101\,kHz & 95\,kHz & 99\,kHz \\
+        Ancho de banda de ruido & 26,3\,MHz & 148\,kHz & 158\,kHz & 148\,kHz & 154\,kHz \\
+        Ruido a la salida, sin señal & 41,0\,dBm (12,6\,W) & 18,5\,dBm (71\,mW) & 18,8\,dBm (76\,mW) & 18,5\,dBm (71\,mW) & 18,7\,dBm (74\,mW) \\
+        Rechazo de la subida & 134\,dB & 3,7\,dB & 128\,dB & 138\,dB & 133\,dB \\
+        Rechazo del oscilador local & 47,1\,dB & 15,5\,dB & 53,8\,dB & 62,7\,dB & 57,8\,dB \\
+        Rechazo de la banda lateral superior & 55,3\,dB & 10,5\,dB & 61,5\,dB & 65,8\,dB & 62,5\,dB \\
+        Peor rechazo entre $f_0 + 20$\,MHz y 600\,MHz & 8,2\,dB & 14,7\,dB & 22,8\,dB & 39,1\,dB & 36,9\,dB \\
         \bottomrule
     \end{tabularx}
-    \caption[Desempeño del filtro de entrada.]{Desempeño del filtro de entrada en cada configuración (cálculo propio por simulación, con los modelos de las Tablas~\ref{tab:saw_serie} y \ref{tab:lc_preselector}) (Fuente: Propia)}
+    \caption[Desempeño del filtro de entrada.]{Desempeño del filtro de entrada en cada configuración. En el filtro completo, la pérdida incluye los 3\,dB del atenuador y excluye la ganancia del GALI-1+, y el ancho de banda de ruido se obtuvo integrando la respuesta calculada entre $f_0 \pm 10$\,MHz (cálculo propio por simulación, con los modelos de las Tablas~\ref{tab:saw_serie} y \ref{tab:lc_preselector} y los parámetros S de \cite{minicircuits_gali1}) (Fuente: Propia)}
     \label{tab:filtro_entrada_resultados}
 \end{table}
 
-La configuración con la etapa de aislación cumple holgadamente los rechazos requeridos de la Tabla~\ref{tab:rechazo_requerido} (62,7\,dB frente a 44,6\,dB en el oscilador local) y reduce el ruido a la salida de 12,6\,W a unos 71\,mW. Con el control de nivel de la Sección~\ref{sec:mm_control_nivel}, la señal más débil conserva una relación señal a ruido de 11,5\,dB y se lleva alrededor del 93\,\% de la potencia de salida, frente al 7\,\% con el preselector solo (cálculo propio). La pérdida total, de 8,7\,dB, es mayor que los 3\,dB supuestos para $L$ en la Tabla~\ref{tab:ganancia_total}, de modo que la ganancia de la cadena deberá aumentar unos 5,7\,dB cuando se defina la distribución entre etapas (Capítulo~\ref{cap:arquitectura}).
+El filtro completo cumple holgadamente los rechazos requeridos de la Tabla~\ref{tab:rechazo_requerido} (57,8\,dB frente a 44,6\,dB en el oscilador local) y reduce el ruido a la salida de 12,6\,W, con el preselector solo, a unos 74\,mW. Con el control de nivel de la Sección~\ref{sec:mm_control_nivel}, la señal más débil conserva una relación señal a ruido de unos 11,3\,dB y se lleva alrededor del 93\,\% de la potencia de salida, frente al 7\,\% con el preselector solo (cálculo propio). La pérdida del preselector, el atenuador y los resonadores, de 11,5\,dB, ya está incluida en la distribución de niveles de la cadena (Tabla~\ref{tab:arq_niveles}).
 
 \subsubsection{Limitaciones y datos pendientes}
 
@@ -294,7 +325,7 @@ La Tabla~\ref{tab:filtros_sintesis} resume los criterios de diseño de los dos f
         Requisito principal & Rechazo de al menos 44,6\,dB en la frecuencia del oscilador local (Tabla~\ref{tab:rechazo_requerido}) y ancho de banda de ruido del orden de 100\,kHz (Sección~\ref{sec:req_ruido}) & $-13$\,dBm por emisión no esencial (Apéndice~3 de la UIT) \\
         Nivel de señal & Bajo; como máximo 0\,dBm en los resonadores SAW & Potencia completa (1\,W PEP) \\
         Efecto de las pérdidas & Requiere algo más de ganancia & Reduce la potencia entregada y la eficiencia \\
-        Respuesta adoptada & Preselector Chebyshev de tercer orden y 20\,MHz, seguido de tres resonadores SAW compensados en serie (95\,kHz), con una etapa activa entre ambos & Chebyshev de orden 5 a 7, o elíptica con cero en $2f_0$ \\
+        Respuesta adoptada & Preselector Chebyshev de tercer orden y 20\,MHz, seguido de tres resonadores SAW compensados en serie (99\,kHz), con un atenuador en $\pi$ de 3\,dB entre ambos & Chebyshev de orden 5 a 7, o elíptica con cero en $2f_0$ \\
         Tecnologías & Resonadores SAW de un puerto; preselector LC o filtro SAW de 23\,MHz & LC concentrado, integrado con la red de adaptación \\
         \bottomrule
     \end{tabularx}
@@ -304,13 +335,89 @@ La Tabla~\ref{tab:filtros_sintesis} resume los criterios de diseño de los dos f
 
 \section{Redes de acoplamiento y desacople}
 \label{sec:redes_acoplamiento}
+\subsection{Derivación para el detector}
+\label{sec:redes_derivacion}
+
+La muestra para el detector se toma con una derivación resistiva conectada a la línea de 50\,$\Omega$ entre el GALI-1+ y el PE4312 (Figura~\ref{fig:cadena_salida}), siguiendo el esquema de la Sección~\ref{sec:mt_derivacion}. El valor de la resistencia $R$ surge de dos condiciones opuestas: debe ser grande, para que la derivación cargue poco la línea principal, y no demasiado grande, para que el ruido que llega al detector quede por encima del extremo inferior de su rango dinámico, ya que el umbral de habilitación se calibra midiendo ese ruido (Sección~\ref{sec:arq_seleccionada}).
+
+\subsubsection{Impedancia de entrada del detector}
+
+La entrada del AD8307 equivale a 1,1\,k$\Omega$ en paralelo con 1,4\,pF \cite{adi_ad8307}. En 435,72\,MHz la reactancia de esa capacidad es de unos 261\,$\Omega$, de modo que $Z_\text{in} \approx 58{,}6 - j247$\,$\Omega$ (cálculo propio): la entrada es predominantemente capacitiva, y la muestra depende más de la capacidad que de la resistencia. A la capacidad del integrado se suma la del nodo que lo une con la derivación, formado por un pad de la resistencia, la pista y el pad del pin del AD8307. Con el apilado de la etapa previa, en el que la capa superior está a 0,2\,mm del plano de masa sobre un dieléctrico de $\varepsilon_r = 4{,}4$ \cite{campos_pi}, esa capacidad puede estimarse como la de un capacitor de placas paralelas,
+\begin{equation}
+    C_p \approx \frac{\varepsilon_0\, \varepsilon_r\, A_p}{h},
+    \label{eq:cap_parasita_nodo}
+\end{equation}
+donde $A_p$ es el área de cobre del nodo y $h$ el espesor del dieléctrico. Con un pad de 0603 (unos 0,85\,mm$^2$), una pista de 3\,mm por 0,36\,mm y el pad del pin (unos 0,9\,mm$^2$), $A_p \approx 2{,}8$\,mm$^2$ y $C_p \approx 0{,}5$\,pF (cálculo propio). Por eso la derivación se analiza con 1,4\,pF, el valor de la hoja de datos, y con 1,8 y 2,0\,pF, que incluyen la capacidad parásita. En el diseño de la placa conviene acortar esa pista y retirar el cobre de masa de la capa superior debajo del nodo.
+
+\subsubsection{Elección de la resistencia}
+
+Sin señal, el ruido produce 0,61\,V a la salida del AD8307, que corresponden a $-59{,}7$\,dBm en su entrada; con la muestra de 9,7\,dB, el ruido en la línea es de unos $-49{,}9$\,dBm (Sección~\ref{sec:arq_seleccionada}). El AD8307 trabaja a partir de unos $-75$\,dBm \cite{adi_ad8307}, y se pide que el ruido quede al menos 10\,dB por encima, es decir, por encima de $-65$\,dBm. A la línea se le pide una pérdida no mayor que 0,3\,dB. La Tabla~\ref{tab:derivacion_r} aplica la ecuación~\eqref{eq:derivacion} a varios valores comerciales de $R$, con la capacidad de la hoja de datos y con la capacidad pesimista.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{ccccccc}
+        \toprule
+        & \multicolumn{2}{c}{Pérdida en la línea} & \multicolumn{2}{c}{Muestra} & \multicolumn{2}{c}{Ruido en el AD8307} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+        $R$ & 1,4\,pF & 2,0\,pF & 1,4\,pF & 2,0\,pF & 1,4\,pF & 2,0\,pF \\
+        \midrule
+        470\,$\Omega$  & $-0{,}33$\,dB & $-0{,}38$\,dB & $-7{,}2$\,dB  & $-9{,}4$\,dB  & $-57{,}2$\,dBm & $-59{,}4$\,dBm \\
+        680\,$\Omega$  & $-0{,}26$\,dB & $-0{,}28$\,dB & $-9{,}7$\,dB  & $-12{,}2$\,dB & $-59{,}7$\,dBm & $-62{,}2$\,dBm \\
+        1\,k$\Omega$   & $-0{,}19$\,dB & $-0{,}20$\,dB & $-12{,}6$\,dB & $-15{,}3$\,dB & $-62{,}6$\,dBm & $-65{,}3$\,dBm \\
+        1,5\,k$\Omega$ & $-0{,}13$\,dB & $-0{,}14$\,dB & $-15{,}9$\,dB & $-18{,}6$\,dB & $-65{,}9$\,dBm & $-68{,}6$\,dBm \\
+        \bottomrule
+    \end{tabular}
+    \caption[Pérdida, muestra y ruido en el detector según la resistencia de la derivación.]{Pérdida en la línea, muestra y nivel de ruido en el AD8307 en 435,72\,MHz según la resistencia de la derivación, con la capacidad de entrada de la hoja de datos y con la capacidad parásita estimada (Fuente: Propia, cálculo con la ecuación~\eqref{eq:derivacion} y datos de \cite{adi_ad8307})}
+    \label{tab:derivacion_r}
+\end{table}
+
+Con 470\,$\Omega$ la pérdida supera los 0,3\,dB, y desde 1\,k$\Omega$ el ruido queda en el límite de los 10\,dB de margen o por debajo. Se adopta 680\,$\Omega$, el menor valor comercial que cumple la condición de pérdida y el que deja el mayor margen sobre el extremo inferior del detector: unos 13\,dB en el caso pesimista.
+
+\subsubsection{Simulación}
+
+La derivación se simuló en uSimmics con el esquema de la Figura~\ref{fig:derivacion_esquematico}: dos puertos de 50\,$\Omega$ en los extremos de la línea, la resistencia de 680\,$\Omega$ y el modelo de entrada del AD8307, con la capacidad como parámetro barrido entre 1,4 y 2,0\,pF. La pérdida en la línea y la adaptación se obtienen de una simulación de parámetros S, y la muestra, de una simulación de corriente alterna como cociente entre la tensión en la entrada del detector y la tensión en la línea. No se usa un tercer puerto en la entrada del detector porque cargaría ese nodo con 50\,$\Omega$ en lugar de la impedancia real del AD8307.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{redes/derivacion_esquematico.png}
+        \caption{}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.52\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{redes/derivacion_sim.png}
+        \caption{}
+    \end{subfigure}
+    \caption[Esquema de simulación de la derivación.]{Simulación de la derivación de 680\,$\Omega$: (a) esquema con el modelo de entrada del AD8307; (b) simulaciones de corriente alterna y de parámetros S, cada una con un barrido de la capacidad de entrada (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:derivacion_esquematico}
+\end{figure}
+
+La Figura~\ref{fig:derivacion_respuesta} muestra el resultado entre 435 y 438\,MHz. Con 1,4\,pF la muestra es de $-9{,}74$\,dB y la pérdida en la línea de 0,26\,dB, en coincidencia con la Tabla~\ref{tab:derivacion_r}; con 1,8 y 2,0\,pF la muestra baja a $-11{,}41$ y $-12{,}17$\,dB. La pérdida y la adaptación prácticamente no cambian con la capacidad: la pérdida de retorno es de unos 30\,dB, por lo que la derivación no afecta la adaptación entre el GALI-1+ y el PE4312. La caída de la muestra con la capacidad parásita, de unos 2,4\,dB, corre las tensiones del AD8307 unos 60\,mV hacia abajo. Ese corrimiento no afecta la habilitación del PA, porque el umbral se fija midiendo el ruido real sobre la placa y la diferencia entre la señal y el ruido no cambia. Las respuestas son planas en todo el segmento, por lo que la calibración del detector no depende de la frecuencia asignada.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{0.56\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{redes/derivacion_AC.png}
+        \caption{}
+    \end{subfigure}\hfill
+    \begin{subfigure}[b]{0.4\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{redes/derivacion_S.png}
+        \caption{}
+    \end{subfigure}
+    \caption[Respuesta simulada de la derivación.]{Respuesta simulada de la derivación entre 435 y 438\,MHz: (a) tensión en la línea, tensión en la entrada del AD8307 y muestra, para capacidades de entrada de 1,4, 1,8 y 2,0\,pF; (b) pérdida en la línea ($S_{21}$) y adaptación de entrada ($S_{11}$) (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:derivacion_respuesta}
+\end{figure}
 
 \section{Síntesis para el diseño}
 \label{sec:mm_sint_redes}
 
 \begin{itemize}
     \item \textbf{Adaptación.} El ancho de banda necesario es pequeño frente al que ofrecen las redes en L, $\pi$ o T, por lo que el criterio de diseño pasa a ser minimizar las pérdidas y aprovechar las redes pasabajos para atenuar armónicos. La adaptación de salida del PA debe basarse en las impedancias de gran señal y no en los parámetros S (Sección~\ref{sec:mt_adaptacion}).
-    \item \textbf{Filtros.} El filtro de entrada combina un preselector LC de 20\,MHz, que rechaza el oscilador local y las demás espurias de la conversión única, con tres resonadores SAW compensados en serie, que limitan el ancho de banda de ruido a unos 150\,kHz, separados por una etapa activa (Sección~\ref{sec:redes_bpf_saw}); el de salida debe llevar cada emisión no esencial por debajo de $-13$\,dBm, con un Chebyshev de orden 5 a 7 o una respuesta elíptica con cero en $2f_0$ (Tabla~\ref{tab:filtros_sintesis}).
+    \item \textbf{Filtros.} El filtro de entrada combina un preselector LC de 20\,MHz, que rechaza el oscilador local y las demás espurias de la conversión única, con tres resonadores SAW compensados en serie, que limitan el ancho de banda de ruido a unos 150\,kHz, separados por un atenuador en $\pi$ de 3\,dB (Sección~\ref{sec:redes_bpf_saw}); el de salida debe llevar cada emisión no esencial por debajo de $-13$\,dBm, con un Chebyshev de orden 5 a 7 o una respuesta elíptica con cero en $2f_0$ (Tabla~\ref{tab:filtros_sintesis}).
     \item \textbf{Polarización.} La corriente de reposo es un parámetro de diseño de primer orden en un CubeSat, y la polarización del PA debería poder apagarse cuando el transpondedor no está en uso (Sección~\ref{sec:mt_polarizacion_rol}).
     \item \textbf{Estabilidad.} Debe analizarse desde continua hasta frecuencias muy superiores a la de operación, incluyendo el modelo completo de la red de polarización (Secciones~\ref{sec:mt_estabilidad} y \ref{sec:mm_flujo_estabilidad}).
 \end{itemize}

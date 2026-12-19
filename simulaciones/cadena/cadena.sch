@@ -1,0 +1,99 @@
+<QucsStudio Schematic 5.9>
+<Properties>
+View=-417.939,-242.393,1342.29,1078.9,0.539775,0,135
+Grid=10,10,1
+DataSet=*.dat
+DataDisplay=*.dpl
+OpenDisplay=1
+showFrame=0
+FrameText0=Title \n @PATH@@FILE@
+FrameText1=Drawn By:
+FrameText2=Date: @DATE@
+FrameText3=Revision:
+</Properties>
+<Symbol>
+</Symbol>
+<Components>
+GND * 1 190 270 0 0 0
+Pac P1 1 100 280 18 -26 0 "1"1"50 Ω"1"0 dBm"0"1 GHz"0"26.85"0"con_2"0
+GND * 1 100 310 0 0 0
+GND * 1 300 400 0 0 0
+GND * 1 420 280 0 0 0
+Pac P2 1 500 280 18 -26 0 "2"1"50 Ω"1"0 dBm"0"1 GHz"0"26.85"0"con_2"0
+GND * 1 500 310 0 0 0
+R R1 1 300 290 -71 -18 3 "680 Ω"1"26.85"0"european"0"SMD0603"0
+R R2 1 260 370 -83 -18 3 "1100 Ω"1"26.85"0"european"0"SMD0603"0
+C C1 1 350 370 20 -17 3 "1.4 pF"1"0"0""0"neutral"0"SMD0603"0
+GND * 1 190 710 0 0 0
+Pac P5 1 100 720 18 -26 0 "5"1"50 Ω"1"0 dBm"0"1 GHz"0"26.85"0"con_2"0
+GND * 1 100 750 0 0 0
+GND * 1 300 840 0 0 0
+GND * 1 420 720 0 0 0
+Pac P6 1 500 720 18 -26 0 "6"1"50 Ω"1"0 dBm"0"1 GHz"0"26.85"0"con_2"0
+GND * 1 500 750 0 0 0
+R R5 1 300 730 -71 -18 3 "680 Ω"1"26.85"0"european"0"SMD0603"0
+R R6 1 260 810 -83 -18 3 "1100 Ω"1"26.85"0"european"0"SMD0603"0
+C C3 1 350 810 20 -17 3 "1.4 pF"1"0"0""0"neutral"0"SMD0603"0
+GND * 1 190 490 0 0 0
+Pac P3 1 100 500 18 -26 0 "3"1"50 Ω"1"0 dBm"0"1 GHz"0"26.85"0"con_2"0
+GND * 1 100 530 0 0 0
+GND * 1 300 620 0 0 0
+GND * 1 420 500 0 0 0
+Pac P4 1 500 500 18 -26 0 "4"1"50 Ω"1"0 dBm"0"1 GHz"0"26.85"0"con_2"0
+GND * 1 500 530 0 0 0
+R R3 1 300 510 -71 -18 3 "680 Ω"1"26.85"0"european"0"SMD0603"0
+R R4 1 260 590 -83 -18 3 "1100 Ω"1"26.85"0"european"0"SMD0603"0
+C C2 1 350 590 20 -17 3 "1.4 pF"1"0"0""0"neutral"0"SMD0603"0
+SPfile PE4312_1 1 420 250 -26 -40 0 "S_PE4312_25C_3.300V_0.00dB_SN27_A.s2p"0"2"0"polar"0"linear"0"short"0"none"0"block"0"SOT23"0
+SPfile PE4312_2 1 420 470 -26 -40 0 "S_PE4312_25C_3.300V_16.00dB_SN27_A.s2p"0"2"0"polar"0"linear"0"short"0"none"0"block"0"SOT23"0
+SPfile GALI1_1 1 190 250 -26 -39 0 "GALI1_40mA_25C.s2p"0"2"0"polar"0"linear"0"short"0"none"0"amp"0"SOT23"0
+SPfile GALI1_2 1 190 470 -26 -39 0 "GALI1_40mA_25C.s2p"0"2"0"polar"0"linear"0"short"0"none"0"amp"0"SOT23"0
+SPfile GALI1_3 1 190 690 -26 -39 0 "GALI1_40mA_25C.s2p"0"2"0"polar"0"linear"0"short"0"none"0"amp"0"SOT23"0
+SPfile PE4312_3 1 420 690 -26 -40 0 "S_PE4312_25C_3.300V_31.50dB_SN27_A.s2p"0"2"0"polar"0"linear"0"short"0"none"0"block"0"SOT23"0
+.SP SP1 0 700 300 0 9 0 "lin"1"435MHz"1"438MHz"1"301"1"no"0"1"0"2"0"none"0
+Eqn Eqn1 0 860 300 0 8 0 "G0=dB(S[2,1])="1"G16=dB(S[4,3])="1"G31=dB(S[6,5])="1"Aten16=G0 - G16="1"Aten31=G0-G31="1"RL_in=dB(S[1,1])="1"RL_out0=dB(S[2,2])="1"RL_out16=dB(S[4,4])="1"RL_out31=dB(S[6,6])="1"yes"0
+Eqn Eqn2 1 860 610 0 8 0 "Muestra0=dB(Det0.v/Main0.v)="1"Muestra16=dB(Det16.v/Main16.v)="1"Muestra31=dB(Det31.v/Main31.v)="1"yes"0
+.AC AC1 1 700 610 0 9 0 "lin"1"435MHz"1"438M"1"301"1"no"0"none"0
+</Components>
+<Wires>
+220 250 300 250
+300 250 300 260
+300 320 300 340
+260 340 300 340
+300 340 350 340
+260 400 300 400
+100 250 160 250
+300 400 350 400
+300 250 390 250
+450 250 500 250
+220 690 300 690
+300 690 300 700
+300 760 300 780
+260 780 300 780
+300 780 350 780
+260 840 300 840
+100 690 160 690
+300 840 350 840
+300 690 390 690
+450 690 500 690
+220 470 300 470
+300 470 300 480
+300 540 300 560
+260 560 300 560
+300 560 350 560
+260 620 300 620
+100 470 160 470
+300 620 350 620
+300 470 390 470
+450 470 500 470
+300 320 300 320 "Det0" 340 300 0 ""
+300 250 300 250 "Main0" 330 220 0 ""
+300 760 300 760 "Det31" 340 740 0 ""
+300 690 300 690 "Main31" 330 660 0 ""
+300 540 300 540 "Det16" 340 520 0 ""
+300 470 300 470 "Main16" 330 440 0 ""
+</Wires>
+<Diagrams>
+</Diagrams>
+<Paintings>
+</Paintings>

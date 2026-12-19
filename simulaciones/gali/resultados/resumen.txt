@@ -1,0 +1,14 @@
+=== Estabilidad del GALI-1+ (50 MHz a 13.0 GHz), ordenado por μ mínimo ===
+Condición          μ mín         en   K mín  |Δ| máx    G en 435.72 MHz
+40 mA, -45 °C       1.36   13010 MHz    1.13     0.60          12.48 dB
+32 mA, -45 °C       1.36   13010 MHz    1.13     0.59          12.31 dB
+48 mA, -45 °C       1.36   13010 MHz    1.13     0.60          12.58 dB
+48 mA, +25 °C       1.45   12980 MHz    1.14     0.59          12.43 dB
+40 mA, +25 °C       1.46   12980 MHz    1.14     0.59          12.31 dB
+32 mA, +25 °C       1.46   13010 MHz    1.14     0.59          12.11 dB
+48 mA, +85 °C       1.52     110 MHz    1.14     0.59          12.31 dB
+40 mA, +85 °C       1.54     170 MHz    1.14     0.59          12.18 dB
+32 mA, +85 °C       1.56   13010 MHz    1.15     0.58          11.94 dB
+
+Incondicionalmente estable en todas las condiciones (μ > 1): sí
+Ganancia en 435.72 MHz: de 11.94 a 12.58 dB

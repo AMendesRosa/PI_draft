@@ -10,6 +10,57 @@ Este capítulo presenta los modelos de los componentes y los resultados de la si
 \section{Ganancia y respuesta en frecuencia}
 \label{sec:sim_ganancia}
 
+\subsection{Cadena entre el GALI-1+ y el PE4312}
+\label{sec:sim_cadena_pe4312}
+
+El tramo que va del GALI-1+ a la entrada de la etapa adicional se simuló en uSimmics con los parámetros S de los dos integrados: los del GALI-1+ para 40\,mA y 25\,°C \cite{minicircuits_gali1}, y los del PE4312 para 25\,°C y 3,3\,V, a los que el fabricante ya les restó las pistas de su placa de prueba \cite{psemi_pe4312}. Entre ambos va la derivación de 680\,$\Omega$ con el modelo de entrada del AD8307 (Sección~\ref{sec:redes_derivacion}). El PE4312 tiene un archivo por estado de atenuación, por lo que el esquema repite la cadena tres veces, con 0, 16 y 31,5\,dB (Figura~\ref{fig:cadena_esquematico}). Una simulación de parámetros S da la ganancia y la adaptación, y una de corriente alterna, las tensiones en la línea y en la entrada del detector, en ambos casos entre 435 y 438\,MHz.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{simulacion/cadena_esquematico.png}
+    \caption[Esquema de simulación de la cadena entre el GALI-1+ y el PE4312.]{Esquema de simulación de la cadena entre el GALI-1+ y el PE4312, repetida para tres estados de atenuación (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:cadena_esquematico}
+\end{figure}
+
+La Tabla~\ref{tab:cadena_pe4312} resume los resultados en 435,72\,MHz, y las Figuras~\ref{fig:cadena_s} y \ref{fig:cadena_ac} muestran las respuestas en todo el segmento.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{cccccc}
+        \toprule
+        Estado & Ganancia & Atenuación real & Pérdida de retorno & Muestra & Tensión en la línea \\
+        del PE4312 & de la cadena & respecto de 0\,dB & a la salida & en el AD8307 & respecto de 0\,dB \\
+        \midrule
+        0\,dB    & $+10{,}85$\,dB & ---         & 22,8\,dB & $-9{,}74$\,dB & --- \\
+        16\,dB   & $-5{,}20$\,dB  & 16,05\,dB   & 20,2\,dB & $-9{,}74$\,dB & $+0{,}67$\,dB \\
+        31,5\,dB & $-20{,}77$\,dB & 31,62\,dB   & 25,7\,dB & $-9{,}74$\,dB & $+0{,}73$\,dB \\
+        \bottomrule
+    \end{tabular}
+    \caption[Resultados de la simulación de la cadena entre el GALI-1+ y el PE4312.]{Resultados de la simulación de la cadena entre el GALI-1+ y el PE4312 en 435,72\,MHz para tres estados de atenuación (Fuente: Propia, simulación en uSimmics con los parámetros S de \cite{minicircuits_gali1} y \cite{psemi_pe4312})}
+    \label{tab:cadena_pe4312}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{simulacion/cadena_s.png}
+    \caption[Ganancia y adaptación de la cadena entre el GALI-1+ y el PE4312.]{Ganancia, atenuación respecto del estado de 0\,dB y adaptación de la cadena entre el GALI-1+ y el PE4312 entre 435 y 438\,MHz, para 0, 16 y 31,5\,dB de atenuación (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:cadena_s}
+\end{figure}
+
+Con 0\,dB de atenuación la cadena gana 10,85\,dB. Descontados los 12,3\,dB del GALI-1+ y los 0,26\,dB de la derivación, la pérdida de inserción del PE4312 es de unos 1,2\,dB (cálculo propio). Los estados de 16 y 31,5\,dB atenúan 16,05 y 31,62\,dB respecto del de 0\,dB, con errores menores que 0,15\,dB, y la pérdida de retorno a la salida es mayor que 20\,dB en los tres estados, de modo que la etapa adicional ve prácticamente 50\,$\Omega$ cualquiera sea la atenuación. La pérdida de retorno a la entrada del GALI-1+ es de 27\,dB.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{simulacion/cadena_ac.png}
+    \caption[Tensiones en la línea y en el detector según el estado del PE4312.]{Muestra en la entrada del AD8307 y tensiones en la línea y en el detector entre 435 y 438\,MHz, para 0, 16 y 31,5\,dB de atenuación y la misma señal de entrada (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:cadena_ac}
+\end{figure}
+
+La muestra, es decir, la relación entre la tensión en el detector y la tensión en la línea, es de $-9{,}74$\,dB en los tres estados. Sin embargo, la tensión en la línea no es la misma: con la misma señal de entrada, sube unos 0,7\,dB cuando el PE4312 pasa de 0\,dB a cualquiera de los estados atenuados, porque su impedancia de entrada cambia un poco con el estado y, con ella, la carga que ve el GALI-1+. La salida del AD8307 se corre, por lo tanto, unos 17\,mV según el estado (cálculo propio con \cite{adi_ad8307}). El corrimiento es pequeño frente a los 6\,dB de margen del umbral (Sección~\ref{sec:arq_seleccionada}), pero conviene que el microcontrolador mida el ruido para calibrar el umbral con el PE4312 en 0\,dB, que es el estado en que se encuentra cuando no hay señal.
+
+Quedan dos aspectos abiertos. El primero es el margen del control de nivel: el PE4312 da 31,6\,dB de rango y el control necesita 31,1\,dB. Los $-8$\,dBm corresponden a la compresión del mezclador de la etapa previa (Sección~\ref{sec:previo_senal}), mientras que el rango de sensibilidad especificado llega solo hasta $-24{,}1$\,dBm, de modo que el margen real para las señales especificadas es de unos 16\,dB. Para señales más fuertes, que ya llegan comprimidas, el microcontrolador puede deshabilitar el PA si el PE4312 está en su máxima atenuación y el detector sigue indicando un nivel mayor que el objetivo. El segundo es que el control actúa en lazo abierto: el AD8307 mide la señal antes del atenuador, por lo que la potencia de salida depende de que la ganancia de la etapa adicional, el \emph{driver} y el PA no varíe con la temperatura ni con la alimentación. Una compensación por software, con la temperatura medida, o un segundo detector a la salida del PA cerrarían el lazo; la elección depende del PA que se adopte (Sección~\ref{sec:mm_control_nivel}).
+
 \section{Adaptación}
 \label{sec:sim_adaptacion}
 
@@ -26,6 +77,22 @@ Este capítulo presenta los modelos de los componentes y los resultados de la si
     \item Incorporar en la simulación el modelo completo de la red de polarización y de las redes de adaptación, y repetir el análisis.
     \item Verificar en el laboratorio, con el analizador de espectro, la ausencia de oscilaciones en todo el rango de alimentación, de potencia de excitación y de impedancia de carga.
 \end{enumerate}
+
+\subsection{Estabilidad del GALI-1+}
+\label{sec:sim_estabilidad_gali}
+
+El flujo anterior se aplicó al GALI-1+ con los parámetros S que publica el fabricante para 32, 40 y 48\,mA y para $-45$, 25 y 85\,°C, entre 50\,MHz y 13\,GHz \cite{minicircuits_gali1}. Las nueve condiciones cubren la dispersión de la corriente de polarización, de $\pm 20$\,\% alrededor de los 40\,mA nominales, y el rango de temperatura de la placa. Para cada una se calcularon $K$, $|\Delta|$ y $\mu$ (ecuación~\eqref{eq:rollett}) en todos los puntos de frecuencia de los archivos.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{simulacion/gali_estabilidad.png}
+    \caption[Estabilidad y ganancia del GALI-1+.]{Parámetro de estabilidad $\mu$ (izquierda) y ganancia (derecha) del GALI-1+ entre 50\,MHz y 13\,GHz, para 32, 40 y 48\,mA y $-45$, 25 y 85\,°C; la línea vertical marca 435,72\,MHz (Fuente: Propia, cálculo con los parámetros S de \cite{minicircuits_gali1})}
+    \label{fig:gali_estabilidad}
+\end{figure}
+
+La Figura~\ref{fig:gali_estabilidad} muestra el resultado. En ninguna condición $\mu$ baja de 1,36, valor que se alcanza en 13\,GHz con $-45$\,°C; $K$ no baja de 1,13 y $|\Delta|$ no supera 0,60 (cálculo propio). El GALI-1+ es, por lo tanto, incondicionalmente estable en todo el rango y en todas las condiciones, es decir, estable con cualquier impedancia pasiva en su entrada y en su salida. Esto incluye la impedancia casi puramente reactiva que presentan los resonadores SAW fuera de su banda de paso, de modo que el paso~3 del flujo no hace falta y el amplificador no necesita red de estabilización. Quedan pendientes los pasos~4 y 5, con la red de polarización y la verificación en el laboratorio.
+
+La misma figura muestra que la ganancia en 435,72\,MHz varía entre 11,9 y 12,6\,dB según la corriente y la temperatura, unos $\pm 0{,}35$\,dB alrededor de los 12,3\,dB nominales. Esa variación queda dentro de lo que absorbe el control de nivel (Sección~\ref{sec:mm_control_nivel}).
 
 \section{Potencia de salida y eficiencia}
 \label{sec:sim_potencia}
