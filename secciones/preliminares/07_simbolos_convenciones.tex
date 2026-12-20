@@ -71,6 +71,7 @@ Las siglas en inglés se acompañan de su desarrollo original en cursiva. Los no
 \sigla{SDR}{radio definida por software (\emph{software-defined radio})}
 \sigla{SMA}{conector coaxial \emph{SubMiniature version A}}
 \sigla{SMD}{dispositivo de montaje superficial (\emph{surface-mount device})}
+\sigla{SNR}{relación señal a ruido (\emph{signal-to-noise ratio})}
 \sigla{SPI}{Serial Peripheral Interface}
 \sigla{SSB}{banda lateral única (\emph{single sideband})}
 \sigla{TCXO}{oscilador a cristal compensado en temperatura (\emph{temperature-compensated crystal oscillator})}
@@ -103,13 +104,23 @@ La unidad de cada magnitud se indica entre corchetes al final de su descripción
 \simb{FSPL}{pérdida de propagación en el espacio libre [dB]}
 \simb{$A_e$}{área efectiva de una antena [m$^2$]}
 
+\simbgrupo{Ruido (Sección~\ref{sec:mt_ruido})}
+\simb{$k$}{constante de Boltzmann [J/K]}
+\simb{$T_0$}{temperatura de referencia de ruido, 290\,K}
+\simb{$B$}{ancho de banda en el que se mide el ruido [Hz]}
+\simb{$P_n$, $P_{n,o}$}{potencia de ruido disponible y potencia de ruido a la salida de un componente [W o dBm]}
+\simb{$F$, $NF$}{factor de ruido y figura de ruido [dB]}
+\simb{$F_k$, $G_k$}{factor de ruido y ganancia, en veces, de la etapa $k$ de una cadena}
+\simb{$F_\text{total}$}{factor de ruido de una cadena}
+\simb{$H(f)$}{respuesta en frecuencia de un filtro}
+
 \simbgrupo{Interfaz y presupuesto de energía (Capítulos~\ref{cap:etapas_previas} a \ref{cap:arquitectura})}
 \simb{$P_\text{mix}$}{nivel de señal a la salida del mezclador [dBm]}
 \simb{$P_\text{out}$}{potencia de salida de la cadena (por tono en la ecuación~\eqref{eq:imd3}) [W o dBm]}
 \simb{$L$}{pérdidas de inserción previas al \emph{driver} (ecuación~\eqref{eq:ganancia_total}) [dB]}
 \simb{$G_\text{total}$}{ganancia total de la cadena de amplificación [dB]}
 \simb{$N_{0,\text{int}}$}{densidad de ruido en la interfaz con la etapa previa (ecuación~\eqref{eq:n0_interfaz}) [dBm/Hz]}
-\simb{$B_n$}{ancho de banda de ruido de la cadena [Hz]}
+\simb{$B_n$}{ancho de banda equivalente de ruido (ecuación~\eqref{eq:ancho_banda_ruido}) [Hz]}
 \simb{$P_{n,\text{out}}$}{potencia de ruido a la salida sin señal en la subida [dBm]}
 \simb{$\eta$}{eficiencia de drenador}
 \simb{$P_\text{DC}$}{potencia de continua del amplificador [W]}

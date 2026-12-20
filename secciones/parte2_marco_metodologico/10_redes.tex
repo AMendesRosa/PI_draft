@@ -137,7 +137,7 @@ Al agregar resonadores aumentan la inductancia y el $Q$ cargado, y el ancho de b
     \frac{|S_{21}(f)|^2}{|S_{21}(f_0)|^2} \approx \frac{1}{1 + \left(2 Q_{L,N} \dfrac{f - f_0}{f_0}\right)^2},
     \label{eq:saw_resp}
 \end{equation}
-cuyo ancho de banda equivalente de ruido es $B_n = (\pi/2)\, BW_N$ (cálculo propio). La Tabla~\ref{tab:saw_serie} aplica estas expresiones y las compara con la simulación del circuito completo en uSimmics (Figura~\ref{fig:saw_3res}).
+cuyo ancho de banda equivalente de ruido es $B_n = (\pi/2)\, BW_N$ (Sección~\ref{sec:mt_ruido}). La Tabla~\ref{tab:saw_serie} aplica estas expresiones y las compara con la simulación del circuito completo en uSimmics (Figura~\ref{fig:saw_3res}).
 
 \begin{table}[htbp]
     \centering
@@ -166,6 +166,8 @@ Con tres resonadores el ancho de banda queda en 95\,kHz, con 3,75\,dB de pérdid
 \subsubsection{Preselector LC y aislación entre filtros}
 
 Lejos de $f_0$, los resonadores compensados solo atenúan entre 4 y 16\,dB las espurias de la Tabla~\ref{tab:rechazo_requerido}, por lo que se los combina con el pasabanda LC de la Sección~\ref{sec:redes_bpf_separacion}, que actúa como preselector. Se diseñó un Chebyshev de 0,1\,dB, de tercer orden y 20\,MHz de ancho de banda, con tres resonadores LC a masa acoplados por capacitores en serie, con la teoría de inversores de admitancia \cite{matthaei1964}. La Tabla~\ref{tab:lc_preselector} resume sus valores. Las resistencias de 1\,$\Omega$ en serie con las bobinas modelan un $Q$ de 60.
+
+Si bien su función se superpone con la del filtro pasabajos de salida de la etapa previa (Tabla~\ref{tab:etapa_previa_bloques}), ambos se mantienen: sus rechazos se suman, y sin el pasabajos la fuga del oscilador local llegaría a la cadena con unos $-24{,}5$\,dBm en lugar de $-43{,}5$\,dBm \cite{campos_pi}. El rechazo requerido en esa frecuencia pasaría de 44,6 a 63,6\,dB, más de lo que da el filtro completo (Tabla~\ref{tab:filtro_entrada_resultados}) (cálculo propio).
 
 \begin{table}[htbp]
     \centering
@@ -245,7 +247,7 @@ La Tabla~\ref{tab:filtro_entrada_resultados} resume el desempeño de cada config
         Peor rechazo entre $f_0 + 20$\,MHz y 600\,MHz & 8,2\,dB & 14,7\,dB & 22,8\,dB & 39,1\,dB & 36,9\,dB \\
         \bottomrule
     \end{tabularx}
-    \caption[Desempeño del filtro de entrada.]{Desempeño del filtro de entrada en cada configuración. En el filtro completo, la pérdida incluye los 3\,dB del atenuador y excluye la ganancia del GALI-1+, y el ancho de banda de ruido se obtuvo integrando la respuesta calculada entre $f_0 \pm 10$\,MHz (cálculo propio por simulación, con los modelos de las Tablas~\ref{tab:saw_serie} y \ref{tab:lc_preselector} y los parámetros S de \cite{minicircuits_gali1}) (Fuente: Propia)}
+    \caption[Desempeño del filtro de entrada.]{Desempeño del filtro de entrada en cada configuración. En el filtro completo, la pérdida incluye los 3\,dB del atenuador y excluye la ganancia del GALI-1+, y el ancho de banda de ruido se obtuvo con la ecuación~\eqref{eq:ancho_banda_ruido}, integrando la respuesta calculada entre $f_0 \pm 10$\,MHz (cálculo propio por simulación, con los modelos de las Tablas~\ref{tab:saw_serie} y \ref{tab:lc_preselector} y los parámetros S de \cite{minicircuits_gali1}) (Fuente: Propia)}
     \label{tab:filtro_entrada_resultados}
 \end{table}
 

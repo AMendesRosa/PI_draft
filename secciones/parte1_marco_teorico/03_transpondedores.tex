@@ -224,3 +224,37 @@ En la banda de 2\,m, el segmento de 144--146\,MHz está atribuido en todo el mun
 \label{sec:mt_espectro_mezclador}
 
 Un mezclador no ideal no entrega únicamente la frecuencia deseada. Su salida contiene además productos espurios que provienen de la no linealidad del dispositivo, de la fuga de la señal del oscilador local y de las bandas laterales no deseadas \cite{long_mixers}. En una conversión que genera una banda lateral no deseada (imagen), esa señal adicional llega al amplificador junto con la deseada. Cuando coexisten varias señales de distinta frecuencia en un amplificador, estas pueden intermodular entre sí y generar nuevas \gl{espurias}{espuria}, de manera que la exigencia de linealidad del amplificador aumenta \cite{patente_7184724}. A la inversa, si al amplificador llega esencialmente una sola señal, sus requisitos de linealidad se relajan y el consumo de potencia en la amplificación se reduce \cite{patente_7184724}.
+
+\section{Ruido térmico y figura de ruido}
+\label{sec:mt_ruido}
+
+Toda resistencia a una temperatura $T$ genera ruido térmico. La potencia de ruido disponible que entrega en un ancho de banda $B$ es
+\begin{equation}
+    P_n = k T B,
+    \label{eq:ruido_termico}
+\end{equation}
+donde $k = 1{,}38 \times 10^{-23}$\,J/K es la constante de Boltzmann \cite[Cap.~10]{pozar2011}. La potencia es independiente de la frecuencia, de modo que se suele expresar como una densidad por unidad de ancho de banda. A la temperatura de referencia $T_0 = 290$\,K, $kT_0$ vale $4 \times 10^{-21}$\,W/Hz, es decir, unos $-174$\,dBm/Hz \cite[Cap.~10]{pozar2011}.
+
+Un componente real agrega su propio ruido al de la fuente. El factor de ruido $F$ cuantifica cuánto se degrada la relación señal a ruido (SNR) al atravesarlo, con una fuente a $T_0$:
+\begin{equation}
+    F = \frac{\mathrm{SNR}_\text{ent}}{\mathrm{SNR}_\text{sal}} \geq 1,
+    \label{eq:figura_ruido}
+\end{equation}
+y expresado en decibeles, $NF = 10 \log_{10} F$, se denomina figura de ruido \cite[Cap.~10]{pozar2011}. Referido a la entrada, el ruido total de un componente equivale al de la fuente multiplicado por $F$, y a la salida aparece amplificado por su ganancia $G$. En decibeles, la potencia de ruido a la salida es
+\begin{equation}
+    P_{n,o} = -174 + 10\log_{10} B + NF + G \quad \text{[dBm]},
+    \label{eq:ruido_salida_mt}
+\end{equation}
+con $B$ en hertz y $G$ en dB. En una cadena de etapas con factores de ruido $F_1, F_2, \dots$ y ganancias $G_1, G_2, \dots$, ambos en veces, el factor de ruido total está dado por la fórmula de Friis para el ruido \cite[Cap.~10]{pozar2011}:
+\begin{equation}
+    F_\text{total} = F_1 + \frac{F_2 - 1}{G_1} + \frac{F_3 - 1}{G_1 G_2} + \cdots
+    \label{eq:friis_ruido}
+\end{equation}
+Si la primera etapa tiene ganancia alta, el ruido de las siguientes pesa poco y el factor de ruido de la cadena es prácticamente el de esa primera etapa.
+
+En las expresiones anteriores, $B$ es el ancho de banda de ruido. Un filtro real no tiene una respuesta rectangular, y el ruido que deja pasar depende de toda su respuesta $H(f)$. Se define entonces el ancho de banda equivalente de ruido $B_n$ como el de un filtro rectangular, con la misma ganancia en el centro de la banda, que dejaría pasar la misma potencia de ruido \cite[Cap.~10]{pozar2011}:
+\begin{equation}
+    B_n = \frac{1}{|H(f_0)|^2} \int_0^\infty |H(f)|^2 \, df .
+    \label{eq:ancho_banda_ruido}
+\end{equation}
+Para una respuesta de un solo polo, como la de un único circuito resonante, $B_n$ vale $\pi/2$ veces el ancho de banda a $-3$\,dB; cuanto más abruptos son los flancos, más se acerca $B_n$ a ese ancho de banda.
