@@ -1,0 +1,44 @@
+VOZ: sintética
+  relación PEP / potencia media durante las sílabas: 12.7 dB
+
+MODO: picos, umbral 6 dB sobre el piso, 10 muestras sobre el umbral en 20 ms
+
+SOLO RUIDO
+  duración simulada: 60 s
+  lectura media del ruido: 0.596 V; piso calibrado: 0.596 V; umbral: 0.746 V
+  desvío de la lectura promediada (TAU_DET = 20 ms): 0.10 dB
+  muestras del ruido sobre el umbral: 0.045 %; conteo máximo en 20 ms: 3 (se habilita con 10)
+  activaciones falsas del PA: 0; estimadas con Poisson (modo picos): 2e-11 por hora
+
+SEÑAL DÉBIL (PEP -48.2 dBm en el AD8307, -110.0 dBm de subida)
+  sílabas retransmitidas: 97.6 %
+  retardo mediano de apertura: 52.3 ms
+  cierres del PA en medio de una frase: 2
+  atenuación del PE4312 con voz: 1.5 dB máx.
+  envolvente de la señal a la salida: máx. 29.33 dBm; tiempo por encima de 30.5 dBm: 0.000 % del tiempo con el PA habilitado
+  envolvente de señal más ruido a la salida: máx. 33.61 dBm
+
+SEÑAL FUERTE (PEP -17.1 dBm en el AD8307, -78.9 dBm de subida)
+  sílabas retransmitidas: 99.7 %
+  retardo mediano de apertura: 5.6 ms
+  cierres del PA en medio de una frase: 0
+  atenuación del PE4312 con voz: 31.5 dB máx.
+  envolvente de la señal a la salida: máx. 32.48 dBm; tiempo por encima de 30.5 dBm: 0.011 % del tiempo con el PA habilitado
+  envolvente de señal más ruido a la salida: máx. 32.81 dBm
+
+BARRIDO (sílabas retransmitidas [%] / retardo mediano de apertura [ms])
+  PEP AD8307 [dBm]  subida [dBm]           promedio 6 dB, 1 ms          promedio 1 dB, 20 ms       picos 6 dB, 10 en 20 ms
+             -62.0        -123.8                    0.0 /  nan                    0.0 /  nan                    0.0 /  nan
+             -60.0        -121.8                    0.0 /  nan                    0.0 /  nan                    0.0 /  nan
+             -58.0        -119.8                    0.0 /  nan                    0.0 /  nan                    0.0 /  nan
+             -56.0        -117.8                    0.0 /  nan                   45.7 /  100                    0.0 /  nan
+             -54.0        -115.8                    0.0 /  nan                   76.1 /   78                   15.3 /  175
+             -52.0        -113.8                    0.0 /  nan                   89.8 /   57                   35.4 /  151
+             -50.0        -111.8                    0.0 /  nan                   97.1 /   48                   62.3 /   81
+             -48.0        -109.8                    0.0 /  nan                   98.6 /   25                   94.1 /   56
+             -46.0        -107.8                   37.7 /  126                   99.0 /   23                   98.5 /   30
+             -44.0        -105.8                   73.6 /   95                   98.7 /   21                   98.3 /   27
+             -42.0        -103.8                   91.9 /   84                   98.9 /   20                   98.6 /   25
+             -40.0        -101.8                   98.6 /   26                   99.4 /   11                   99.3 /   14
+             -38.0         -99.8                   98.8 /   15                   99.4 /   11                   99.2 /   11
+  activaciones falsas en 60 s de ruido: promedio 6 dB, 1 ms: 0, promedio 1 dB, 20 ms: 0, picos 6 dB, 10 en 20 ms: 0

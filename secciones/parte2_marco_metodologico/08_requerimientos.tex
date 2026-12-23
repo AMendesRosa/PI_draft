@@ -15,7 +15,7 @@ Los requerimientos de la cadena de amplificación tienen tres orígenes: los que
     \item \textbf{Nivel de salida.} La potencia de salida debe ser de 1\,W PEP (30\,dBm) para una carga de 50\,$\Omega$.
     \item \textbf{Componentes no deseadas en la entrada.} La fuga del oscilador local (unos $-43{,}5$\,dBm en 580\,MHz), la fuga de la señal de subida (146\,MHz) y la banda lateral superior (726\,MHz) llegan junto con la señal deseada (Tabla~\ref{tab:espectro_interfaz}) y deben quedar, a la salida, por debajo del límite de emisiones no esenciales (Sección~\ref{sec:req_emisiones}).
     \item \textbf{Acoplamiento.} La entrada debe bloquear la continua hacia el puerto de frecuencia intermedia del mezclador (Sección~\ref{sec:previo_interfaz}).
-    \item \textbf{Alimentación.} Los directores del proyecto indicaron trabajar con tensiones estandarizadas de entre 5 y 6\,V.
+    \item \textbf{Alimentación.} Los directores del proyecto indicaron trabajar con tensiones de entre 5 y 6\,V.
 \end{itemize}
 
 \section{Requisitos de partida}
@@ -33,7 +33,7 @@ La Tabla~\ref{tab:requisitos_partida} reúne los requisitos de la cadena de sali
         Potencia de salida & 1\,W PEP (30\,dBm)\\
         Linealidad & La máxima posible \\
         Consumo & El mínimo posible \\
-        Alimentación & Tensión estandarizada de entre 5 y 6\,V  \\
+        Alimentación & Tensión de entre 5 y 6\,V  \\
         Banda de salida & Segmento de aficionados por satélite, 435--438\,MHz \\
         Intermodulación de tercer orden & No mayor que $-30$\,dBc por tono ($-36$\,dB respecto de la PEP), con dos tonos y 1\,W PEP \\
         \bottomrule
@@ -62,9 +62,7 @@ La banda de 70\,cm para radioaficionados va de 430 a 440\,MHz. Dentro de ella, l
 
 La etapa previa, con el oscilador local en 580\,MHz y la subida centrada en 146\,MHz, entrega la señal en 434\,MHz \cite{campos_pi}, fuera de ese segmento.
 
-Según lo acordado con los directores del proyecto, el diseño se realiza con una frecuencia apropiada dentro del segmento y, si la IARU asigna otra, la etapa previa reprograma su PLL por software. La Sección~\ref{sec:int_cambio_frecuencia} reúne lo que debe modificarse en ese caso. Con el filtro de entrada adoptado (Sección~\ref{sec:redes_bpf_saw}), la bajada queda fijada por la frecuencia de los resonadores SAW, 435,72\,MHz. Con la subida centrada en 145,95\,MHz, dentro del segmento de subida de aficionados por satélite, el oscilador local de la etapa previa debe ubicarse en unos 581,67\,MHz, lo que requiere cambiar el PLL de modo entero a modo fraccional.
-
-En modo fraccional, el modulador del ADF4351 genera espurias alrededor de la portadora, separadas por la frecuencia de comparación dividida por la longitud de repetición de su secuencia, que es un múltiplo de MOD. Un MOD mayor da un paso de sintonía más fino, pero acerca las espurias a la portadora. Por ejemplo, con un paso de 10\,kHz a la salida resulta $\text{MOD} = 250$, y las espurias aparecen a 20 y 40\,kHz de la portadora, con unos $-55$\,dBc (simulación propia en ADIsimPLL \cite{adi_adisimpll}), dentro de la ventana de 100\,kHz, donde el mezclador las trasladaría a cada señal recibida. Conviene entonces el menor MOD que permita obtener la frecuencia buscada. Como 581,667\,MHz corresponde a un cociente de $232 + 2/3$, basta $\text{MOD} = 3$, con $\text{INT} = 232$ y $\text{FRAC} = 2$; las espurias quedan separadas 1,11\,MHz, lejos de la ventana (cálculo propio a partir de \cite{adi_adf4351}). Con esta programación el oscilador queda en 581,667\,MHz y la bajada en 435,717\,MHz, que redondeada coincide con los 435,72\,MHz usados en el resto del trabajo.
+Según lo acordado con los directores del proyecto, el diseño se realiza con una frecuencia apropiada dentro del segmento y, si la IARU asigna otra, la etapa previa reprograma su PLL por software. La Sección~\ref{sec:int_cambio_frecuencia} reúne lo que debe modificarse en ese caso. Con el filtro de entrada adoptado (Sección~\ref{sec:redes_bpf_saw}), la bajada queda fijada por la frecuencia de los resonadores SAW, 435,72\,MHz. Con la subida centrada en 145,95\,MHz, dentro del segmento de subida de aficionados por satélite, el oscilador local de la etapa previa debe ubicarse en unos 581,67\,MHz, lo que requiere cambiar el PLL de modo entero a modo fraccional, sin que sus espurias caigan dentro de la ventana de 100\,kHz (Sección~\ref{sec:sim_pll}).
 
 \section{Restricción impuesta por el presupuesto de energía}
 \label{sec:mm_energia}
@@ -87,9 +85,7 @@ La eficiencia de un amplificador se define como la relación entre la potencia d
     \label{tab:potencia_dc}
 \end{table}
 
-La placa de la etapa previa no alcanza para alimentar la cadena: sus reguladores son de 5\,V y 200\,mA y de 3,3\,V y 150\,mA (Sección~\ref{sec:previo_interfaz}), y el primero entrega como máximo 1\,W, menos que cualquiera de los valores de la tabla. 
-
-%La cadena de salida necesita, por lo tanto, una alimentación propia desde el bus del satélite (cálculo propio). Ver tarea 98.
+La placa de la etapa previa no alcanza para alimentar la cadena. Tiene dos reguladores ADP7118 de 5\,V y 200\,mA, uno para su cadena de RF y otro para la parte digital, y de este último toma su entrada un ADP150 de 3,3\,V y 150\,mA que alimenta el PLL (Sección~\ref{sec:previo_interfaz}). Cada ADP7118 entrega como máximo 1\,W, menos que cualquiera de los valores de la tabla, y el riel digital tampoco tiene margen para cargas nuevas: el ADF4351 consume hasta unos 145\,mA (27\,mA de los circuitos digital y analógico, 80\,mA del VCO, 26\,mA de la etapa de salida y 12\,mA de los dos divisores por 2 que necesita el oscilador local de 580\,MHz) \cite{adi_adf4351}, casi toda la corriente del ADP150.
 
 Estos valores deben compararse con la capacidad de generación de un CubeSat 1U. Se reporta que los presupuestos de potencia máximos de los CubeSat 1U varían aproximadamente entre 1 y 2,5\,W \cite{arnold2012}, y la potencia de FUNcube-1 se informa en 2,2\,W \cite{wiki_funcube1}. Una salida de 1\,W PEP con eficiencias del orden del 30 al 50\,\% demanda entonces una potencia de continua comparable o superior a la potencia total de un 1U, por lo que el PA no puede estar activo en forma permanente y debe alimentarse en parte desde las baterías. FUNcube-1 lo resuelve activando el transpondedor en períodos determinados \cite{amsat_ao73, wiki_funcube1}. En este proyecto, el detector con umbral adoptado en la Sección~\ref{sec:req_ruido_alternativas} contribuye en el mismo sentido: deshabilita el PA mientras no hay señales en la subida, de modo que solo consume cuando el transpondedor está en uso.
 
@@ -99,7 +95,7 @@ Estos valores deben compararse con la capacidad de generación de un CubeSat 1U.
 \subsection{Requisito de intermodulación propuesto}
 \label{sec:mm_imd_propuesto}
 
-El proyecto no tiene definido un requisito de intermodulación, por lo que se propone uno a partir de referencias de la industria y del servicio de aficionados. Ninguna norma fija un límite para la intermodulación de un transpondedor: el Apéndice~3 del Reglamento de Radiocomunicaciones rige el dominio no esencial (Sección~\ref{sec:req_emisiones}), y la Recomendación UIT-R SM.1541 da para el dominio fuera de banda máscaras genéricas, que no alcanzan a los productos que caen dentro de la ventana \cite{itu_sm1541}. Dentro de la ventana, la intermodulación es un criterio de calidad del servicio. Al comparar especificaciones hay que tener en cuenta la referencia: la intermodulación puede medirse respecto de uno de los dos tonos o respecto de la PEP, que está 6\,dB por encima, de modo que $-30$\,dB respecto de un tono equivale a $-36$\,dB respecto de la PEP \cite{granberg_eb38}. Para amplificadores lineales de SSB, algunas especificaciones de equipos piden unos $-35$\,dB respecto de un tono, y en aplicaciones industriales el requisito de tercer orden suele relajarse a $-30$\,dB \cite{granberg_eb38}. En transceptores comerciales de radioaficionado, las mediciones publicadas de intermodulación de tercer orden en transmisión se ubican mayormente entre $-25$ y $-35$\,dB respecto de la PEP \cite{arrl_qst_imd}.
+El proyecto no tiene definido un requisito de intermodulación, y ninguna norma fija un límite para la intermodulación de un transpondedor, por lo que se propone uno a partir de referencias de la industria y del servicio de aficionados. El Apéndice~3 del Reglamento de Radiocomunicaciones rige el dominio no esencial (Sección~\ref{sec:req_emisiones}), y la Recomendación UIT-R SM.1541 da para el dominio fuera de banda máscaras genéricas, que no alcanzan a los productos que caen dentro de la ventana \cite{itu_sm1541}. Dentro de la ventana, la intermodulación es un criterio de calidad del servicio. Al comparar especificaciones hay que tener en cuenta la referencia: la intermodulación puede medirse respecto de uno de los dos tonos o respecto de la PEP, que está 6\,dB por encima, de modo que $-30$\,dB respecto de un tono equivale a $-36$\,dB respecto de la PEP \cite{granberg_eb38}. Para amplificadores lineales de SSB, algunas especificaciones de equipos piden unos $-35$\,dB respecto de un tono, y en aplicaciones industriales el requisito de tercer orden suele relajarse a $-30$\,dB \cite{granberg_eb38}. En transceptores comerciales de radioaficionado, las mediciones publicadas de intermodulación de tercer orden en transmisión se ubican mayormente entre $-25$ y $-35$\,dB respecto de la PEP \cite{arrl_qst_imd}.
 
 Con estas referencias, se propone como requisito inicial una intermodulación de tercer orden no mayor que $-30$\,dBc respecto de cada tono ($-36$\,dB respecto de la PEP), con dos tonos de igual amplitud y 1\,W PEP. Este valor coincide con el criterio industrial y es más exigente que el de la mayoría de los transceptores de aficionado relevados, lo que es razonable para un transpondedor compartido por varias estaciones.
 
@@ -189,7 +185,7 @@ La Tabla~\ref{tab:ruido_salida} aplica la ecuación~\eqref{eq:ruido_salida} a lo
 
 Con la ganancia máxima, que es la que necesitan las señales recibidas en el límite de sensibilidad, cualquier ancho de banda de ruido de 4\,MHz o más produce a la salida una potencia de ruido igual o mayor que la potencia nominal de 1\,W PEP: el PA quedaría ocupado, o saturado, solo con ruido. Aun con un $B_n$ de 100\,kHz, que no es alcanzable, saldrían unos 48\,mW de ruido de manera permanente.
 
-El mismo cálculo puede verse desde la señal. Con la señal en el límite de sensibilidad, la relación señal a ruido en la interfaz es de unos 13\,dB (cálculo propio), pero el ruido que la acompaña ocupa todo $B_n$. La Tabla~\ref{tab:ruido_reparto} compara la señal más débil ($P_\text{mix} = -39{,}1$\,dBm) con el ruido total de la interfaz e indica qué fracción de la potencia de salida le correspondería a la señal si un control de nivel limitara la potencia total. La última columna estima el nivel de subida mínimo que podría distinguirse del ruido con un detector que exija 6\,dB por encima del ruido total (cálculo propio, con la ganancia de 70,9\,dB de la etapa previa).
+El mismo cálculo puede verse desde la señal. Con la señal en el límite de sensibilidad, la relación señal a ruido en la interfaz es de unos 13\,dB (cálculo propio), pero el ruido que la acompaña ocupa todo $B_n$. La Tabla~\ref{tab:ruido_reparto} compara la señal más débil ($P_\text{mix} = -39{,}1$\,dBm) con el ruido total de la interfaz e indica qué fracción de la potencia de salida le correspondería a la señal si un control de nivel limitara la potencia total. La última columna estima el nivel de subida mínimo que podría distinguirse del ruido con un detector que exija 6\,dB por encima del ruido total, para una portadora continua (cálculo propio, con la ganancia de 70,9\,dB de la etapa previa).
 
 \begin{table}[htbp]
     \centering
@@ -205,7 +201,7 @@ El mismo cálculo puede verse desde la señal. Con la señal en el límite de se
         23\,MHz  & $-28{,}7$\,dBm & $-10{,}4$\,dB  & 8\,\%  & $-94$\,dBm \\
         \bottomrule
     \end{tabularx}
-    \caption[Reparto de la potencia de salida entre la señal más débil y el ruido.]{Relación entre la señal más débil y el ruido total en la interfaz, fracción de la potencia de salida que le corresponde y nivel de subida mínimo detectable con 6\,dB de margen (cálculo propio con la ecuación~\eqref{eq:n0_interfaz} y los datos de \cite{campos_pi}) (Fuente: Propia)}
+    \caption[Reparto de la potencia de salida entre la señal más débil y el ruido.]{Relación entre la señal más débil y el ruido total en la interfaz, fracción de la potencia de salida que le corresponde y nivel de subida mínimo detectable con 6\,dB de margen para una portadora continua (cálculo propio con la ecuación~\eqref{eq:n0_interfaz} y los datos de \cite{campos_pi}) (Fuente: Propia)}
     \label{tab:ruido_reparto}
 \end{table}
 
@@ -222,7 +218,7 @@ Se propone agregar a los requerimientos que el transpondedor no transmita ruido 
     \item \textbf{Habilitar el PA solo cuando hay señal.} Un detector con umbral desconecta el PA, o su polarización, cuando a la entrada solo hay ruido. Evita transmitir ruido y ahorra energía en los períodos sin usuarios, y el mismo detector puede actuar sobre el control de nivel (Sección~\ref{sec:mm_control_nivel}), como en FUNcube \cite{weggelaar_funcube}. Su límite es el de la última columna de la Tabla~\ref{tab:ruido_reparto}: solo detecta señales que superan el ruido total. Los docentes del proyecto aprobaron esta solución, combinada con un control automático de nivel (ALC) que use el mismo detector.
 \end{itemize}
 
-Se adopta la combinación del filtro de entrada con resonadores SAW y del detector con umbral con control automático de nivel. Con ese filtro, el ruido deja de ser un problema. El ancho de banda de ruido de la cadena baja a unos 148\,kHz, el ruido en la interfaz queda en unos $-50{,}6$\,dBm y la señal más débil, la de una subida de $-110$\,dBm, queda 11,5\,dB por encima: si el control de nivel limita la potencia total, esa señal se lleva el 93\,\% de la potencia de salida. Sin señal y con la ganancia máxima saldrían unos 74\,mW de ruido (Tabla~\ref{tab:filtro_entrada_resultados}), el 7\,\% de la potencia nominal, y el detector, con 6\,dB de margen sobre el ruido, distingue subidas desde unos $-115{,}5$\,dBm, por debajo de la sensibilidad especificada. Puede, por lo tanto, deshabilitar el PA cuando no hay usuarios sin perder las señales más débiles (cálculo propio con las ecuaciones~\eqref{eq:n0_interfaz} y \eqref{eq:ruido_salida}). Como el ancho de banda de ruido queda fijado por los resonadores y no por la etapa previa, este resultado no depende del dato faltante de esa etapa; aun así, conviene medir el ruido real en la interfaz para confirmarlo.
+Se adopta la combinación del filtro de entrada con resonadores SAW y del detector con umbral con control automático de nivel. Con ese filtro, el ruido deja de ser un problema. El ancho de banda de ruido de la cadena baja a unos 148\,kHz, el ruido en la interfaz queda en unos $-50{,}6$\,dBm y la señal más débil, la de una subida de $-110$\,dBm, queda 11,5\,dB por encima: si el control de nivel limita la potencia total, esa señal se lleva el 93\,\% de la potencia de salida. Sin señal y con la ganancia máxima saldrían unos 74\,mW de ruido (Tabla~\ref{tab:filtro_entrada_resultados}), el 7\,\% de la potencia nominal, y el detector, con 6\,dB de margen sobre el ruido, distingue una portadora continua desde unos $-115{,}5$\,dBm de subida, por debajo de la sensibilidad especificada. En una señal de voz en SSB la potencia media queda por debajo de la PEP, y la detección se verifica por simulación en el Capítulo~\ref{cap:simulacion}. Puede, por lo tanto, deshabilitar el PA cuando no hay usuarios sin perder las señales más débiles (cálculo propio con las ecuaciones~\eqref{eq:n0_interfaz} y \eqref{eq:ruido_salida}). Como el ancho de banda de ruido queda fijado por los resonadores y no por la etapa previa, este resultado no depende del dato faltante de esa etapa; aun así, conviene medir el ruido real en la interfaz para confirmarlo.
 
 \section{Restricciones del estándar CubeSat}
 \label{sec:mm_sint_cubesat}
@@ -252,7 +248,7 @@ El relevamiento deja abiertos los datos que dependen del proyecto y no de la bib
         \midrule
         Reprogramación del oscilador local de la etapa previa a 581,67\,MHz, a acordar con sus responsables (el resto de los datos de la interfaz ya se relevó) & Interfaz, filtro de entrada y control de nivel (Tabla~\ref{tab:datos_previo}) \\
         Ancho de banda de ruido de la etapa previa, de sus simulaciones o medido a la salida sin señal & Presupuesto de ruido (Sección~\ref{sec:req_ruido}) y arquitectura \\
-        Tensión y corriente disponibles del bus de alimentación (criterio de los docentes: entre 5 y 6\,V) & Tecnología del transistor y polarización (Secciones~\ref{sec:mt_transistores} y \ref{sec:mt_polarizacion}) \\
+        Corriente disponible del bus de alimentación (todavía no determinado; los directores indicaron tomar un bus de 2 celdas, de 7,4\,V) & Tecnología del transistor y polarización (Secciones~\ref{sec:mt_transistores} y \ref{sec:mt_polarizacion}) \\
         Disponibilidad comercial de resonadores SAW dentro del segmento de 435--438\,MHz & Filtro de entrada y plan de frecuencias (Sección~\ref{sec:redes_bpf_saw}) \\
         Potencia de salida y ganancia de la etapa de potencia & Aislación y blindaje (Sección~\ref{sec:mt_aislacion}); térmica (Sección~\ref{sec:mt_camino_estructura}) \\
         Temperatura máxima admisible del amplificador & Térmica (Sección~\ref{sec:mt_camino_estructura}) \\
@@ -294,7 +290,7 @@ La Tabla~\ref{tab:req_resumen} reúne los requerimientos de la cadena de amplifi
         Emisiones no esenciales & No mayores que $-13$\,dBm (armónicos, fuga del oscilador local, fuga de la subida y banda lateral superior) & \cite{uit_rr_ap3} \\
         Ruido a la salida & El menor posible, sin transmisión permanente: detector con umbral y control automático de nivel; ancho de banda de ruido de unos 150\,kHz; potencia nominal desde $-110$\,dBm de subida & Sección~\ref{sec:req_ruido}; docentes del proyecto \\
         Consumo & El mínimo posible, en particular la corriente; polarización del PA desconectable & \cite{sat}; Sección~\ref{sec:mm_energia}; docentes del proyecto \\
-        Alimentación & Propia desde el bus, con una tensión estandarizada de entre 5 y 6\,V & Sección~\ref{sec:previo_interfaz}; docentes del proyecto \\
+        Alimentación & Propia desde el bus (7,4\,V), con una tensión de entre 5 y 6\,V & Sección~\ref{sec:previo_interfaz}; docentes del proyecto \\
         Restricciones CubeSat & Materiales, inhibiciones de RF y estado apagado & Sección~\ref{sec:req_cubesat} \\
         \bottomrule
     \end{tabularx}

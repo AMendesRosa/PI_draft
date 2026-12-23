@@ -29,7 +29,7 @@ La etapa previa es el receptor de un transpondedor VHF-UHF en formato PC/104, co
         Oscilador local & ADF4351 (PLL con VCO integrado) y TCXO de 10\,MHz & 580\,MHz en modo entero ($N = 232$, divisor de salida de 4); unos $+7$\,dBm al mezclador a través de una red LC \emph{balun} \\
         Filtro de salida & Chebyshev pasabajos de orden 5, $f_c \approx 450$\,MHz & 2,5\,dB de pérdida en 434\,MHz; 19\,dB de atenuación en 580\,MHz y 31\,dB en 726\,MHz \\
         Control & Seeeduino XIAO (ATSAMD21) & Programa el PLL por SPI y habilita el LNA \\
-        Alimentación & ADP7118 (5\,V) y ADP150 (3,3\,V) & 5\,V con un regulador para la cadena de RF; 3,3\,V para el PLL \\
+        Alimentación & Dos ADP7118 (5\,V) y un ADP150 (3,3\,V) & 5\,V para la cadena de RF y 5\,V para la parte digital; 3,3\,V para el PLL, desde el riel digital \\
         \bottomrule
     \end{tabularx}
     \caption[Bloques de la etapa receptora del Proyecto Integrador previo.]{Bloques de la etapa receptora del Proyecto Integrador previo (Fuente: Propia, a partir de \cite{campos_pi})}
