@@ -1,4 +1,3 @@
-
 \chapter{Modelado y simulación de la cadena amplificadora}
 \label{cap:simulacion}
 
@@ -7,17 +6,28 @@ Este capítulo presenta los modelos de los componentes y los resultados de la si
 \section{Herramientas y modelos}
 \label{sec:sim_modelos}
 
+Las simulaciones se hicieron en uSimmics (QucsStudio), con análisis de continua, de parámetros S y de corriente alterna \cite{usimmics_smith}. Cada dispositivo activo se representó con el modelo más fiel disponible:
+
+\begin{itemize}
+    \item \textbf{2SC3356:} modelo de Gummel-Poon del transistor, el mismo que usa la etapa previa \cite{campos_pi}. Es el único modelo no lineal de la cadena, y permite simular la polarización, la respuesta en frecuencia y la compresión.
+    \item \textbf{GVA-84+:} parámetros S del fabricante para 5\,V y 25\,°C \cite{minicircuits_gva84_s2p}.
+    \item \textbf{GRF5710:} parámetros S del dispositivo sin adaptar, medidos por el fabricante sobre su placa de evaluación a 5\,V entre 10\,MHz y 8\,GHz \cite{guerrilla_grf5710_s2p}, con las redes de adaptación de la Sección~\ref{sec:redes_adaptacion_salida} agregadas como componentes concentrados.
+    \item \textbf{Pasivos:} capacitores con una inductancia serie de 0,4\,nH en las redes del PA, que representa a un 0402; el resto de los pasivos, ideales. En el cálculo de las redes del PA las bobinas se tomaron con $Q = 40$.
+\end{itemize}
+
+El análisis de balance armónico de uSimmics no convergió con el modelo del cascode en ninguna de las configuraciones probadas, por lo que la compresión y los armónicos del cascode se calcularon con una simulación transitoria propia en Python, con el mismo modelo de Gummel-Poon y el mismo circuito, y validada contra el punto de trabajo y la ganancia de uSimmics (Sección~\ref{sec:sim_no_lineal}). Las redes del GRF5710 se diseñaron también en Python a partir de sus parámetros S, y luego se verificaron en uSimmics. Para el GVA-84+ y el GRF5710 el comportamiento de gran señal se toma de las hojas de datos.
+
 \section{Ganancia y respuesta en frecuencia}
 \label{sec:sim_ganancia}
 
 \subsection{Cadena entre el GALI-1+ y el PE4312}
 \label{sec:sim_cadena_pe4312}
 
-El tramo que va del GALI-1+ a la entrada de la etapa adicional se simuló en uSimmics con los parámetros S de los dos integrados: los del GALI-1+ para 40\,mA y 25\,°C \cite{minicircuits_gali1}, y los del PE4312 para 25\,°C y 3,3\,V, a los que el fabricante ya les restó las pistas de su placa de prueba \cite{psemi_pe4312}. Entre ambos va la derivación de 680\,$\Omega$ con el modelo de entrada del AD8307 (Sección~\ref{sec:redes_derivacion}). El PE4312 tiene un archivo por estado de atenuación, por lo que el esquema repite la cadena tres veces, con 0, 16 y 31,5\,dB (Figura~\ref{fig:cadena_esquematico}). Una simulación de parámetros S da la ganancia y la adaptación, y una de corriente alterna, las tensiones en la línea y en la entrada del detector, en ambos casos entre 435 y 438\,MHz.
+El tramo que va del GALI-1+ a la entrada del primer cascode se simuló en uSimmics con los parámetros S de los dos integrados: los del GALI-1+ para 40\,mA y 25\,°C \cite{minicircuits_gali1}, y los del PE4312 para 25\,°C y 3,3\,V, a los que el fabricante ya les restó las pistas de su placa de prueba \cite{psemi_pe4312}. Entre ambos va la derivación de 680\,$\Omega$ con el modelo de entrada del AD8307 (Sección~\ref{sec:redes_derivacion}). El PE4312 tiene un archivo por estado de atenuación, por lo que el esquema repite la cadena tres veces, con 0, 16 y 31,5\,dB (Figura~\ref{fig:cadena_esquematico}). Una simulación de parámetros S da la ganancia y la adaptación, y una de corriente alterna, las tensiones en la línea y en la entrada del detector, en ambos casos entre 435 y 438\,MHz.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.8\textwidth]{simulacion/cadena_esquematico.png}
+    \includegraphics[width=0.7\textwidth]{simulacion/cadena_esquematico.png}
     \caption[Esquema de simulación de la cadena entre el GALI-1+ y el PE4312.]{Esquema de simulación de la cadena entre el GALI-1+ y el PE4312, repetida para tres estados de atenuación (Fuente: Propia, simulación en uSimmics)}
     \label{fig:cadena_esquematico}
 \end{figure}
@@ -48,7 +58,7 @@ La Tabla~\ref{tab:cadena_pe4312} resume los resultados en 435,72\,MHz, y las Fig
     \label{fig:cadena_s}
 \end{figure}
 
-Con 0\,dB de atenuación la cadena gana 10,85\,dB. Descontados los 12,3\,dB del GALI-1+ y los 0,26\,dB de la derivación, la pérdida de inserción del PE4312 es de unos 1,2\,dB (cálculo propio). Los estados de 16 y 31,5\,dB atenúan 16,05 y 31,62\,dB respecto del de 0\,dB, con errores menores que 0,15\,dB, y la pérdida de retorno a la salida es mayor que 20\,dB en los tres estados, de modo que la etapa adicional ve prácticamente 50\,$\Omega$ cualquiera sea la atenuación. La pérdida de retorno a la entrada del GALI-1+ es de 27\,dB.
+Con 0\,dB de atenuación la cadena gana 10,85\,dB. Descontados los 12,3\,dB del GALI-1+ y los 0,26\,dB de la derivación, la pérdida de inserción del PE4312 es de unos 1,2\,dB (cálculo propio). Los estados de 16 y 31,5\,dB atenúan 16,05 y 31,62\,dB respecto del de 0\,dB, con errores menores que 0,15\,dB, y la pérdida de retorno a la salida es mayor que 20\,dB en los tres estados, de modo que el primer cascode ve prácticamente 50\,$\Omega$ cualquiera sea la atenuación. La pérdida de retorno a la entrada del GALI-1+ es de 27\,dB.
 
 \begin{figure}[htbp]
     \centering
@@ -59,7 +69,108 @@ Con 0\,dB de atenuación la cadena gana 10,85\,dB. Descontados los 12,3\,dB del 
 
 La muestra, es decir, la relación entre la tensión en el detector y la tensión en la línea, es de $-9{,}74$\,dB en los tres estados. Sin embargo, la tensión en la línea no es la misma: con la misma señal de entrada, sube unos 0,7\,dB cuando el PE4312 pasa de 0\,dB a cualquiera de los estados atenuados, porque su impedancia de entrada cambia un poco con el estado y, con ella, la carga que ve el GALI-1+. La salida del AD8307 se corre, por lo tanto, unos 17\,mV según el estado (cálculo propio con \cite{adi_ad8307}). El corrimiento es pequeño frente a los 6\,dB de margen del umbral (Sección~\ref{sec:arq_seleccionada}), pero conviene que el microcontrolador mida el ruido para calibrar el umbral con el PE4312 en 0\,dB, que es el estado en que se encuentra cuando no hay señal.
 
-Quedan dos aspectos abiertos. El primero es el margen del control de nivel: el PE4312 da 31,6\,dB de rango y el control necesita 31,1\,dB. Los $-8$\,dBm corresponden a la compresión del mezclador de la etapa previa (Sección~\ref{sec:previo_senal}), mientras que el rango de sensibilidad especificado llega solo hasta $-24{,}1$\,dBm, de modo que el margen real para las señales especificadas es de unos 16\,dB. Para señales más fuertes, que ya llegan comprimidas, el microcontrolador puede deshabilitar el PA si el PE4312 está en su máxima atenuación y el detector sigue indicando un nivel mayor que el objetivo. El segundo es que el control actúa en lazo abierto: el AD8307 mide la señal antes del atenuador, por lo que la potencia de salida depende de que la ganancia de la etapa adicional, el \emph{driver} y el PA no varíe con la temperatura ni con la alimentación. Una compensación por software, con la temperatura medida, o un segundo detector a la salida del PA cerrarían el lazo; la elección depende del PA que se adopte (Sección~\ref{sec:mm_control_nivel}).
+Quedan dos aspectos abiertos. El primero es el margen del control de nivel: el PE4312 da 31,6\,dB de rango y el control necesita 31,1\,dB. Los $-8$\,dBm corresponden a la compresión del mezclador de la etapa previa (Sección~\ref{sec:previo_senal}), mientras que el rango de sensibilidad especificado llega solo hasta $-24{,}1$\,dBm, de modo que el margen real para las señales especificadas es de unos 16\,dB. Para señales más fuertes, que ya llegan comprimidas, el microcontrolador puede deshabilitar el PA si el PE4312 está en su máxima atenuación y el detector sigue indicando un nivel mayor que el objetivo. El segundo es que el control actúa en lazo abierto: el AD8307 mide la señal antes del atenuador, por lo que la potencia de salida depende de que la ganancia de los cascodes, el \emph{driver} y el PA no varíe con la temperatura ni con la alimentación. Con las etapas adoptadas, esa variación se estima en unos pocos décimos de dB (Sección~\ref{sec:sim_cadena_amp}), menor que el margen de 3,8\,dB del PA respecto de su compresión (Tabla~\ref{tab:arq_niveles_salida}). Si la medición sobre la placa mostrara una deriva mayor, una compensación por software, con la temperatura medida, o un segundo detector a la salida del PA cerrarían el lazo (Sección~\ref{sec:mm_control_nivel}).
+
+\subsection{Etapa cascode}
+\label{sec:sim_cascode}
+
+La Figura~\ref{fig:cascode_esquematico} muestra el esquema de una etapa cascode con la polarización y las redes de la Sección~\ref{sec:redes_polarizacion_cascode}, junto con los resultados de la simulación de parámetros S entre 10\,MHz y 2\,GHz. Sobre el esquema se ven las tensiones y corrientes de la simulación de continua (Tabla~\ref{tab:polarizacion_cascode}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{simulacion/cascode_435_usimmics.png}
+    \caption[Esquema y simulación de una etapa cascode.]{Esquema de simulación de una etapa cascode con 2SC3356 en 435,72\,MHz, con el punto de trabajo, la ganancia y la adaptación (abajo a la izquierda) y los factores de estabilidad $K$ y $\mu$ (abajo a la derecha) (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:cascode_esquematico}
+\end{figure}
+
+En 436\,MHz la etapa gana 17,3\,dB, con $S_{11} = -28{,}1$\,dB y $S_{22} = -25{,}9$\,dB. Las Figuras~\ref{fig:cascode_ganancia} y \ref{fig:cascode_adaptacion} muestran el ancho de banda: la ganancia cae 1\,dB entre 402 y 480\,MHz, 78\,MHz, y 3\,dB entre 378 y 531\,MHz, 153\,MHz; la pérdida de retorno es mayor que 10\,dB entre 398 y 490\,MHz en la entrada y entre 402 y 466\,MHz en la salida. El segmento de 435--438\,MHz queda, por lo tanto, en el centro de la banda, con una ganancia prácticamente plana, y la etapa tolera corrimientos de los componentes de varias decenas de MHz.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{simulacion/cascode_435_ganancia.png}
+    \caption[Ancho de banda de ganancia de la etapa cascode.]{Ganancia y adaptación de la etapa cascode entre 300 y 600\,MHz, con los puntos de $-1$ y $-3$\,dB de ganancia (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:cascode_ganancia}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{simulacion/cascode_435_adaptacion.png}
+    \caption[Ancho de banda de adaptación de la etapa cascode.]{Ganancia y adaptación de la etapa cascode entre 300 y 600\,MHz, con los puntos en que $S_{11}$ y $S_{22}$ cruzan $-10$\,dB (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:cascode_adaptacion}
+\end{figure}
+
+Con el modelo del transistor, la ganancia en 435,72\,MHz cambia unos $\pm 0{,}02$\,dB entre $-20$ y 85\,°C (cálculo propio), una variación despreciable para el control de nivel. El modelo no incluye la dispersión de $h_\text{FE}$ entre unidades, que la resistencia de emisor reduce pero no elimina.
+
+\subsection{PA con sus redes de adaptación}
+\label{sec:sim_pa}
+
+El GRF5710 con las redes de la Sección~\ref{sec:redes_adaptacion_salida} se simuló en uSimmics con el esquema de la Figura~\ref{fig:pa_grf5710_esquematico}, con bobinas ideales y capacitores con 0,4\,nH de inductancia serie.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{simulacion/pa_grf5710_usimmics.png}
+    \caption[Esquema y simulación del GRF5710 con sus redes.]{Esquema de simulación del GRF5710 con sus redes de entrada y salida, con la ganancia y la adaptación entre 300 y 600\,MHz (abajo a la izquierda) y los factores de estabilidad entre 50\,MHz y 3\,GHz (abajo a la derecha) (Fuente: Propia, simulación en uSimmics con los parámetros S de \cite{guerrilla_grf5710_s2p})}
+    \label{fig:pa_grf5710_esquematico}
+\end{figure}
+
+En 435\,MHz el amplificador gana 18,3\,dB, con $S_{11} = -16{,}6$\,dB, $S_{22} = -6{,}3$\,dB y una aislación inversa de 29,4\,dB. La ganancia de uSimmics es 0,9\,dB mayor que la del cálculo en Python (Figura~\ref{fig:grf5710_python}) porque allí las bobinas son ideales; con bobinas de $Q = 40$ se espera en el circuito real un valor cercano a 17,4\,dB, que coincide con la ganancia que da el fabricante para su red de 400--550\,MHz \cite{guerrilla_grf5710}. La Figura~\ref{fig:pa_grf5710_sparams} muestra la respuesta hasta 3\,GHz: la ganancia cae rápidamente por encima de la banda, con un mínimo en 1,63\,GHz que corresponde a la resonancia serie del capacitor de 24\,pF con su inductancia propia, y que contribuye a atenuar el tercer armónico.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{simulacion/pa_grf5710_sparams.png}
+    \caption[Parámetros S del GRF5710 con sus redes hasta 3\,GHz.]{Parámetros S del GRF5710 con sus redes entre 50\,MHz y 3\,GHz: adaptación de entrada y de salida en dB y en la carta de Smith, ganancia y aislación inversa (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:pa_grf5710_sparams}
+\end{figure}
+
+\subsection{Cadena completa}
+\label{sec:sim_cadena_amp}
+
+La Figura~\ref{fig:cadena_amp_esquematico} muestra el esquema de la cadena desde la entrada del primer cascode hasta la salida del PA: los dos cascodes, el atenuador de 3,7\,dB, el GVA-84+, el atenuador de 2\,dB y el GRF5710 con sus redes. Los dos cascodes conservan en la cadena el punto de trabajo de la Tabla~\ref{tab:polarizacion_cascode}, con 8,97\,mA cada uno.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{simulacion/cadena_amp_esquematico.png}
+    \caption[Esquema de simulación de la cadena amplificadora.]{Esquema de simulación de la cadena amplificadora: dos cascodes con 2SC3356, atenuador de 3,7\,dB, GVA-84+, atenuador de 2\,dB y GRF5710 con sus redes (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:cadena_amp_esquematico}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{simulacion/cadena_amp_s.png}
+    \caption[Ganancia, adaptación y estabilidad de la cadena amplificadora.]{Ganancia y adaptación de la cadena amplificadora entre 300 y 600\,MHz (izquierda) y factor de estabilidad $\mu$ entre 10\,MHz y 3\,GHz (derecha) (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:cadena_amp_s}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{simulacion/cadena_amp_sparams.png}
+    \caption[Parámetros S de la cadena amplificadora hasta 3\,GHz.]{Parámetros S de la cadena amplificadora entre 50\,MHz y 3\,GHz: adaptación de entrada y de salida en dB y en la carta de Smith, ganancia y aislación inversa (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:cadena_amp_sparams}
+\end{figure}
+
+La Tabla~\ref{tab:cadena_amp} compara los resultados en 435,72\,MHz con la suma de las ganancias de cada bloque.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{lccc}
+        \toprule
+        Magnitud & Suma de bloques & Cadena simulada & Requerido \\
+        \midrule
+        Ganancia $S_{21}$ & 70,6\,dB & 70,6\,dB & 69,9\,dB \\
+        Adaptación de entrada $S_{11}$ & $-28{,}1$\,dB & $-28{,}2$\,dB & $< -10$\,dB \\
+        Adaptación de salida $S_{22}$ & $-6{,}3$\,dB & $-5{,}8$\,dB & --- \\
+        Aislación inversa $S_{12}$ & --- & $-177$\,dB & --- \\
+        Factor $\mu$ & --- & 2,03 & $> 1$ \\
+        \bottomrule
+    \end{tabular}
+    \caption[Resultados de la simulación de la cadena amplificadora.]{Resultados de la simulación de la cadena amplificadora en 435,72\,MHz, con bobinas ideales en las redes del PA (Fuente: Propia, simulación en uSimmics)}
+    \label{tab:cadena_amp}
+\end{table}
+
+La ganancia de la cadena, 70,6\,dB, coincide con la suma de las de cada bloque, $2 \times 17{,}3 - 3{,}7 + 23{,}5 - 2{,}05 + 18{,}3 = 70{,}65$\,dB (cálculo propio), lo que indica que los atenuadores aíslan bien las etapas y que no hay interacción apreciable entre ellas. Con las pérdidas de las bobinas reales del PA la ganancia baja unos 0,9\,dB, a unos 69,7\,dB, prácticamente igual a los 69,9\,dB requeridos. La adaptación de entrada es la del primer cascode y la de salida, la del PA.
+
+La ganancia de la cadena depende de la temperatura a través de cada etapa: unos $\pm 0{,}02$\,dB por cascode según el modelo, unos $\pm 0{,}15$\,dB para el GVA-84+ \cite{minicircuits_gva84} y una variación del PA que el fabricante no publica para esta banda. Sin el dato del PA, la variación de las otras etapas suma unos $\pm 0{,}2$\,dB, bien por debajo del margen de 3,8\,dB del PA.
 
 \section{Oscilador local de la etapa previa}
 \label{sec:sim_pll}
@@ -68,6 +179,27 @@ Para llevar la bajada a 435,72\,MHz, el oscilador local de la etapa previa debe 
 
 \section{Adaptación}
 \label{sec:sim_adaptacion}
+
+La Tabla~\ref{tab:sim_adaptacion} reúne la adaptación de cada bloque en 435,72\,MHz. Todos los puntos internos de la cadena tienen una pérdida de retorno mayor que 15\,dB, gracias a la adaptación propia de cada etapa y a los atenuadores, que suman el doble de su atenuación a la pérdida de retorno de la etapa siguiente.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{lcc}
+        \toprule
+        Bloque & $S_{11}$ & $S_{22}$ \\
+        \midrule
+        Etapa cascode & $-28{,}1$\,dB & $-25{,}9$\,dB \\
+        GVA-84+ & $-21{,}5$\,dB & $-15{,}6$\,dB \\
+        GRF5710 con sus redes (cálculo con $Q = 40$) & $-19{,}5$\,dB & $-6{,}7$\,dB \\
+        GRF5710 con sus redes (uSimmics) & $-16{,}6$\,dB & $-6{,}3$\,dB \\
+        \bottomrule
+    \end{tabular}
+    \caption[Adaptación de cada bloque de la cadena amplificadora.]{Adaptación de cada bloque de la cadena amplificadora en 435,72\,MHz (Fuente: Propia, simulaciones en uSimmics y Python, con los parámetros S de \cite{minicircuits_gva84_s2p, guerrilla_grf5710_s2p})}
+    \label{tab:sim_adaptacion}
+\end{table}
+
+La única adaptación pobre es la de salida del PA, de unos $-6$\,dB, que es consecuencia de haber diseñado su red para la impedancia de carga de potencia y no para la adaptación conjugada (Sección~\ref{sec:redes_adaptacion_salida}). No es un defecto: indica que el PA, visto desde la antena, no es una fuente de 50\,$\Omega$, pero entrega su potencia a una carga de 50\,$\Omega$ con la excursión de tensión y corriente buscada. Lo que debe cuidarse es que el filtro de salida presente 50\,$\Omega$ al PA en la banda de trabajo. En el circuito real, las redes del PA son las más sensibles a las tolerancias, y conviene prever en la placa espacio para ajustar sus valores.
 
 \section{Estabilidad}
 \label{sec:sim_estabilidad}
@@ -99,9 +231,83 @@ La Figura~\ref{fig:gali_estabilidad} muestra el resultado. En ninguna condición
 
 La misma figura muestra que la ganancia en 435,72\,MHz varía entre 11,9 y 12,6\,dB según la corriente y la temperatura, unos $\pm 0{,}35$\,dB alrededor de los 12,3\,dB nominales. Esa variación queda dentro de lo que absorbe el control de nivel (Sección~\ref{sec:mm_control_nivel}).
 
+\subsection{Estabilidad de la cadena amplificadora}
+\label{sec:sim_estabilidad_cadena}
+
+El mismo flujo se aplicó a cada etapa que sigue al PE4312 y a la cadena completa, con los resultados de la Tabla~\ref{tab:sim_estabilidad}.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}X}
+        \toprule
+        Bloque & Rango analizado & Resultado \\
+        \midrule
+        Etapa cascode & 10\,MHz -- 2\,GHz & $K > 1$ en todo el rango; en 436\,MHz, $K = 43{,}9$ y $\mu = 16$ (Figura~\ref{fig:cascode_esquematico}) \\
+        GVA-84+ & Rango del archivo del fabricante & $K > 1{,}2$ en todo el rango; en 435,72\,MHz, $K = 1{,}32$ (cálculo propio con \cite{minicircuits_gva84_s2p}) \\
+        GRF5710 sin redes & 10\,MHz -- 8\,GHz & $K = 1{,}47$ en 435,72\,MHz, pero $K < 1$ por debajo de unos 140\,MHz (cálculo propio con \cite{guerrilla_grf5710_s2p}) \\
+        GRF5710 con sus redes & 10\,MHz -- 3\,GHz & $K \geq 1{,}49$ y $\mu \geq 1$ con $Q = 40$ (Figura~\ref{fig:grf5710_python}); en uSimmics, $K = 1{,}55$ y $\mu = 1{,}35$ en 435\,MHz (Figura~\ref{fig:pa_grf5710_esquematico}) \\
+        Cadena completa & 10\,MHz -- 3\,GHz & $\mu > 1$ en todo el rango; $\mu = 2{,}03$ en 435\,MHz (Figura~\ref{fig:cadena_amp_s}) \\
+        \bottomrule
+    \end{tabularx}
+    \caption[Estabilidad de las etapas de la cadena amplificadora.]{Estabilidad de las etapas de la cadena amplificadora y de la cadena completa (Fuente: Propia, simulaciones en uSimmics y Python)}
+    \label{tab:sim_estabilidad}
+\end{table}
+
+El único bloque condicionalmente estable es el GRF5710 sin redes, en baja frecuencia, donde la ganancia del dispositivo es alta. La red de 51\,$\Omega$ en paralelo con 100\,pF de su entrada lo estabiliza (Sección~\ref{sec:redes_adaptacion_salida}): en 435,72\,MHz el capacitor la deja casi sin efecto, y en baja frecuencia agrega la resistencia en serie con la entrada. En la cadena completa, la aislación inversa es tan grande, unos 177\,dB, que $K$ toma valores muy altos y deja de ser informativo; por eso la figura muestra solo $\mu$, que es mayor que 1 en todo el rango. Quedan pendientes los pasos~4 y 5 del flujo: el análisis con los modelos reales de las bobinas de choque, las pistas y el desacople de la alimentación, y la verificación en el laboratorio, en particular la de una posible realimentación entre la salida del PA y las etapas de bajo nivel a través de la alimentación o de la placa, que la simulación no incluye.
+
 \section{Potencia de salida y eficiencia}
 \label{sec:sim_potencia}
 
+Con la señal más débil en la entrada, el PE4312 en 0\,dB deja unos $-39{,}9$\,dBm en la entrada del primer cascode, y la cadena de 69,7\,dB lleva la salida a unos $+29{,}8$\,dBm, prácticamente 1\,W PEP (Tabla~\ref{tab:arq_niveles_salida}). Para señales más fuertes, el PE4312 mantiene ese nivel.
+
+La Tabla~\ref{tab:consumo_cadena} resume el consumo de continua en reposo de las etapas que siguen al PE4312.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{lccc}
+        \toprule
+        Etapa & Tensión & Corriente & Potencia \\
+        \midrule
+        Dos cascodes 2SC3356 & 5\,V & 2 $\times$ 9\,mA & 0,09\,W \\
+        GVA-84+ & 5\,V & 108\,mA & 0,54\,W \\
+        GRF5710 & 5\,V & 500\,mA & 2,50\,W \\
+        \midrule
+        Total & 5\,V & 0,63\,A & 3,13\,W \\
+        \bottomrule
+    \end{tabular}
+    \caption[Consumo en reposo de la cadena amplificadora.]{Consumo de continua en reposo de las etapas que siguen al PE4312 (Fuente: Propia, simulación de continua para los cascodes y hojas de datos \cite{minicircuits_gva84, guerrilla_grf5710})}
+    \label{tab:consumo_cadena}
+\end{table}
+
+El consumo está dominado por la corriente de reposo del PA. Con la señal, la corriente del GRF5710 crece por encima de esos 500\,mA, porque trabaja en clase AB, y el fabricante solo publica su eficiencia en el punto de compresión: 47,2\,\% en 475\,MHz \cite{guerrilla_grf5710}. Con 1\,W PEP, unos 4\,dB por debajo de ese punto, el consumo del PA es de al menos los 2,5\,W de reposo, lo que da una eficiencia en el pico de la envolvente no mayor que el 40\,\%, dentro del rango previsto en la Tabla~\ref{tab:potencia_dc}. La cadena completa consume, por lo tanto, más de 3\,W cuando está encendida, más que la potencia total de un CubeSat 1U (Sección~\ref{sec:mm_energia}). Esto confirma que el PA y el \emph{driver} deben permanecer apagados mientras el detector no encuentra señal en la subida, y que el tiempo de uso del transpondedor debe administrarse con la energía de las baterías. La medición de la corriente con señal y de la eficiencia real queda para la etapa de verificación.
+
 \section{Comportamiento no lineal}
 \label{sec:sim_no_lineal}
-% Compresión, ensayo de dos tonos (IMD3), armónicos.
+
+\subsection{Compresión de la etapa cascode}
+\label{sec:sim_compresion_cascode}
+
+Como el balance armónico de uSimmics no convergió con el cascode, su respuesta de gran señal se obtuvo con una simulación transitoria en Python: el circuito de la Figura~\ref{fig:cascode_esquematico} con el modelo de Gummel-Poon del 2SC3356, excitado con una senoidal de 435,72\,MHz de amplitud creciente, y la potencia de cada armónico calculada por transformada de Fourier sobre la carga de 50\,$\Omega$ una vez alcanzado el régimen. La simulación reproduce el punto de trabajo y la ganancia de pequeña señal de uSimmics, lo que la valida.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{simulacion/cascode_compresion.png}
+    \caption[Compresión y armónicos de la etapa cascode.]{Respuesta de gran señal de la etapa cascode en 435,72\,MHz en función de la potencia de entrada: (izquierda) potencia de salida en la fundamental y en el segundo y el tercer armónico; (derecha) ganancia y corriente de alimentación (Fuente: Propia, simulación transitoria en Python con el modelo de Gummel-Poon del 2SC3356)}
+    \label{fig:cascode_compresion}
+\end{figure}
+
+La Figura~\ref{fig:cascode_compresion} muestra que la etapa comprime 1\,dB con $-8{,}9$\,dBm en la entrada, con un P$_\text{1dB}$ de salida de $+7{,}4$\,dBm, y que satura cerca de $+11$\,dBm. Con $-10$\,dBm de salida, el segundo y el tercer armónico quedan 47 y 70\,dB por debajo de la fundamental; en el punto de compresión suben a $-24$ y $-26$\,dBc. En la cadena, el segundo cascode trabaja con $-5{,}3$\,dBm de salida, 12,7\,dB por debajo de su compresión, por lo que su contribución a la distorsión es baja, y los armónicos que genera los atenúan además las redes del GRF5710 y el filtro de salida.
+
+\subsection{Intermodulación de la cadena}
+\label{sec:sim_imd}
+
+La intermodulación de la cadena se estimó combinando los puntos de intercepción de cada etapa referidos a la salida del PA. Para el GRF5710 se toma el OIP3 de 49,3\,dBm de la hoja de datos, y para el GVA-84+, unos 36\,dBm \cite{guerrilla_grf5710, minicircuits_gva84}. Para el cascode, que no tiene dato de fabricante, el OIP3 se estimó con la ecuación~\eqref{eq:p1db_ip3} a partir del P$_\text{1dB}$ simulado, en unos 18\,dBm. Referidos a la salida del PA con las ganancias de la Tabla~\ref{tab:arq_reparto}, esos valores son 49,3, 51,4 y 53,2\,dBm, y su combinación da un OIP3 de la cadena de unos 46,2\,dBm (cálculo propio).
+
+Con dos tonos de 24\,dBm cada uno, es decir, 1\,W PEP, la ecuación~\eqref{eq:imd3} da productos de tercer orden unos 44\,dB por debajo de cada tono (cálculo propio), 14\,dB mejor que el requisito de $-30$\,dBc propuesto en la Sección~\ref{sec:mm_imd_propuesto}. El PA es la etapa que más contribuye, pero el \emph{driver} y el segundo cascode le restan unos 3\,dB al OIP3 de la cadena, porque trabajan relativamente cerca de su compresión para dar la ganancia necesaria. La estimación supone que los productos de las tres etapas se suman en fase, que es el caso más desfavorable, y debe confirmarse con un ensayo de dos tonos sobre la placa.
+
+\subsection{Armónicos}
+\label{sec:sim_armonicos}
+
+Los armónicos del PA fijan los requisitos del filtro de salida (Sección~\ref{sec:redes_lpf}). Las redes del GRF5710 son pasabajos y atenúan algo los armónicos, en particular el tercero, cerca del mínimo de 1,63\,GHz de la Figura~\ref{fig:pa_grf5710_sparams}. El nivel de los armónicos del PA, sin embargo, no puede obtenerse de sus parámetros S ni de la hoja de datos, y queda para la medición sobre la placa de evaluación; con ese dato se dimensionará el filtro de salida.

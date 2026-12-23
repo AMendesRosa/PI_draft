@@ -10,7 +10,7 @@ Este capítulo selecciona los dispositivos activos y los componentes pasivos de 
 \subsection{Requisitos que condicionan la elección}
 \label{sec:mm_transistores_requisitos}
 
-La selección del dispositivo activo parte de los requisitos de la Tabla~\ref{tab:requisitos_partida}: impedancia de 50\,$\Omega$ en la interfaz, una potencia de salida de 1 a 1,5\,W PEP en el segmento de 435--438\,MHz, y la máxima linealidad posible con bajo consumo \cite{monja_plan, sat}. A esto se suma el criterio de los docentes de descartar la clase C, que lleva a operar en clase A o AB (Sección~\ref{sec:mm_implicancias_clase}). Estos requisitos dan prioridad a cuatro atributos del transistor:
+La selección del dispositivo activo parte de los requisitos de la Tabla~\ref{tab:requisitos_partida}: impedancia de 50\,$\Omega$ en la interfaz, una potencia de salida de 1\,W PEP en el segmento de 435--438\,MHz, y la máxima linealidad posible con bajo consumo \cite{monja_plan, sat}. A esto se suma el criterio de los docentes de descartar la clase C, que lleva a operar en clase A o AB (Sección~\ref{sec:mm_implicancias_clase}). Estos requisitos dan prioridad a cuatro atributos del transistor:
 
 \begin{itemize}
     \item ganancia suficiente para limitar el número de etapas (Tabla~\ref{tab:ganancia_total});
@@ -19,51 +19,61 @@ La selección del dispositivo activo parte de los requisitos de la Tabla~\ref{ta
     \item una tensión de alimentación compatible con el bus de potencia del CubeSat, que todavía no está determinado: los directores indicaron tomar un bus de 2 celdas, de 7,4\,V, y los reguladores de la etapa previa no alcanzan para alimentar el PA (Tabla~\ref{tab:datos_previo}).
 \end{itemize}
 
-\subsection{Ejemplos de dispositivos comerciales}
+Se adoptó una alimentación única de 5\,V para todas las etapas que siguen al PE4312, que es la tensión nominal del GVA-84+ y del GRF5710 \cite{minicircuits_gva84, guerrilla_grf5710}. Su compatibilidad con el bus del satélite queda por confirmar.
+
+\subsection{Dispositivos seleccionados}
 \label{sec:mm_dispositivos_comerciales}
 
-A modo de ilustración, y sin que esto constituya una selección, la Tabla~\ref{tab:dispositivos} reúne dos transistores de silicio para radios portátiles cuyas características se ajustan al orden de potencia del proyecto. El RD02MUS1B es el dispositivo que utiliza la etapa de salida del transpondedor de PSAT \cite{brno_psat}.
+La cadena que sigue al PE4312 usa tres dispositivos activos, todos alimentados con 5\,V y en encapsulado de montaje superficial. La Tabla~\ref{tab:dispositivos} resume sus características principales en la banda de trabajo.
 
 \begin{table}[htbp]
     \centering
     \small
-    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
         \toprule
-        Parámetro & Mitsubishi RD02MUS1 \cite{mitsubishi_rd02mus1} & NXP AFT05MS004N \cite{nxp_aft05ms004n} \\
+        Parámetro & 2SC3356 \cite{nec_2sc3356} & GVA-84+ \cite{minicircuits_gva84} & GRF5710 \cite{guerrilla_grf5710} \\
         \midrule
-        Tecnología & MOSFET de Si & LDMOS de Si \\
-        Banda & Ensayado en 175 y 520\,MHz & 136--941\,MHz \\
-        Alimentación & 7,2\,V & 7,5\,V \\
-        Potencia de salida & 2\,W mín., 3\,W típ.\ (520\,MHz) & 4,9\,W (520\,MHz) \\
-        Ganancia & Mayor que 16\,dB & 20,9\,dB (520\,MHz) \\
-        Eficiencia de drenador & 65\,\% típ., 50\,\% mín.\ (520\,MHz) & 74,9\,\% (520\,MHz) \\
-        Estado & Ofrecido por un distribuidor como existencia antigua (\emph{new old stock}) \cite{rfparts_rd02mus1b} & Fin de vida (\emph{end of life}) \\
+        Función & Dos etapas cascode & \emph{Driver} & PA \\
+        Tipo & Transistor bipolar NPN de Si, $f_T = 7$\,GHz & Amplificador integrado con HBT de InGaP, adaptado a 50\,$\Omega$ & Amplificador integrado de alta linealidad, sin adaptación interna \\
+        Encapsulado & SOT-23 & SOT-89 & QFN-24 de 4 $\times$ 4\,mm \\
+        Banda & VHF a UHF & Continua a 7\,GHz & 0,4 a 1,8\,GHz, con redes por banda \\
+        Ganancia en 435\,MHz & 17,3\,dB por etapa cascode (simulada) & 23,5\,dB (parámetros S) & 17,4\,dB (en 475\,MHz) \\
+        P$_\text{1dB}$ de salida & $+7{,}4$\,dBm por etapa (simulado) & $+20{,}4$\,dBm & $+33{,}7$\,dBm (en 400\,MHz) \\
+        OIP3 & --- & $+36{,}7$\,dBm & $+49{,}3$\,dBm (en 475\,MHz) \\
+        Polarización & 7\,mA de colector, red externa & 108\,mA, interna & 500\,mA en reposo, interna, con habilitación VREG \\
         \bottomrule
     \end{tabularx}
-    \caption[Ejemplos de transistores de RF de silicio para UHF.]{Ejemplos de transistores de RF de silicio para UHF (valores de hoja de datos en onda continua y saturación, no en operación lineal) (Fuente: Propia, a partir de \cite{mitsubishi_rd02mus1, nxp_aft05ms004n})}
+    \caption[Dispositivos activos seleccionados para la cadena de salida.]{Dispositivos activos seleccionados para las etapas que siguen al PE4312 (Fuente: Propia, a partir de las hojas de datos y de las simulaciones del Capítulo~\ref{cap:simulacion})}
     \label{tab:dispositivos}
 \end{table}
-
-La tabla deja dos enseñanzas. Primero, los valores de potencia y eficiencia de la hoja de datos corresponden a operación saturada, por lo que en clase AB lineal con \emph{back-off} serán menores (Secciones~\ref{sec:mt_clases} y \ref{sec:mt_gran_senal}); dispositivos de 2 a 5\,W saturados son los candidatos naturales para 1 a 1,5\,W PEP. Segundo, el AFT05MS004N figura en fin de vida y su antecesor, el AFT05MS003N, como discontinuado \cite{nxp_aft05ms004n, nxp_aft05ms003n}, mientras que el RD02MUS1 se consigue en un distribuidor como existencia antigua \cite{rfparts_rd02mus1b}. La disponibilidad y el ciclo de vida del componente son, por lo tanto, un criterio de selección tan importante como su desempeño.
 
 \subsection{Criterios de selección para el proyecto}
 \label{sec:mm_criterios_seleccion}
 
-Con la información relevada, los MOSFET y LDMOS de silicio para radios portátiles aparecen como los candidatos naturales para el PA: operan en UHF con tensiones de algunos voltios, ofrecen ganancias superiores a 15\,dB y buena linealidad en clase AB. Los MMIC de GaAs son una alternativa a evaluar para el \emph{driver}, por su baja tensión de alimentación y su integración. El GaN, en cambio, no aporta ventajas claras al nivel de potencia del proyecto y exige tensiones de alimentación más altas. La selección definitiva depende de la disponibilidad y de los datos del fabricante, que deben verificarse para cada dispositivo candidato:
+\paragraph{PA.} El PA es el componente que define la linealidad de la cadena. El requisito de intermodulación de la Sección~\ref{sec:mm_imd_propuesto} pide un punto de compresión de al menos 33\,dBm en 435\,MHz (Sección~\ref{sec:mm_ejemplo_imd}). El GRF5710 lo cumple con la red de 400--550\,MHz del fabricante, con 33,7\,dBm en 400\,MHz y 33,8\,dBm en 475\,MHz, y su OIP3 de unos 49\,dBm da, a 1\,W PEP (24\,dBm por tono), productos de tercer orden unos 50\,dB por debajo de cada tono según la ecuación~\eqref{eq:imd3} (cálculo propio), con 20\,dB de margen sobre el requisito de $-30$\,dBc. Además se alimenta con 5\,V, la misma tensión que el resto de la cadena, y tiene un terminal de habilitación que permite apagarlo cuando no hay señal \cite{guerrilla_grf5710}. Su principal desventaja es la corriente de reposo, de 500\,mA, que obliga a ese apagado (Sección~\ref{sec:sim_potencia}).
 
-\begin{itemize}
-    \item punto de compresión a 435\,MHz de al menos 33\,dBm, según el requisito de intermodulación propuesto (Sección~\ref{sec:mm_imd_propuesto});
-    \item ganancia de potencia y eficiencia en clase AB, en especial en \emph{back-off};
-    \item tensión de alimentación compatible con el bus de potencia del CubeSat;
-    \item impedancias de fuente y de carga de gran señal, y \gl{parámetros S}{parametros_s} para el análisis de estabilidad (Secciones~\ref{sec:mt_adaptacion} y \ref{sec:mt_polarizacion});
-    \item resistencia térmica, dado que en vacío el calor solo puede evacuarse por conducción (Sección~\ref{sec:mt_calor_vacio}), y disponibilidad en encapsulado SMD;
-    \item estado de producción y disponibilidad a mediano plazo.
-\end{itemize}
+\paragraph{\emph{Driver}.} El \emph{driver} debe entregar unos $+14{,}5$\,dBm al atenuador que precede al PA con margen respecto de su compresión. El GVA-84+ tiene un P$_\text{1dB}$ de unos $+20{,}4$\,dBm y un OIP3 de unos $+36$\,dBm en toda la banda, de modo que trabaja casi 6\,dB por debajo de su compresión y su contribución a la intermodulación es despreciable frente a la del PA (Sección~\ref{sec:sim_no_lineal}). Está adaptado internamente a 50\,$\Omega$, es incondicionalmente estable con los parámetros S del fabricante y su ganancia varía unos $\pm 0{,}15$\,dB con la temperatura y la tensión \cite{minicircuits_gva84}. Comparte además la tecnología y el fabricante del GALI-1+ de la etapa de entrada \cite{minicircuits_gali1}.
 
-Quedan fuera de este relevamiento la tolerancia a la radiación de cada dispositivo y la comparación exhaustiva de componentes comerciales, que corresponden a la etapa de selección de componentes (Capítulo~\ref{cap:componentes}).
+\paragraph{Etapas de bajo nivel.} Para completar la ganancia se eligieron dos etapas cascode con el transistor 2SC3356, que es el que usa la etapa previa \cite{campos_pi}. Esto permite reutilizar su topología y su modelo de simulación, ya validados, y reduce la cantidad de componentes distintos del transpondedor. El cascode da una ganancia de unos 17\,dB con una aislación inversa alta, que facilita la estabilidad de la cadena completa, y consume solo unos 9\,mA por etapa.
+
+\paragraph{Disponibilidad.} Los tres dispositivos se consiguen en distribuidores. El 2SC3356 de CEL figura como discontinuado, pero el mismo transistor se fabrica con ese nombre por varios fabricantes en encapsulado SOT-23 \cite{nec_2sc3356}, y su reemplazo por un equivalente debe verificarse por simulación con el modelo del nuevo fabricante. El GRF5710 es un producto reciente, con hoja de datos preliminar \cite{guerrilla_grf5710}.
+
+\paragraph{Disipación.} En reposo el GRF5710 disipa unos 2,5\,W, y la hoja de datos admite una disipación máxima de 3,9\,W \cite{guerrilla_grf5710}. Con una resistencia térmica entre la juntura y el terminal de referencia de 26,5\,°C/W, si la placa mantiene ese terminal a 60\,°C la juntura queda en unos 126\,°C en reposo, por debajo del máximo de 190\,°C (cálculo propio). Como en vacío el calor solo puede evacuarse por conducción (Sección~\ref{sec:mt_calor_vacio}), el diseño de la placa debe llevar ese calor a la estructura del satélite con vías térmicas bajo el encapsulado y un plano de cobre amplio.
+
+Quedan fuera de esta selección la tolerancia a la radiación de cada dispositivo y su calificación para uso espacial.
 
 \section{Componentes pasivos}
 \label{sec:comp_pasivos}
+
+Las simulaciones de las redes de adaptación se hicieron con dos supuestos sobre los componentes pasivos, que fijan los requisitos para su compra:
+
+\begin{itemize}
+    \item \textbf{Capacitores:} cerámicos de dieléctrico C0G (NP0) en 0402, con unos 0,4\,nH de inductancia propia. Con esa inductancia, el capacitor de 24\,pF de las redes del PA resuena en serie cerca de 1,6\,GHz (Sección~\ref{sec:sim_adaptacion}), lejos de la banda de trabajo y entre el tercer y el cuarto armónico. Los capacitores de bloqueo y de desacople de 100\,pF a 10\,nF no son críticos.
+    \item \textbf{Bobinas:} de núcleo de aire o cerámico, bobinadas, con $Q \geq 40$ en 435\,MHz y una frecuencia de autorresonancia muy superior a la de trabajo. Las de la red de salida del PA, de 8,2 y 3,9\,nH, deben soportar la corriente continua del colector, de 0,5\,A en reposo y algo más con señal.
+    \item \textbf{Resistencias:} de película delgada o gruesa en 0402 o 0603. Las de los atenuadores entre etapas disipan menos de 10\,mW, y la de estabilización de 51\,$\Omega$ de la entrada del PA casi no recibe señal de la banda de trabajo (cálculo propio).
+\end{itemize}
+
+La selección de los números de parte de cada pasivo queda para el diseño de la placa, junto con la verificación de las redes con los modelos de los fabricantes.
 
 \section{Conectores y elementos mecánicos}
 \label{sec:comp_conectores}

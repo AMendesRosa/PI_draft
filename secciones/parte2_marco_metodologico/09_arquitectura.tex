@@ -1,4 +1,3 @@
-
 \chapter{Selección de la arquitectura de amplificación}
 \label{cap:arquitectura}
 
@@ -63,12 +62,12 @@ Este resultado tiene consecuencias directas para el proyecto. En la Tabla~\ref{t
 \section{Arquitectura seleccionada}
 \label{sec:arq_seleccionada}
 
-La Figura~\ref{fig:cadena_salida} muestra la cadena seleccionada. El camino de la señal está formado por el preselector LC, el atenuador en $\pi$ de 3\,dB, los tres resonadores SAW, el GALI-1+, una derivación resistiva, el atenuador digital PE4312 y las etapas de ganancia restantes: una etapa adicional, el \emph{driver} y el PA. El camino de control está formado por la derivación, el amplificador logarítmico AD8307 y un microcontrolador.
+La Figura~\ref{fig:cadena_salida} muestra la cadena seleccionada. El camino de la señal está formado por el preselector LC, el atenuador en $\pi$ de 3\,dB, los tres resonadores SAW, el GALI-1+, una derivación resistiva, el atenuador digital PE4312 y las etapas de ganancia restantes: dos etapas cascode con transistores 2SC3356, un atenuador en $\pi$ de 3,7\,dB, el \emph{driver} GVA-84+, un atenuador en $\pi$ de 2\,dB y el PA GRF5710 con sus redes de adaptación. El camino de control está formado por la derivación, el amplificador logarítmico AD8307 y un microcontrolador.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{arquitectura/cadena_salida.pdf}
-    \caption[Diagrama de bloques de la cadena de salida.]{Diagrama de bloques de la cadena de salida. Los triángulos punteados son etapas por definir (Fuente: Propia)}
+    \caption[Diagrama de bloques de la cadena de salida.]{Diagrama de bloques de la cadena de salida, con los niveles máximo y mínimo en cada punto (Fuente: Propia)}
     \label{fig:cadena_salida}
 \end{figure}
 
@@ -101,7 +100,33 @@ De la tabla surgen tres resultados:
     \item \textbf{Rango del control.} Entre la señal más débil y la más fuerte hay 31,1\,dB en la línea, dentro de los 31,6\,dB que da el PE4312 en su máxima atenuación (Sección~\ref{sec:sim_cadena_pe4312}). El margen, de medio decibel, es justo, y vale mientras la señal más fuerte en la interfaz no supere los $-8$\,dBm.
     \item \textbf{Umbral del detector.} Sin señal, el ruido de la interfaz en el ancho de banda de los resonadores, unos $-50{,}6$\,dBm, llega al AD8307 con unos $-59{,}7$\,dBm, es decir, 0,61\,V. Un umbral 6\,dB por encima del ruido queda en $-53{,}7$\,dBm (0,76\,V). Una portadora continua al nivel de la señal más débil da 0,90\,V y lo supera con unos 5,5\,dB de margen, y la señal más fuerte da 1,67\,V (cálculo propio con \cite{adi_ad8307}). En una señal de voz en SSB, en cambio, solo los picos de la envolvente llegan a la PEP y la potencia media queda más de 10\,dB por debajo, de modo que el promedio de la lectura no alcanza para detectar la señal más débil: el microcontrolador cuenta las muestras que superan el umbral (Capítulo~\ref{cap:simulacion}). Como el umbral se mide sobre el piso de ruido, se ajusta solo al ruido real de cada placa.
     \item \textbf{Ganancia restante.} Para llevar la señal más débil a 30\,dBm, la etapa adicional, el \emph{driver} y el PA deben sumar $30 - (-38{,}7) + 1{,}2 = 69{,}9$\,dB, donde 1,2\,dB es la pérdida de inserción del PE4312 en su posición de mínima atenuación (Sección~\ref{sec:sim_cadena_pe4312}).
+    \item \textbf{Umbral del detector.} Sin señal, el ruido de la interfaz en el ancho de banda de los resonadores, unos $-50{,}6$\,dBm, llega al AD8307 con unos $-59{,}7$\,dBm, es decir, 0,61\,V. Con el criterio de la Sección~\ref{sec:req_ruido_resultado}, un umbral 6\,dB por encima del ruido queda en $-53{,}7$\,dBm (0,76\,V), y la señal más débil (0,90\,V) lo supera con unos 5,5\,dB de margen; la más fuerte da 1,67\,V (cálculo propio con \cite{adi_ad8307}). Como el umbral lo fija el microcontrolador, se ajusta midiendo el ruido real sobre la placa.
+    \item \textbf{Ganancia restante.} Para llevar la señal más débil a 30\,dBm, las etapas que siguen al PE4312 deben sumar $30 - (-38{,}7) + 1{,}2 = 69{,}9$\,dB, donde 1,2\,dB es la pérdida de inserción del PE4312 en su posición de mínima atenuación (Sección~\ref{sec:sim_cadena_pe4312}).
 \end{itemize}
+
+Como el PE4312 compensa la variación de la señal de entrada, a su salida el nivel queda fijo en unos $-39{,}9$\,dBm para cualquier señal dentro del rango del control. Desde ese punto hasta la antena la cadena trabaja con ganancia fija, y sus niveles son los de la Tabla~\ref{tab:arq_niveles_salida}, que usa las ganancias simuladas de cada etapa (Capítulo~\ref{cap:simulacion}) y el punto de compresión de cada una.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{lccc}
+        \toprule
+        Punto de la cadena & Nivel & P$_\text{1dB}$ de salida & Margen \\
+        \midrule
+        Salida del PE4312 ($-1{,}2$\,dB) & $-39{,}9$\,dBm & --- & --- \\
+        Salida del primer cascode ($+17{,}3$\,dB) & $-22{,}6$\,dBm & $+7{,}4$\,dBm & 30,0\,dB \\
+        Salida del segundo cascode ($+17{,}3$\,dB) & $-5{,}3$\,dBm & $+7{,}4$\,dBm & 12,7\,dB \\
+        Salida del atenuador ($-3{,}7$\,dB) & $-9{,}0$\,dBm & --- & --- \\
+        Salida del GVA-84+ ($+23{,}5$\,dB) & $+14{,}5$\,dBm & $+20{,}4$\,dBm & 5,9\,dB \\
+        Salida del atenuador ($-2{,}05$\,dB) & $+12{,}5$\,dBm & --- & --- \\
+        Salida del GRF5710 ($+17{,}4$\,dB) & $+29{,}9$\,dBm & $+33{,}7$\,dBm & 3,8\,dB \\
+        \bottomrule
+    \end{tabular}
+    \caption[Niveles de señal desde el PE4312 hasta la antena.]{Niveles de señal desde el PE4312 hasta la antena, con la ganancia simulada de cada etapa en 435,72\,MHz y su punto de compresión de salida: el del cascode por simulación de gran señal (Sección~\ref{sec:sim_no_lineal}) y los del GVA-84+ y el GRF5710 según sus hojas de datos \cite{minicircuits_gva84, guerrilla_grf5710} (cálculo propio) (Fuente: Propia)}
+    \label{tab:arq_niveles_salida}
+\end{table}
+
+Todas las etapas trabajan con margen respecto de su compresión. El más chico es el del PA, de unos 3,8\,dB, y coincide con el de 3\,dB que pide el requisito de intermodulación (Sección~\ref{sec:mm_ejemplo_imd}). Ese margen también absorbe la deriva de ganancia de las etapas que siguen al PE4312, que el control en lazo abierto no corrige (Sección~\ref{sec:sim_cadena_pe4312}).
 
 \section{Distribución de ganancia y potencia entre etapas}
 \label{sec:mm_balance}
@@ -130,9 +155,31 @@ La Tabla~\ref{tab:ganancia_total} muestra el resultado para los niveles de $P_\t
     \label{tab:ganancia_total}
 \end{table}
 
-En la arquitectura seleccionada, las pérdidas pasivas antes de la etapa adicional suman 11,9\,dB (preselector, atenuador, resonadores y derivación), más los 1,2\,dB del PE4312, de modo que las etapas activas deben aportar unos 10\,dB más que lo indicado en la tabla. Lo que no cambia es la ganancia neta entre la interfaz y la antena, $P_\text{out} - P_\text{mix}$, que es la que determina el ruido a la salida (ecuación~\eqref{eq:ruido_salida}); por eso los resultados de la Sección~\ref{sec:req_ruido} siguen siendo válidos.
+En la arquitectura seleccionada, las pérdidas pasivas antes del primer cascode suman 11,9\,dB (preselector, atenuador, resonadores y derivación), más los 1,2\,dB del PE4312, de modo que las etapas activas deben aportar unos 10\,dB más que lo indicado en la tabla. Lo que no cambia es la ganancia neta entre la interfaz y la antena, $P_\text{out} - P_\text{mix}$, que es la que determina el ruido a la salida (ecuación~\eqref{eq:ruido_salida}); por eso los resultados de la Sección~\ref{sec:req_ruido} siguen siendo válidos.
 
-El GALI-1+ aporta 12,3\,dB, y los transistores candidatos para el PA, de 16 a 21\,dB (Tabla~\ref{tab:dispositivos}). Entre la etapa adicional y el \emph{driver} quedan entonces unos 49 a 54\,dB, con la pérdida del PE4312 incluida (cálculo propio), lo que confirma que un \emph{driver} y un PA no alcanzan por sí solos. La ganancia necesaria varía, además, unos 31\,dB según el nivel de entrada, y esa variación la absorbe el control de nivel. \textbf{pendiente a la elección del PA.}
+El GALI-1+ aporta 12,3\,dB, y los 69,9\,dB restantes se reparten entre cuatro etapas activas y dos atenuadores fijos, como muestra la Tabla~\ref{tab:arq_reparto}. Un \emph{driver} y un PA solos no alcanzan: el GVA-84+ y el GRF5710 suman unos 41\,dB, y los dos cascodes aportan los 34,6\,dB que faltan con un consumo de unos 9\,mA cada uno. La ganancia necesaria varía, además, unos 31\,dB según el nivel de entrada, y esa variación la absorbe el control de nivel.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} c c >{\raggedright\arraybackslash}X}
+        \toprule
+        Etapa & Ganancia & Corriente & Función \\
+        \midrule
+        Dos cascodes 2SC3356 & 34,6\,dB & 2 $\times$ 9\,mA & Ganancia de bajo nivel con alta aislación inversa \\
+        Atenuador en $\pi$ & $-3{,}7$\,dB & --- & Ajusta la ganancia total a la requerida \\
+        \emph{Driver} GVA-84+ & 23,5\,dB & 108\,mA & Lleva la señal al nivel que necesita el PA \\
+        Atenuador en $\pi$ & $-2{,}05$\,dB & --- & Mejora la adaptación entre el \emph{driver} y el PA \\
+        PA GRF5710 & 17,4\,dB & 500\,mA & Potencia de salida de 1\,W PEP \\
+        \midrule
+        Total & 69,7\,dB & 0,63\,A & --- \\
+        \bottomrule
+    \end{tabularx}
+    \caption[Reparto de la ganancia entre las etapas que siguen al PE4312.]{Reparto de la ganancia entre las etapas que siguen al PE4312, con las ganancias simuladas en 435,72\,MHz y las corrientes de reposo a 5\,V (Fuente: Propia, a partir de las simulaciones del Capítulo~\ref{cap:simulacion} y de \cite{minicircuits_gva84, guerrilla_grf5710})}
+    \label{tab:arq_reparto}
+\end{table}
+
+La suma, de 69,7\,dB, queda 0,2\,dB por debajo de los 69,9\,dB requeridos, una diferencia menor que la dispersión de los componentes. Si en la placa la ganancia resultara distinta, se corrige con el atenuador de 3,7\,dB, sin tocar el rango del PE4312.
 
 El control de nivel también define qué se transmite cuando no hay señales en la subida. Con el filtro de entrada adoptado y la ganancia máxima, a la salida quedarían unos 74\,mW de ruido (Tabla~\ref{tab:filtro_entrada_resultados}). El detector con umbral evita transmitirlos, deshabilitando el PA mientras no haya señal (Sección~\ref{sec:req_ruido_alternativas}).
 
@@ -140,9 +187,9 @@ El control de nivel también define qué se transmite cuando no hay señales en 
 \label{sec:mm_sint_clase}
 
 \begin{itemize}
-    \item \textbf{Cadena.} Preselector LC, atenuador de 3\,dB, tres resonadores SAW, GALI-1+, derivación de 680\,$\Omega$, PE4312, una etapa adicional, \emph{driver} y PA (Figura~\ref{fig:cadena_salida}). El control lo forman el AD8307 y un microcontrolador, que primero habilita el PA cuando hay señal y luego maneja el PE4312 como control automático de nivel.
-    \item \textbf{Ganancia.} Después de la derivación, las tres etapas finales deben sumar unos 69,9\,dB, con la pérdida del PE4312 incluida. Su reparto depende del PA que se elija.
+    \item \textbf{Cadena.} Preselector LC, atenuador de 3\,dB, tres resonadores SAW, GALI-1+, derivación de 680\,$\Omega$, PE4312, dos cascodes, atenuador de 3,7\,dB, \emph{driver}, atenuador de 2\,dB y PA (Figura~\ref{fig:cadena_salida}). El control lo forman el AD8307 y un microcontrolador, que primero habilita el PA cuando hay señal y luego maneja el PE4312 como control automático de nivel.
+    \item \textbf{Ganancia.} Después de la derivación, las etapas finales deben sumar unos 69,9\,dB, con la pérdida del PE4312 incluida. Se reparten entre dos cascodes con 2SC3356, el \emph{driver} GVA-84+ y el PA GRF5710, con dos atenuadores fijos de 3,7 y 2\,dB (Tabla~\ref{tab:arq_reparto}).
     \item \textbf{Clase de operación.} Descartada la clase C por recomendación de los docentes, el diseño se mueve entre las clases A y AB. La clase A cae al 12,6\,\% con 6\,dB de \emph{back-off}, mientras que la clase B se mantiene en 39,4\,\% (Sección~\ref{sec:mt_backoff}). La clase AB es, en consecuencia, el punto de partida natural para el PA, y el \emph{driver} puede evaluarse en clase A (Sección~\ref{sec:mm_implicancias_clase}).
-    \item \textbf{Linealidad.} La linealidad se especifica mediante la intermodulación de tercer orden con el ensayo de dos tonos. Se propone un requisito inicial de $-30$\,dBc por tono ($-36$\,dB respecto de la PEP) para 1\,W PEP, que según las estimaciones de primer orden lleva a un dispositivo con un punto de compresión de al menos 33\,dBm (Sección~\ref{sec:mm_imd_propuesto}).
-    \item \textbf{Dispositivos.} Los MOSFET y LDMOS de silicio para radios portátiles, que entregan de 2 a 5\,W saturados en UHF, aparecen como los candidatos naturales para el PA. Los MMIC de GaAs son una alternativa para el \emph{driver}, y el GaN no aporta ventajas claras a este nivel de potencia. La disponibilidad del componente es un criterio tan importante como su desempeño, ya que varios de los dispositivos relevados están discontinuados o en fin de vida (Sección~\ref{sec:mm_criterios_seleccion}).
+    \item \textbf{Linealidad.} La linealidad se especifica mediante la intermodulación de tercer orden con el ensayo de dos tonos. Se propone un requisito inicial de $-30$\,dBc por tono ($-36$\,dB respecto de la PEP) para 1\,W PEP, que según las estimaciones de primer orden lleva a un dispositivo con un punto de compresión de al menos 33\,dBm (Sección~\ref{sec:mm_imd_propuesto}). Con el GRF5710, la estimación para la cadena completa da unos $-44$\,dBc (Sección~\ref{sec:sim_imd}).
+    \item \textbf{Dispositivos.} Transistores bipolares de silicio 2SC3356 para las etapas de bajo nivel, y amplificadores integrados para el \emph{driver} (GVA-84+, con HBT de InGaP) y el PA (GRF5710), todos alimentados con 5\,V (Sección~\ref{sec:mm_criterios_seleccion}). En reposo la cadena consume unos 0,63\,A, por lo que el PA y el \emph{driver} deben apagarse cuando no hay señal.
 \end{itemize}
