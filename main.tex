@@ -74,6 +74,14 @@
 \usepackage{multirow}
 \usepackage{tabularx}
 \usepackage{multicol}
+% Figuras y tablas: evita páginas con una sola figura y el resto en blanco.
+\renewcommand{\topfraction}{0.85}       % hasta 85 % de la página para floats arriba
+\renewcommand{\bottomfraction}{0.6}     % hasta 60 % abajo
+\renewcommand{\textfraction}{0.1}       % basta 10 % de texto en una página con floats
+\renewcommand{\floatpagefraction}{0.8}  % página solo de floats únicamente si la llenan al 80 %
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
 % Entradas de la Lista de Símbolos y de Siglas (a dos columnas).
 \newcommand{\simbgrupo}[1]{\par\addvspace{0.6\baselineskip}\penalty-200%
     \noindent\textbf{#1}\par\nopagebreak\smallskip}
@@ -82,6 +90,7 @@
 \usepackage{enumitem}
 \usepackage{pdfpages}
 \usepackage{tikz}
+
 \usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, babel}
 \graphicspath{{Figuras/}}
 \captionsetup{font=small, labelfont=bf, labelsep=colon}
@@ -132,6 +141,11 @@
 % ---------------------------------------------------------------- Hipervínculos
 % Vínculos en negro (el informe va en escala de grises).
 \usepackage[hidelinks]{hyperref}
+% Columna del número en los índices de figuras y tablas: "12.10." no entra en 2,3 em
+\makeatletter
+\renewcommand*\l@figure{\@dottedtocline{1}{1.5em}{2.7em}}
+\renewcommand*\l@table{\@dottedtocline{1}{1.5em}{2.7em}}
+\makeatother
 \hypersetup{pdftitle={Proyecto Integrador - Transponder CubeSat},
             pdfauthor={Mendes Rosa, Agustín; Monja, Ernesto Joaquín}}
 
