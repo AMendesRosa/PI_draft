@@ -23,6 +23,8 @@ Este capítulo desarrolla el diseño de la placa del transponder en formato PC/1
 \section{Ubicación de componentes y aislamiento entre etapas}
 \label{sec:pcb_ubicacion}
 
+La cadena tiene una ganancia de unos 78\,dB entre la entrada del detector y la salida, y comparte la placa con la etapa previa. Si una fracción de la salida vuelve a la entrada, se cierra un lazo de realimentación. Como criterio de diseño, para que la cadena sea estable con margen la ganancia de ese lazo debe quedar por debajo de unos $-20$\,dB, lo que exige un aislamiento del orden de 100\,dB entre la salida del PA y la línea del detector (cálculo propio). Con ese aislamiento, la señal de salida acoplada sube la lectura del detector menos de 0,5\,dB y no altera el umbral. Por eso el PA y su regulador deben ubicarse lejos del LNA, del PLL y de la entrada de la cadena, con planos de masa continuos, vallado de vías y, de ser necesario, blindajes (Sección~\ref{sec:mt_aislacion}).
+
 \section{Distribución de masa y alimentación}
 \label{sec:pcb_masa}
 
