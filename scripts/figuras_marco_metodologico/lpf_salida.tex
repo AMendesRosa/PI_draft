@@ -1,0 +1,22 @@
+% Figura del Marco Metodológico: lpf_salida (filtro pasabajos elíptico de salida)
+
+\documentclass[12pt,border=4pt]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[siunitx]{circuitikz}
+\begin{document}
+\begin{circuitikz}[european, cute inductors, font=\small]
+    % camino principal
+    \draw (0,0) node[ocirc, label=left:{PA}] {} -- (1.5,0)
+          to[L, l_={$L_2$}] (4.5,0)
+          to[L, l_={$L_4$}] (7.5,0) -- (9,0) node[ocirc, label=right:{Antena}] {};
+    % capacitores en paralelo con las bobinas
+    \draw (1.5,0) -- (1.5,1.4) to[C, l={$C_2$}] (4.5,1.4) -- (4.5,0);
+    \draw (4.5,0) -- (4.5,1.4) to[C, l={$C_4$}] (7.5,1.4) -- (7.5,0);
+    % capacitores a masa
+    \draw (1.5,0) to[C, l_={$C_1$}, *-] (1.5,-1.8) node[ground] {};
+    \draw (4.5,0) to[C, l_={$C_3$}, *-] (4.5,-1.8) node[ground] {};
+    \draw (7.5,0) to[C, l_={$C_5$}, *-] (7.5,-1.8) node[ground] {};
+\end{circuitikz}
+\end{document}

@@ -259,7 +259,7 @@ El único bloque condicionalmente estable es el GRF5710 sin redes, en baja frecu
 \section{Potencia de salida y eficiencia}
 \label{sec:sim_potencia}
 
-Con la señal más débil en la entrada, el PE4312 en 0\,dB deja unos $-39{,}9$\,dBm en la entrada del primer cascode, y la cadena de 69,7\,dB lleva la salida a unos $+29{,}8$\,dBm, prácticamente 1\,W PEP (Tabla~\ref{tab:arq_niveles_salida}). Para señales más fuertes, el PE4312 mantiene ese nivel.
+Con la señal más débil en la entrada, el PE4312 en 0\,dB deja unos $-39{,}9$\,dBm en la entrada del primer cascode, y la cadena de 69,7\,dB lleva la salida del PA a unos $+29{,}8$\,dBm, prácticamente 1\,W PEP (Tabla~\ref{tab:arq_niveles_salida}); el filtro de salida resta otros 0,6\,dB (Sección~\ref{sec:sim_lpf_pa}). Para señales más fuertes, el PE4312 mantiene ese nivel.
 
 La Tabla~\ref{tab:consumo_cadena} resume el consumo de continua en reposo de las etapas que siguen al PE4312.
 
@@ -310,4 +310,98 @@ Con dos tonos de 24\,dBm cada uno, es decir, 1\,W PEP, la ecuación~\eqref{eq:im
 \subsection{Armónicos}
 \label{sec:sim_armonicos}
 
-Los armónicos del PA fijan los requisitos del filtro de salida (Sección~\ref{sec:redes_lpf}). Las redes del GRF5710 son pasabajos y atenúan algo los armónicos, en particular el tercero, cerca del mínimo de 1,63\,GHz de la Figura~\ref{fig:pa_grf5710_sparams}. El nivel de los armónicos del PA, sin embargo, no puede obtenerse de sus parámetros S ni de la hoja de datos, y queda para la medición sobre la placa de evaluación; con ese dato se dimensionará el filtro de salida.
+Los armónicos del PA fijan los requisitos del filtro de salida (Sección~\ref{sec:redes_lpf_requisito}). Las redes del GRF5710 son pasabajos y atenúan algo los armónicos, en particular el tercero, cerca del mínimo de 1,63\,GHz de la Figura~\ref{fig:pa_grf5710_sparams}. El resto de la atenuación lo aporta el filtro de salida, cuya simulación y verificación se presentan en la Sección~\ref{sec:sim_lpf}.
+
+\section{Filtro pasabajos de salida}
+\label{sec:sim_lpf}
+
+\subsection{Respuesta del filtro}
+\label{sec:sim_lpf_respuesta}
+
+El filtro de la Sección~\ref{sec:redes_lpf_diseno} se simuló en uSimmics entre 10\,MHz y 3,5\,GHz. Cada capacitor lleva en serie una bobina de 0,4\,nH, que representa la inductancia propia del encapsulado 0402, y cada bobina lleva en serie una resistencia que le da $Q = 40$ en 435,72\,MHz. La Figura~\ref{fig:lpf_usimmics} muestra los resultados.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{simulacion/lpf_salida_sparams.png}
+    \caption[Parámetros S del filtro pasabajos de salida.]{Parámetros S del filtro pasabajos de salida entre 10\,MHz y 3,5\,GHz: adaptación de entrada y de salida en dB y en la carta de Smith (arriba) y transmisión en ambos sentidos (abajo) (Fuente: Propia, simulación en uSimmics)}
+    \label{fig:lpf_usimmics}
+\end{figure}
+
+En 435\,MHz el filtro tiene una pérdida de inserción de 0,56\,dB, con $S_{11} = -25{,}0$\,dB y $S_{22} = -24{,}1$\,dB. La transmisión cae 3\,dB en unos 525\,MHz, y en la banda de rechazo aparecen los cuatro ceros de transmisión de la Tabla~\ref{tab:lpf_valores}, en 0,98, 1,09, 2,2 y 2,65\,GHz. La atenuación supera los 45\,dB entre el segundo armónico y 3,5\,GHz. $S_{12}$ coincide con $S_{21}$, como corresponde a una red pasiva y recíproca.
+
+La Figura~\ref{fig:lpf_banda} muestra la banda de paso con más detalle, calculada en Python con el mismo modelo más la capacidad propia de las bobinas. La pérdida de inserción es prácticamente plana en el segmento de 435--438\,MHz, y la pérdida de retorno es mayor que 20\,dB entre 418 y 462\,MHz, por lo que el filtro tolera corrimientos de sus componentes sin desadaptar al PA. Por encima de 3\,GHz, la capacidad propia de las bobinas reduce algunos dB la atenuación respecto de la simulación en uSimmics, pero se mantiene por encima de 42\,dB en todo el rango (Figura~\ref{fig:lpf_comparacion}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{simulacion/lpf_banda.png}
+    \caption[Banda de paso del filtro pasabajos de salida.]{Pérdida de inserción y de retorno del filtro de salida entre 380 y 500\,MHz, con bobinas de $Q = 40$; la franja gris es el segmento de 435--438\,MHz (Fuente: Propia, cálculo en Python)}
+    \label{fig:lpf_banda}
+\end{figure}
+
+\subsection{Tolerancias}
+\label{sec:sim_lpf_tolerancias}
+
+Un filtro elíptico es más sensible a la tolerancia de sus componentes que uno Chebyshev, porque los ceros de transmisión dependen de resonancias con capacitores de valor pequeño; esa sensibilidad es la razón por la que la etapa previa descartó esta respuesta \cite{campos_pi}. Para verificarla se hizo un análisis de Monte Carlo de 3000 casos, con las bobinas a $\pm 2$\,\%, los capacitores menores que 10\,pF a $\pm 0{,}05$\,pF, los mayores a $\pm 2$\,\% y la inductancia propia de los capacitores entre 0,3 y 0,5\,nH, todos con distribución uniforme. La Figura~\ref{fig:lpf_montecarlo} muestra 200 de esos casos, y la Tabla~\ref{tab:lpf_montecarlo} resume los resultados.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{simulacion/lpf_montecarlo.png}
+    \caption[Dispersión de la respuesta del filtro de salida por tolerancias.]{Atenuación del filtro de salida en 200 casos del análisis de Monte Carlo y con los valores nominales; los triángulos marcan la atenuación mínima requerida (Fuente: Propia, cálculo en Python)}
+    \label{fig:lpf_montecarlo}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{lccc}
+        \toprule
+        Magnitud & Nominal & Peor caso & Requisito \\
+        \midrule
+        Pérdida de inserción en $f_0$ & 0,60\,dB & 0,65\,dB & --- \\
+        Pérdida de retorno en $f_0$ & 28,5\,dB & 20,1\,dB & $\geq 20$\,dB \\
+        Atenuación en $2f_0$ & 55,5\,dB & 51,4\,dB & 34\,dB \\
+        Atenuación en $3f_0$ & 56,5\,dB & 53,8\,dB & 34\,dB \\
+        Atenuación en $4f_0$ & 58,5\,dB & 53,5\,dB & 24\,dB \\
+        Atenuación en $5f_0$ & 85,3\,dB & 61,0\,dB & 24\,dB \\
+        Atenuación en $6f_0$ & 82,5\,dB & 58,6\,dB & 24\,dB \\
+        Atenuación en $7f_0$ & 54,8\,dB & 43,8\,dB & 24\,dB \\
+        \bottomrule
+    \end{tabular}
+    \caption[Resultados del análisis de Monte Carlo del filtro de salida.]{Resultados del análisis de Monte Carlo del filtro de salida (3000 casos), con bobinas de $Q = 40$ (Fuente: Propia, cálculo en Python)}
+    \label{tab:lpf_montecarlo}
+\end{table}
+
+Los ceros de transmisión se desplazan con las tolerancias, pero como están ubicados entre el segundo y el tercer armónico y no sobre ellos, el desplazamiento cambia poco la atenuación en esas frecuencias: en el peor caso, el margen sobre el requisito es de 17\,dB en el segundo armónico y de casi 20\,dB en el tercero. El análisis mostró además que la inductancia propia de los capacitores es la variable más crítica en los armónicos altos. Con capacitores 0603, de unos 0,5 a 0,6\,nH, una primera versión del filtro perdía el rechazo cerca de 3\,GHz en parte de los casos; por eso el diseño final se hizo con capacitores 0402 y exigiendo el rechazo en todo el rango de inductancia propia.
+
+\subsection{PA con el filtro}
+\label{sec:sim_lpf_pa}
+
+Con el GRF5710 y sus redes seguido del filtro, calculados con los parámetros S del dispositivo y bobinas de $Q = 40$, la ganancia en 436\,MHz baja de 17,4 a 16,9\,dB, con $S_{11} = -19{,}3$\,dB y $S_{22} = -8{,}1$\,dB (cálculo propio a partir de \cite{guerrilla_grf5710_s2p}). La adaptación de entrada del PA no cambia, lo que confirma que el filtro le presenta una carga cercana a 50\,$\Omega$.
+
+La potencia en la antena queda, por lo tanto, en unos 29,3\,dBm, 0,6\,dB por debajo de la salida del PA (Tabla~\ref{tab:arq_niveles_salida}). Esa diferencia puede recuperarse reduciendo el atenuador de 3,7\,dB entre el segundo cascode y el \emph{driver}, sin cambiar el rango de control del PE4312 y con apenas 0,6\,dB menos de margen del PA respecto de su compresión.
+
+\subsection{Emisiones en la antena}
+\label{sec:sim_lpf_emisiones}
+
+La Tabla~\ref{tab:lpf_emisiones} combina los niveles de diseño de los armónicos a la salida del PA (Sección~\ref{sec:redes_lpf_requisito}) con la atenuación del filtro para obtener el nivel de cada armónico en la antena, con 1\,W de salida.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{cccc}
+        \toprule
+        Armónico & Nivel a la salida del PA & Nivel en la antena (nominal) & Nivel en la antena (peor caso) \\
+        \midrule
+        $2f_0$ & $+15$\,dBm & $-40{,}5$\,dBm & $-36{,}4$\,dBm \\
+        $3f_0$ & $+15$\,dBm & $-41{,}5$\,dBm & $-38{,}8$\,dBm \\
+        $4f_0$ & $+5$\,dBm & $-53{,}5$\,dBm & $-48{,}5$\,dBm \\
+        $5f_0$ & $+5$\,dBm & $-80{,}3$\,dBm & $-56{,}0$\,dBm \\
+        $6f_0$ & $+5$\,dBm & $-77{,}5$\,dBm & $-53{,}6$\,dBm \\
+        $7f_0$ & $+5$\,dBm & $-49{,}8$\,dBm & $-38{,}8$\,dBm \\
+        \bottomrule
+    \end{tabular}
+    \caption[Nivel de los armónicos en la antena.]{Nivel de los armónicos en la antena con 1\,W de salida, con los niveles de diseño a la salida del PA y la atenuación nominal y de peor caso del filtro (cálculo propio) (Fuente: Propia)}
+    \label{tab:lpf_emisiones}
+\end{table}
+
+Todos los armónicos quedan por debajo del límite de $-13$\,dBm, con un margen de al menos 23\,dB en el peor caso de tolerancias. La verificación final de las emisiones se hará con el analizador de espectro sobre la placa (Capítulo~\ref{cap:modelo_experimental}).

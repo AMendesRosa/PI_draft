@@ -99,8 +99,6 @@ De la tabla surgen tres resultados:
 \begin{itemize}
     \item \textbf{Rango del control.} Entre la señal más débil y la más fuerte hay 31,1\,dB en la línea, dentro de los 31,6\,dB que da el PE4312 en su máxima atenuación (Sección~\ref{sec:sim_cadena_pe4312}). El margen, de medio decibel, es justo, y vale mientras la señal más fuerte en la interfaz no supere los $-8$\,dBm.
     \item \textbf{Umbral del detector.} Sin señal, el ruido de la interfaz en el ancho de banda de los resonadores, unos $-50{,}6$\,dBm, llega al AD8307 con unos $-59{,}7$\,dBm, es decir, 0,61\,V. Un umbral 6\,dB por encima del ruido queda en $-53{,}7$\,dBm (0,76\,V). Una portadora continua al nivel de la señal más débil da 0,90\,V y lo supera con unos 5,5\,dB de margen, y la señal más fuerte da 1,67\,V (cálculo propio con \cite{adi_ad8307}). En una señal de voz en SSB, en cambio, solo los picos de la envolvente llegan a la PEP y la potencia media queda más de 10\,dB por debajo, de modo que el promedio de la lectura no alcanza para detectar la señal más débil: el microcontrolador cuenta las muestras que superan el umbral (Capítulo~\ref{cap:simulacion}). Como el umbral se mide sobre el piso de ruido, se ajusta solo al ruido real de cada placa.
-    \item \textbf{Ganancia restante.} Para llevar la señal más débil a 30\,dBm, la etapa adicional, el \emph{driver} y el PA deben sumar $30 - (-38{,}7) + 1{,}2 = 69{,}9$\,dB, donde 1,2\,dB es la pérdida de inserción del PE4312 en su posición de mínima atenuación (Sección~\ref{sec:sim_cadena_pe4312}).
-    \item \textbf{Umbral del detector.} Sin señal, el ruido de la interfaz en el ancho de banda de los resonadores, unos $-50{,}6$\,dBm, llega al AD8307 con unos $-59{,}7$\,dBm, es decir, 0,61\,V. Con el criterio de la Sección~\ref{sec:req_ruido_resultado}, un umbral 6\,dB por encima del ruido queda en $-53{,}7$\,dBm (0,76\,V), y la señal más débil (0,90\,V) lo supera con unos 5,5\,dB de margen; la más fuerte da 1,67\,V (cálculo propio con \cite{adi_ad8307}). Como el umbral lo fija el microcontrolador, se ajusta midiendo el ruido real sobre la placa.
     \item \textbf{Ganancia restante.} Para llevar la señal más débil a 30\,dBm, las etapas que siguen al PE4312 deben sumar $30 - (-38{,}7) + 1{,}2 = 69{,}9$\,dB, donde 1,2\,dB es la pérdida de inserción del PE4312 en su posición de mínima atenuación (Sección~\ref{sec:sim_cadena_pe4312}).
 \end{itemize}
 
@@ -120,13 +118,14 @@ Como el PE4312 compensa la variación de la señal de entrada, a su salida el ni
         Salida del GVA-84+ ($+23{,}5$\,dB) & $+14{,}5$\,dBm & $+20{,}4$\,dBm & 5,9\,dB \\
         Salida del atenuador ($-2{,}05$\,dB) & $+12{,}5$\,dBm & --- & --- \\
         Salida del GRF5710 ($+17{,}4$\,dB) & $+29{,}9$\,dBm & $+33{,}7$\,dBm & 3,8\,dB \\
+        Salida del filtro pasabajos ($-0{,}6$\,dB) & $+29{,}3$\,dBm & --- & --- \\
         \bottomrule
     \end{tabular}
     \caption[Niveles de señal desde el PE4312 hasta la antena.]{Niveles de señal desde el PE4312 hasta la antena, con la ganancia simulada de cada etapa en 435,72\,MHz y su punto de compresión de salida: el del cascode por simulación de gran señal (Sección~\ref{sec:sim_no_lineal}) y los del GVA-84+ y el GRF5710 según sus hojas de datos \cite{minicircuits_gva84, guerrilla_grf5710} (cálculo propio) (Fuente: Propia)}
     \label{tab:arq_niveles_salida}
 \end{table}
 
-Todas las etapas trabajan con margen respecto de su compresión. El más chico es el del PA, de unos 3,8\,dB, y coincide con el de 3\,dB que pide el requisito de intermodulación (Sección~\ref{sec:mm_ejemplo_imd}). Ese margen también absorbe la deriva de ganancia de las etapas que siguen al PE4312, que el control en lazo abierto no corrige (Sección~\ref{sec:sim_cadena_pe4312}).
+El filtro pasabajos de salida resta 0,6\,dB, que pueden recuperarse reduciendo el atenuador de 3,7\,dB (Sección~\ref{sec:sim_lpf_pa}). Todas las etapas trabajan con margen respecto de su compresión. El más chico es el del PA, de unos 3,8\,dB, y coincide con el de 3\,dB que pide el requisito de intermodulación (Sección~\ref{sec:mm_ejemplo_imd}). Ese margen también absorbe la deriva de ganancia de las etapas que siguen al PE4312, que el control en lazo abierto no corrige (Sección~\ref{sec:sim_cadena_pe4312}).
 
 \section{Distribución de ganancia y potencia entre etapas}
 \label{sec:mm_balance}

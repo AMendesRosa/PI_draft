@@ -368,9 +368,35 @@ Estas redes son un punto de partida: la impedancia de carga óptima real solo pu
 \label{sec:mm_lpf}
 \label{sec:redes_lpf}
 
-\subsection{Elección de la respuesta y del orden}
+\subsection{Requisito de atenuación}
+\label{sec:redes_lpf_requisito}
 
-El filtro de salida debe dejar pasar la banda de 435--438\,MHz con pérdidas mínimas y atenuar el segundo y el tercer armónico, en 870 y 1305\,MHz. La Tabla~\ref{tab:atenuacion_lpf} compara, para una frecuencia de corte de 500\,MHz, la atenuación de las respuestas Butterworth y Chebyshev de 0,1\,dB según su orden. Debe tenerse en cuenta que la frecuencia de corte de cada respuesta se define de manera distinta ($-3$\,dB en Butterworth y borde de la ondulación en Chebyshev), por lo que la comparación es orientativa.
+El conjunto formado por el PA y el filtro de salida no debe emitir más de $-13$\,dBm en ninguna emisión no esencial (Sección~\ref{sec:req_emisiones}). La atenuación que debe aportar el filtro en cada armónico se obtiene con la ecuación~\eqref{eq:atenuacion_lpf}, a partir del nivel de ese armónico a la salida del PA. Para el diseño se adoptaron, con 1\,W de salida, $-15$\,dBc para el segundo y el tercer armónico, $-25$\,dBc del cuarto al séptimo y un margen $M = 6$\,dB, lo que da los requisitos de la Tabla~\ref{tab:lpf_requisito}.
+% PENDIENTE: reemplazar los niveles de diseño de los armónicos por los que informe Guerrilla RF
+% para el GRF5710 y volver a verificar la Tabla tab:lpf_requisito y la Sección sec:sim_lpf.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{cccc}
+        \toprule
+        Armónico & Frecuencia & Nivel de diseño a la salida del PA & Atenuación mínima del filtro \\
+        \midrule
+        $2f_0$ & 871,4\,MHz & $-15$\,dBc & 34\,dB \\
+        $3f_0$ & 1307,2\,MHz & $-15$\,dBc & 34\,dB \\
+        $4f_0$ a $7f_0$ & 1,74 a 3,05\,GHz & $-25$\,dBc & 24\,dB \\
+        \bottomrule
+    \end{tabular}
+    \caption[Requisito de atenuación del filtro de salida.]{Requisito de atenuación del filtro de salida para 1\,W, con un margen de 6\,dB (cálculo propio con la ecuación~\eqref{eq:atenuacion_lpf}) (Fuente: Propia)}
+    \label{tab:lpf_requisito}
+\end{table}
+
+Además del rechazo, el filtro debe cumplir tres condiciones en la banda de paso. Debe tener la menor pérdida de inserción posible, porque cada décima de dB se pierde a la potencia máxima (Sección~\ref{sec:redes_lpf_perdidas}). Debe presentar al PA una carga cercana a 50\,$\Omega$, porque su red de salida se diseñó para esa terminación (Sección~\ref{sec:redes_adaptacion_salida}). Y debe mantener esas propiedades con la tolerancia de los componentes, sin ajuste en la placa.
+
+\subsection{Elección de la respuesta y del orden}
+\label{sec:redes_lpf_respuesta}
+
+La Tabla~\ref{tab:atenuacion_lpf} compara, para una frecuencia de corte de 500\,MHz, la atenuación ideal de las respuestas Butterworth y Chebyshev de 0,1\,dB según su orden. Debe tenerse en cuenta que la frecuencia de corte de cada respuesta se define de manera distinta ($-3$\,dB en Butterworth y borde de la ondulación en Chebyshev), por lo que la comparación es orientativa.
 
 \begin{table}[htbp]
     \centering
@@ -384,19 +410,128 @@ El filtro de salida debe dejar pasar la banda de 435--438\,MHz con pérdidas mí
         9 & 43,3\,dB & 67,7\,dB & 103,8\,dB \\
         \bottomrule
     \end{tabularx}
-    \caption[Atenuación de un filtro pasabajos según su orden.]{Atenuación de un filtro pasabajos con $f_c = 500$\,MHz según su orden (cálculo propio con las ecuaciones~\eqref{eq:butterworth} y \eqref{eq:chebyshev}) (Fuente: Propia)}
+    \caption[Atenuación de un filtro pasabajos según su orden.]{Atenuación ideal de un filtro pasabajos con $f_c = 500$\,MHz según su orden (cálculo propio con las ecuaciones~\eqref{eq:butterworth} y \eqref{eq:chebyshev}) (Fuente: Propia)}
     \label{tab:atenuacion_lpf}
 \end{table}
 
-Con el ejemplo de la Sección~\ref{sec:mt_emisiones} (29\,dB en 870\,MHz), un Chebyshev de quinto orden queda en el límite y uno de séptimo orden cumple con amplio margen. Una referencia práctica de filtros de salida para transmisores de radioaficionado muestra que los filtros Chebyshev de siete elementos ofrecen entre 35 y 39\,dB en el segundo armónico, y que agregar un cero de transmisión sintonizado en el segundo armónico eleva esa atenuación por encima de 60\,dB \cite{wetherhold1999}. Esta es la alternativa elíptica mencionada en la Sección~\ref{sec:mt_prototipos}, útil cuando el segundo armónico del PA es elevado.
+Con el requisito de 34\,dB en el segundo armónico, un Chebyshev de quinto orden queda en el límite y uno de séptimo orden cumple con margen. Una referencia práctica de filtros de salida para transmisores de radioaficionado muestra que agregar un cero de transmisión cerca del segundo armónico eleva su atenuación por encima de 60\,dB sin aumentar la cantidad de bobinas \cite{wetherhold1999}. Es la respuesta elíptica de la Sección~\ref{sec:mt_prototipos}: cada bobina serie lleva un capacitor en paralelo, y cada par resuena en una frecuencia de la banda de rechazo, donde la transmisión se anula.
 
-Como ejemplo de dimensionamiento, un Chebyshev de 0,1\,dB y quinto orden con $f_c = 500$\,MHz y $R_0 = 50\,\Omega$, en configuración con capacitores en paralelo en los extremos ($g_1 = g_5 = 1{,}1468$, $g_2 = g_4 = 1{,}3712$, $g_3 = 1{,}9750$ \cite{steer_filters}), resulta con la ecuación~\eqref{eq:escalado_lc} en $C_1 = C_5 \approx 7{,}3$\,pF, $L_2 = L_4 \approx 21{,}8$\,nH y $C_3 \approx 12{,}6$\,pF (cálculo propio). Una ondulación de 0,1\,dB equivale a una pérdida de retorno de unos 16\,dB en la banda de paso (cálculo propio).
+Para elegir entre las tres alternativas, cada una se calculó con modelos reales de los componentes: bobinas con $Q = 40$ en 435,72\,MHz y 0,15\,pF de capacidad propia, y capacitores 0402 con 0,4\,nH de inductancia propia. Los resultados están en la Tabla~\ref{tab:lpf_comparacion} y en la Figura~\ref{fig:lpf_comparacion}.
 
-\subsection{Pérdidas e integración con la red de adaptación}
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{lccccc}
+        \toprule
+        Respuesta & Bobinas & Pérdida en $f_0$ & Pérdida de retorno & $A(2f_0)$ & $A(3f_0)$ \\
+        \midrule
+        Chebyshev 0,1\,dB, $N = 5$ & 2 & 0,57\,dB & 21,7\,dB & 33,7\,dB & 60,4\,dB \\
+        Chebyshev 0,1\,dB, $N = 7$ & 3 & 1,01\,dB & 18,5\,dB & 57,0\,dB & 95,8\,dB \\
+        Elíptica, $N = 5$ (adoptada) & 2 & 0,60\,dB & 28,5\,dB & 55,5\,dB & 56,5\,dB \\
+        \bottomrule
+    \end{tabular}
+    \caption[Comparación de respuestas para el filtro de salida.]{Comparación de respuestas para el filtro de salida con componentes reales, en 435,72\,MHz y en el segundo y tercer armónico; los Chebyshev, con $f_c = 500$\,MHz (cálculo propio) (Fuente: Propia)}
+    \label{tab:lpf_comparacion}
+\end{table}
 
-Las pérdidas del filtro de salida tienen un costo directo: 0,5\,dB de pérdida de inserción equivalen a que se disipe en el filtro cerca del 11\,\% de la potencia del PA (cálculo propio). Para entregar 1\,W a la antena, el PA debería generar unos 1,12\,W, con el consumo adicional correspondiente. Por esa razón conviene usar el menor orden que cumpla con la ecuación~\eqref{eq:atenuacion_lpf}, componentes de alto $Q$ y, cuando sea posible, aprovechar la propia red de adaptación de salida del PA. Como se vio en la Sección~\ref{sec:mt_red_pi_t}, una red en $\pi$ o en T pasabajos ya atenúa los armónicos mientras transforma la impedancia, por lo que parte de la atenuación requerida puede obtenerse de ella y el filtro posterior puede ser de menor orden.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{simulacion/lpf_comparacion.png}
+    \caption[Atenuación de las respuestas candidatas para el filtro de salida.]{Atenuación de las tres respuestas candidatas entre 10\,MHz y 3,5\,GHz, con componentes reales; los triángulos marcan la atenuación mínima requerida en cada armónico (Fuente: Propia, cálculo en Python)}
+    \label{fig:lpf_comparacion}
+\end{figure}
 
-Por último, a la salida del PA el filtro debe soportar la potencia completa del transmisor, y sus componentes deben elegirse por su corriente y tensión admisibles además de por su valor. Al igual que en las redes de adaptación, los inductores y capacitores reales presentan resonancias propias que limitan la atenuación en la banda de rechazo (Sección~\ref{sec:mt_adaptacion_practica}), por lo que la respuesta del filtro debe verificarse por simulación con modelos reales y luego por medición con el analizador de espectro.
+El Chebyshev de quinto orden no alcanza el requisito en el segundo armónico, y el de séptimo orden lo cumple a cambio de una bobina más y casi el doble de pérdida. La respuesta elíptica de quinto orden rechaza el segundo armónico como el Chebyshev de séptimo orden, con la pérdida del de quinto, y es la que se adoptó. Su atenuación es menor que la del Chebyshev por encima de 1,5\,GHz, pero se mantiene por encima de 42\,dB hasta 3,5\,GHz, con más de 18\,dB de margen sobre el requisito.
+
+\subsection{Diseño del filtro elíptico}
+\label{sec:redes_lpf_diseno}
+
+La Figura~\ref{fig:lpf_esquema} muestra la topología adoptada, con capacitores a masa en los extremos y dos bobinas serie, cada una con un capacitor en paralelo.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{redes/lpf_salida.pdf}
+    \caption[Topología del filtro pasabajos de salida.]{Topología del filtro pasabajos elíptico de quinto orden de salida (Fuente: Propia)}
+    \label{fig:lpf_esquema}
+\end{figure}
+
+A diferencia de los filtros Chebyshev, los valores de un filtro elíptico no surgen de una tabla única, porque dependen de dónde se ubiquen los ceros de transmisión. Por eso se obtuvieron por optimización numérica en Python, con el modelo real de los componentes descripto en la Sección~\ref{sec:redes_lpf_respuesta}, buscando a la vez:
+
+\begin{itemize}
+    \item una pérdida de retorno de al menos 20\,dB entre 415 y 460\,MHz, con margen a ambos lados de la banda para absorber la tolerancia de los componentes;
+    \item una atenuación de al menos 55\,dB en el segundo y el tercer armónico y de al menos 40\,dB entre 0,8 y 3,5\,GHz, con la inductancia propia de los capacitores entre 0,3 y 0,5\,nH;
+    \item la menor pérdida de inserción posible en 435,72\,MHz.
+\end{itemize}
+
+Los capacitores en paralelo con las bobinas se limitaron a valores de al menos 1,5\,pF durante la búsqueda, para que no los dominaran las capacidades parásitas de la placa. Después, las bobinas se llevaron a la serie E24 y los capacitores a pasos de 0,1\,pF, con una nueva optimización de los capacitores entre ambos pasos. Los valores adoptados están en la Tabla~\ref{tab:lpf_valores}.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{lccc}
+        \toprule
+        Componente & Valor & Función & Resonancia \\
+        \midrule
+        $C_1$ & 9,0\,pF & Capacitor a masa, lado del PA & 2,65\,GHz (con su ESL) \\
+        $L_2$ \,//\, $C_2$ & 16\,nH \,//\, 1,3\,pF & Rama serie con cero de transmisión & 1,09\,GHz \\
+        $C_3$ & 13\,pF & Capacitor a masa central & 2,2\,GHz (con su ESL) \\
+        $L_4$ \,//\, $C_4$ & 16\,nH \,//\, 1,6\,pF & Rama serie con cero de transmisión & 0,98\,GHz \\
+        $C_5$ & 4,2\,pF & Capacitor a masa, lado de la antena & 3,9\,GHz (con su ESL) \\
+        \bottomrule
+    \end{tabular}
+    \caption[Valores del filtro pasabajos de salida.]{Valores comerciales del filtro pasabajos de salida y frecuencias de los ceros de transmisión que generan (Fuente: Propia, cálculo en Python y simulación en uSimmics)}
+    \label{tab:lpf_valores}
+\end{table}
+
+Los dos ceros de las ramas serie quedan cerca de 1\,GHz, entre el segundo y el tercer armónico, y juntos dan más de 55\,dB a ambos. Los capacitores a masa, con su inductancia propia, generan otros dos ceros por resonancia serie en 2,2 y 2,65\,GHz, que el diseño aprovecha para mantener el rechazo hasta 3,5\,GHz. El punto de $-3$\,dB queda en unos 525\,MHz (Sección~\ref{sec:sim_lpf}).
+
+La frecuencia de corte es mayor que la del filtro pasabajos de la etapa previa, un Chebyshev de quinto orden con $f_c \approx 450$\,MHz ubicado a la salida del mezclador \cite{campos_pi}. Los dos filtros cumplen funciones distintas. El de la etapa previa trabaja con nivel bajo y debe atenuar la fuga del oscilador local y la banda lateral superior, en 580 y 726\,MHz, muy cercanas a la señal; para eso su corte queda pegado a la banda, con 2,5\,dB de pérdida y $-5{,}7$\,dB de adaptación en 434\,MHz \cite{campos_pi}. El de salida trabaja a la potencia máxima y debe atenuar los armónicos, el más cercano de los cuales está en 871\,MHz. Con un corte en 525\,MHz su pérdida es cuatro veces menor y su adaptación, de unos 25\,dB, no altera la carga del PA. Las espurias cercanas del mezclado las atenúan antes los resonadores SAW del filtro de entrada (Sección~\ref{sec:redes_bpf_saw}).
+
+\subsection{Pérdidas y elección de los componentes}
+\label{sec:redes_lpf_perdidas}
+
+Las pérdidas del filtro de salida tienen un costo directo: con bobinas de $Q = 40$, los 0,6\,dB de pérdida de inserción equivalen a que se disipe en el filtro cerca del 13\,\% de la potencia del PA, unos 150\,mW por cada watt de salida (cálculo propio). Las pérdidas las dominan las bobinas, como muestra la Tabla~\ref{tab:lpf_q}, por lo que conviene usar bobinas de núcleo de aire o de alto $Q$.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{cccc}
+        \toprule
+        $Q$ de las bobinas & 40 & 80 & 120 \\
+        \midrule
+        Pérdida de inserción & 0,60\,dB & 0,32\,dB & 0,23\,dB \\
+        Potencia disipada en el filtro & 13\,\% & 7\,\% & 5\,\% \\
+        \bottomrule
+    \end{tabular}
+    \caption[Pérdida del filtro de salida según el $Q$ de las bobinas.]{Pérdida de inserción del filtro de salida en 435,72\,MHz según el $Q$ de las bobinas (cálculo propio) (Fuente: Propia)}
+    \label{tab:lpf_q}
+\end{table}
+
+Se optó por un filtro independiente de la red de adaptación del PA, en lugar de integrar ambas funciones en una sola red (Sección~\ref{sec:mt_red_pi_t}). La red de salida del GRF5710 ya es pasabajos y aporta algo de rechazo, pero mantener el filtro separado, con 50\,$\Omega$ en ambos extremos, permite medirlo y ajustarlo por separado con el analizador vectorial, y modificar la red del PA sin rediseñar el filtro.
+
+A la salida del PA el filtro maneja la potencia completa del transmisor, y sus componentes deben elegirse por su corriente y tensión admisibles además de por su valor. La Tabla~\ref{tab:lpf_esfuerzos} muestra los valores de pico con 1\,W en la carga, con la carga ideal de 50\,$\Omega$ y en el peor caso de una relación de onda estacionaria de 2:1 con cualquier fase.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{lcccc}
+        \toprule
+        & \multicolumn{2}{c}{Carga de 50\,$\Omega$} & \multicolumn{2}{c}{ROE 2:1, peor caso} \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+        Componente & Tensión & Corriente & Tensión & Corriente \\
+        \midrule
+        $C_1$ & 10,3\,V & 261\,mA & 14,1\,V & 357\,mA \\
+        $L_2$ & 18,1\,V & 405\,mA & 25,0\,V & 560\,mA \\
+        $C_3$ & 12,0\,V & 443\,mA & 16,7\,V & 618\,mA \\
+        $L_4$ & 12,9\,V & 288\,mA & 18,2\,V & 407\,mA \\
+        $C_5$ & 10,0\,V & 116\,mA & 14,1\,V & 165\,mA \\
+        \bottomrule
+    \end{tabular}
+    \caption[Esfuerzos sobre los componentes del filtro de salida.]{Tensiones y corrientes de pico sobre los componentes del filtro de salida con 1\,W en la carga; en las bobinas, la tensión es la de la rama y la corriente, la de la bobina sola (cálculo propio) (Fuente: Propia)}
+    \label{tab:lpf_esfuerzos}
+\end{table}
+
+De ahí surgen los requisitos de compra: capacitores cerámicos C0G en 0402, de 50\,V, con tolerancia de $\pm 0{,}05$\,pF en los valores menores que 10\,pF, y bobinas de 16\,nH con una corriente admisible de al menos 0,5\,A eficaces y una frecuencia de autorresonancia muy superior a 1\,GHz. Los capacitores de 1,3 y 1,6\,pF son los más sensibles, porque fijan los ceros de transmisión, y su efecto se evaluó por Monte Carlo (Sección~\ref{sec:sim_lpf}).
 
 \section{Síntesis de los criterios de diseño de los filtros}
 \label{sec:mm_filtros_sintesis}
@@ -414,8 +549,8 @@ La Tabla~\ref{tab:filtros_sintesis} resume los criterios de diseño de los dos f
         Requisito principal & Rechazo de al menos 44,6\,dB en la frecuencia del oscilador local (Tabla~\ref{tab:rechazo_requerido}) y ancho de banda de ruido del orden de 100\,kHz (Sección~\ref{sec:req_ruido}) & $-13$\,dBm por emisión no esencial (Apéndice~3 de la UIT) \\
         Nivel de señal & Bajo; como máximo 0\,dBm en los resonadores SAW & Potencia completa (1\,W PEP) \\
         Efecto de las pérdidas & Requiere algo más de ganancia & Reduce la potencia entregada y la eficiencia \\
-        Respuesta adoptada & Preselector Chebyshev de tercer orden y 20\,MHz, seguido de tres resonadores SAW compensados en serie (99\,kHz), con un atenuador en $\pi$ de 3\,dB entre ambos & Chebyshev de orden 5 a 7, o elíptica con cero en $2f_0$ \\
-        Tecnologías & Resonadores SAW de un puerto; preselector LC o filtro SAW de 23\,MHz & LC concentrado, integrado con la red de adaptación \\
+        Respuesta adoptada & Preselector Chebyshev de tercer orden y 20\,MHz, seguido de tres resonadores SAW compensados en serie (99\,kHz), con un atenuador en $\pi$ de 3\,dB entre ambos & Elíptica de quinto orden, con ceros de transmisión en 0,98 y 1,09\,GHz y corte de $-3$\,dB en unos 525\,MHz \\
+        Tecnologías & Resonadores SAW de un puerto; preselector LC o filtro SAW de 23\,MHz & LC concentrado, independiente de la red de adaptación del PA, con capacitores C0G 0402 y bobinas de alto $Q$ \\
         \bottomrule
     \end{tabularx}
     \caption[Síntesis de los criterios de diseño de los filtros.]{Síntesis de los criterios de diseño de los filtros de la cadena de salida (Fuente: Propia)}

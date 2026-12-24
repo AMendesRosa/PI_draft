@@ -29,9 +29,13 @@
 \node[amp]                  (gali) at (11.25,0) {};
 \coordinate (der) at (13,0);
 \node[bloque, fill=control] (pe)   at (15.25,0) {Atenuador\\digital\\PE4312};
-\node[ampdef]               (a2)   at (17.5,0) {};
-\node[ampdef]               (pa)   at (19.25,0) {};
-\coordinate (ant) at (21,0);
+\node[amp]                  (a2)   at (17.7,0) {};
+\node[bloque, fill=pasivo, minimum width=1.1cm] (pad3) at (19.8,0) {Aten.};
+\node[amp]                  (drv)  at (21.9,0) {};
+\node[bloque, fill=pasivo, minimum width=1.1cm] (pad2) at (24.0,0) {Aten.};
+\node[amp]                  (pa)   at (26.1,0) {};
+\node[bloque, fill=filtro]  (lpf)  at (29.4,0) {Pasabajos\\elíptico};
+\coordinate (ant) at (31.4,0);
 
 
 \draw[->] (0,0) -- node[nivel, above] {$-8{,}0$\\$-39{,}1$} (lc);
@@ -41,9 +45,13 @@
 \draw[->] (saw) -- node[nivel, above] {$-19{,}7$\\$-50{,}8$} (gali.west);
 \draw (gali.east) -- node[nivel, above] {$-7{,}3$\\$-38{,}4$} (der);
 \draw[->] (der) -- node[nivel, above] {$-7{,}6$\\$-38{,}7$} (pe);
-\draw[->] (pe) -- (a2.west);
-\draw[->] (a2.east) -- (pa.west);
-\draw (pa.east) -- node[nivel, above] {30\\PEP} (ant) -- ++(0,1) coordinate (antt);
+\draw[->] (pe) -- node[nivel, above] {$-39{,}9$} (a2.west);
+\draw[->] (a2.east) -- node[nivel, above] {$-5{,}3$} (pad3);
+\draw[->] (pad3) -- node[nivel, above] {$-9{,}0$} (drv.west);
+\draw[->] (drv.east) -- node[nivel, above] {$14{,}5$} (pad2);
+\draw[->] (pad2) -- node[nivel, above] {$12{,}5$} (pa.west);
+\draw[->] (pa.east) -- node[nivel, above] {$29{,}9$} (lpf);
+\draw (lpf) -- node[nivel, above] {$29{,}3$\\PEP} (ant) -- ++(0,1) coordinate (antt);
 \draw (antt) -- ++(-0.25,0.35) (antt) -- ++(0.25,0.35) (antt) -- ++(0,0.35);
 \node[nota, above=1pt] at ($(antt)+(0,0.35)$) {Antena};
 \fill (der) circle (1.7pt);
@@ -54,8 +62,12 @@
 \node[draw, dashed, rounded corners=4pt, inner xsep=4pt, inner ysep=7pt, fit=(lc)(pad)(saw)(l1)(l2)(l3)] (filtro) {};
 \node[nota, above=1pt] at (filtro.north) {Filtro de entrada};
 \node[nota, below=4pt] at (gali.south) {GALI-1+\\$+12{,}3$\,dB};
-\node[nota, above=1pt] at (a2.north)   {Amp+driver};
-\node[nota, above=1pt] at (pa.north)   {PA};
+\node[nota, below=4pt] at (a2.south)   {2 cascodes\\2SC3356\\$+34{,}6$\,dB};
+\node[nota, below=3pt] at (pad3.south) {$-3{,}7$\,dB};
+\node[nota, below=4pt] at (drv.south)  {\emph{Driver}\\GVA-84+\\$+23{,}5$\,dB};
+\node[nota, below=3pt] at (pad2.south) {$-2{,}05$\,dB};
+\node[nota, below=2pt, anchor=north west] at (pa.south east) {PA\\GRF5710\\$+17{,}4$\,dB};
+\node[nota, below=3pt] at (lpf.south)  {$-0{,}6$\,dB};
 
 % Camino de control
 \draw (der) to[R, l^={680\,$\Omega$}] (13,-2.5);
