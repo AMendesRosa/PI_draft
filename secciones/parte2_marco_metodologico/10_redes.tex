@@ -296,9 +296,38 @@ La Tabla~\ref{tab:polarizacion_cascode} resume el punto de trabajo que da la sim
 \subsection{\emph{Driver} y PA}
 \label{sec:redes_polarizacion_integrados}
 
-El GVA-84+ recibe la alimentación por su terminal de salida. La hoja de datos pide un capacitor de bloqueo en la entrada y otro en la salida, y una bobina de choque que lleve la continua a ese terminal sin cargar la señal \cite{minicircuits_gva84}. Con 5\,V consume unos 108\,mA, y la corriente la fija el propio integrado.
+\paragraph{GVA-84+.} El GVA-84+ recibe la alimentación por su terminal de salida, que es a la vez la salida de RF y la entrada de continua. La hoja de datos pide una bobina de choque que lleve la continua a ese terminal sin pérdida de señal y capacitores de bloqueo en la entrada y en la salida, y especifica una tensión de trabajo de 4,8 a 5,2\,V con una corriente típica de 108\,mA \cite{minicircuits_gva84}. Como el integrado se alimenta directamente del riel de 5\,V, sin resistencia de polarización, la bobina debe cumplir cuatro condiciones:
 
-El GRF5710 se alimenta por el colector a través de la bobina de 8,2\,nH de su red de salida (Sección~\ref{sec:redes_adaptacion_salida}), que cumple a la vez la función de choque y de elemento de la red de adaptación, igual que en la placa de evaluación del fabricante. Su polarización interna se controla con el terminal VREG, que enciende o apaga el amplificador, y con 5\,V la corriente de reposo es de unos 500\,mA \cite{guerrilla_grf5710}. Esa corriente, cinco veces mayor que la del resto de la cadena, hace necesario que el microcontrolador apague el PA con VREG cuando el detector no encuentra señal (Sección~\ref{sec:mt_polarizacion_rol}).
+\begin{itemize}
+    \item una reactancia en 435,72\,MHz mucho mayor que 50\,$\Omega$, para no cargar la salida;
+    \item una frecuencia de autorresonancia bien por encima de la de trabajo;
+    \item una corriente admisible mayor que la máxima del integrado, de 160\,mA \cite{minicircuits_gva84};
+    \item una resistencia en continua baja, porque su caída de tensión se resta de los 5\,V del riel y el integrado admite como mínimo 4,8\,V.
+\end{itemize}
+
+Se eligió una bobina bobinada de núcleo cerámico de 180\,nH en 0805, la Coilcraft 0805CS-181, con una autorresonancia típica de 920\,MHz, una resistencia en continua máxima de 0,64\,$\Omega$ y una corriente admisible de 400\,mA \cite{coilcraft_0805cs}. En 435,72\,MHz su reactancia es de unos 490\,$\Omega$, que en paralelo con la línea de 50\,$\Omega$ resta menos de 0,02\,dB, y con 108\,mA su caída es de unos 70\,mV, de modo que el integrado trabaja con unos 4,93\,V (cálculo propio). Los capacitores de bloqueo son de 100\,pF C0G en 0402, con una reactancia de unos 3,7\,$\Omega$ en 435,72\,MHz, y el extremo frío de la bobina se desacopla a masa con 100\,pF y 0,1\,$\mu$F.
+
+\paragraph{GRF5710.} La polarización del GRF5710 sigue la placa de evaluación del fabricante para la banda de 400--550\,MHz \cite{guerrilla_grf5710}, con tres terminales de alimentación:
+
+\begin{itemize}
+    \item \textbf{VCC (terminales 14 a 16):} el colector se alimenta a través de la bobina de 8,2\,nH en 0805 de la red de salida (Sección~\ref{sec:redes_adaptacion_salida}), que cumple a la vez la función de choque y de elemento de la red. Su extremo frío se desacopla con 0,1\,$\mu$F y 10\,$\mu$F, que en 435,72\,MHz presentan una impedancia de alrededor de 1\,$\Omega$ por la inductancia propia del capacitor de 0,1\,$\mu$F (cálculo propio), suficiente para que el extremo de la bobina se comporte como masa de RF.
+    \item \textbf{VBIAS (terminal 18):} alimenta el circuito de polarización activa, consume unos 4\,mA y se conecta a VCC con un desacople de 0,1\,$\mu$F.
+    \item \textbf{VREG (terminal 1):} es la referencia de corriente de la polarización interna. Una tensión regulada aplicada a través de una resistencia de precisión fija la corriente de referencia y, con ella, la corriente de reposo del amplificador; llevar VREG a cero apaga el PA \cite{guerrilla_grf5710}. La placa de evaluación usa 360\,$\Omega$ al 1\,\% con VREG = 5\,V, para una corriente de referencia de 6,5\,mA y una corriente de reposo de 500\,mA \cite{guerrilla_grf5710}, lo que ubica el terminal en unos 2,66\,V (cálculo propio). Si se quisiera otra combinación de tensión y corriente, la resistencia se obtiene como la diferencia entre la tensión aplicada y la del terminal, dividida por la corriente de referencia \cite{guerrilla_an012}.
+\end{itemize}
+
+Se adoptó VREG = 5\,V con 360\,$\Omega$, igual que en la placa de evaluación, tomado del mismo riel regulado del PA. La alternativa de manejar VREG directamente con una salida de 3,3\,V del microcontrolador requeriría una resistencia de unos 98\,$\Omega$, y una variación de 0,1\,V en esa salida cambiaría la corriente de referencia en un 16\,\% (cálculo propio), lo que haría depender la corriente de reposo, y con ella la linealidad, de la tensión del microcontrolador.
+
+\paragraph{Secuencia de encendido.} El fabricante recomienda aplicar primero VCC, después la tensión de habilitación y por último la señal de RF, y apagar en el orden inverso; encender el amplificador con la señal ya presente es una causa frecuente de daño, porque durante la transición sus impedancias y su ganancia pasan por valores con los que puede oscilar \cite{guerrilla_an006}. En un transpondedor esa situación es la normal, porque el PA se enciende justamente cuando el detector encuentra una señal. Por eso el riel del PA y la habilitación de VREG se manejan por separado, y la alimentación del \emph{driver} se toma de una tercera salida conmutada, para que la señal no llegue al PA antes de que esté polarizado:
+
+\begin{enumerate}
+    \item el microcontrolador lleva el PE4312 a su máxima atenuación;
+    \item habilita el regulador del riel del PA, que alimenta VCC y VBIAS;
+    \item conecta VREG mediante una llave de lado alto y espera a que la corriente de reposo se estabilice;
+    \item alimenta el \emph{driver}, con lo que la señal recién entonces llega al PA;
+    \item lleva el PE4312 a la atenuación que corresponde al nivel medido.
+\end{enumerate}
+
+El apagado sigue el orden inverso: máxima atenuación, \emph{driver}, VREG y riel. Toda la secuencia debe completarse en una fracción del tiempo de apertura del detector, por lo que los tiempos de espera son del orden de las decenas a centenas de microsegundos, a ajustar sobre la placa.
 
 \section{Redes de adaptación de impedancia}
 \label{sec:redes_adaptacion}
@@ -313,7 +342,7 @@ La red de entrada de cada cascode es una red en L formada por un capacitor serie
 \subsection{Adaptación entre etapas}
 \label{sec:redes_adaptacion_interetapa}
 
-Entre las etapas se usan atenuadores fijos en $\pi$, dimensionados con las ecuaciones~\eqref{eq:atenuadores} y llevados a valores comerciales de la serie E24 (Tabla~\ref{tab:atenuadores_interetapa}). Cumplen dos funciones. La primera es ajustar la ganancia total a los 69,9\,dB requeridos: sin ellos, la cadena tendría unos 6\,dB de más, que obligarían al PE4312 a trabajar siempre con atenuación y reducirían el rango útil del control. La segunda es mejorar la adaptación vista por cada etapa: un atenuador de $A$\,dB mejora la pérdida de retorno en $2A$\,dB, lo que aísla al \emph{driver} de la reflexión de entrada del PA y reduce la interacción entre etapas (Sección~\ref{sec:mt_atenuadores}).
+Entre las etapas se usan atenuadores fijos en $\pi$, dimensionados con las ecuaciones~\eqref{eq:atenuadores} y llevados a valores comerciales de la serie E24 (Tabla~\ref{tab:atenuadores_interetapa}). Cumplen dos funciones. La primera es ajustar la ganancia total a los 69,9\,dB requeridos: sin ellos, la cadena tendría unos 5\,dB de más, que obligarían al PE4312 a trabajar siempre con atenuación y reducirían el rango útil del control. La segunda es mejorar la adaptación vista por cada etapa: un atenuador de $A$\,dB mejora la pérdida de retorno en $2A$\,dB, lo que aísla al \emph{driver} de la reflexión de entrada del PA y reduce la interacción entre etapas (Sección~\ref{sec:mt_atenuadores}).
 
 \begin{table}[htbp]
     \centering
@@ -322,7 +351,7 @@ Entre las etapas se usan atenuadores fijos en $\pi$, dimensionados con las ecuac
         \toprule
         Ubicación & $R_\text{paralelo}$ & $R_\text{serie}$ & Atenuación & Pérdida de retorno \\
         \midrule
-        Segundo cascode -- GVA-84+ & 240\,$\Omega$ & 22\,$\Omega$ & 3,69\,dB & 57\,dB \\
+        Segundo cascode -- GVA-84+ & 270\,$\Omega$ & 15\,$\Omega$ & 2,90\,dB & 31\,dB \\
         GVA-84+ -- GRF5710 & 430\,$\Omega$ & 12\,$\Omega$ & 2,05\,dB & 56\,dB \\
         \bottomrule
     \end{tabular}
@@ -330,7 +359,7 @@ Entre las etapas se usan atenuadores fijos en $\pi$, dimensionados con las ecuac
     \label{tab:atenuadores_interetapa}
 \end{table}
 
-El atenuador entre el \emph{driver} y el PA es menor porque allí la señal ya está cerca del nivel de trabajo del PA: cada dB que se pierde ahí debe recuperarlo el \emph{driver}, que es la etapa con menor margen de compresión después del PA (Tabla~\ref{tab:arq_niveles_salida}). El de 3,7\,dB, en cambio, está en un punto de bajo nivel, donde la pérdida no compromete la linealidad. El GVA-84+ no necesita red de adaptación propia, porque está adaptado internamente a 50\,$\Omega$ \cite{minicircuits_gva84}.
+El atenuador entre el \emph{driver} y el PA es menor porque allí la señal ya está cerca del nivel de trabajo del PA: cada dB que se pierde ahí debe recuperarlo el \emph{driver}, que es la etapa con menor margen de compresión después del PA (Tabla~\ref{tab:arq_niveles_salida}). El de 2,9\,dB, en cambio, está en un punto de bajo nivel, donde la pérdida no compromete la linealidad, y es el que se usa para ajustar la ganancia total: su valor se eligió para cubrir también la pérdida del filtro de salida (Sección~\ref{sec:sim_lpf_pa}). El GVA-84+ no necesita red de adaptación propia, porque está adaptado internamente a 50\,$\Omega$ \cite{minicircuits_gva84}.
 
 \subsection{Adaptación del PA}
 \label{sec:redes_adaptacion_salida}
@@ -640,8 +669,8 @@ La Figura~\ref{fig:derivacion_respuesta} muestra el resultado entre 435 y 438\,M
 \label{sec:mm_sint_redes}
 
 \begin{itemize}
-    \item \textbf{Adaptación.} Los cascodes se adaptan a 50\,$\Omega$ con redes en L y se conectan directamente; el GVA-84+ está adaptado internamente; entre etapas hay atenuadores en $\pi$ de 3,7 y 2\,dB, y el GRF5710 tiene redes pasabajos propias, con la de salida diseñada para una carga de $4{,}5 - j1{,}5$\,$\Omega$ por recta de carga y no para la adaptación conjugada (Sección~\ref{sec:redes_adaptacion}).
+    \item \textbf{Adaptación.} Los cascodes se adaptan a 50\,$\Omega$ con redes en L y se conectan directamente; el GVA-84+ está adaptado internamente; entre etapas hay atenuadores en $\pi$ de 2,9 y 2\,dB, y el GRF5710 tiene redes pasabajos propias, con la de salida diseñada para una carga de $4{,}5 - j1{,}5$\,$\Omega$ por recta de carga y no para la adaptación conjugada (Sección~\ref{sec:redes_adaptacion}).
     \item \textbf{Filtros.} El filtro de entrada combina un preselector LC de 20\,MHz, que rechaza el oscilador local y las demás espurias de la conversión única, con tres resonadores SAW compensados en serie, que limitan el ancho de banda de ruido a unos 150\,kHz, separados por un atenuador en $\pi$ de 3\,dB (Sección~\ref{sec:redes_bpf_saw}); el de salida debe llevar cada emisión no esencial por debajo de $-13$\,dBm, con un Chebyshev de orden 5 a 7 o una respuesta elíptica con cero en $2f_0$ (Tabla~\ref{tab:filtros_sintesis}).
-    \item \textbf{Polarización.} Los cascodes trabajan con 7\,mA de colector y consumen 9\,mA cada uno; el GVA-84+ y el GRF5710 tienen polarización interna y consumen 108 y 500\,mA. El PA se apaga con su terminal VREG cuando no hay señal (Sección~\ref{sec:redes_polarizacion}).
+    \item \textbf{Polarización.} Los cascodes trabajan con 7\,mA de colector y consumen 9\,mA cada uno; el GVA-84+ se alimenta por una bobina de choque de 180\,nH y consume 108\,mA; el GRF5710 sigue la polarización de la placa de evaluación, con 360\,$\Omega$ en VREG para 500\,mA de reposo, y se enciende y apaga con una secuencia que evita que la señal llegue antes que la polarización (Sección~\ref{sec:redes_polarizacion}).
     \item \textbf{Estabilidad.} Debe analizarse desde continua hasta frecuencias muy superiores a la de operación, incluyendo el modelo completo de la red de polarización (Secciones~\ref{sec:mt_estabilidad} y \ref{sec:mm_flujo_estabilidad}).
 \end{itemize}

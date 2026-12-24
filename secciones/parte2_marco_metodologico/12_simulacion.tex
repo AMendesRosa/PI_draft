@@ -69,7 +69,7 @@ Con 0\,dB de atenuación la cadena gana 10,85\,dB. Descontados los 12,3\,dB del 
 
 La muestra, es decir, la relación entre la tensión en el detector y la tensión en la línea, es de $-9{,}74$\,dB en los tres estados. Sin embargo, la tensión en la línea no es la misma: con la misma señal de entrada, sube unos 0,7\,dB cuando el PE4312 pasa de 0\,dB a cualquiera de los estados atenuados, porque su impedancia de entrada cambia un poco con el estado y, con ella, la carga que ve el GALI-1+. La salida del AD8307 se corre, por lo tanto, unos 17\,mV según el estado (cálculo propio con \cite{adi_ad8307}). El corrimiento es pequeño frente a los 6\,dB de margen del umbral (Sección~\ref{sec:arq_seleccionada}), pero conviene que el microcontrolador mida el ruido para calibrar el umbral con el PE4312 en 0\,dB, que es el estado en que se encuentra cuando no hay señal.
 
-Quedan dos aspectos abiertos. El primero es el margen del control de nivel: el PE4312 da 31,6\,dB de rango y el control necesita 31,1\,dB. Los $-8$\,dBm corresponden a la compresión del mezclador de la etapa previa (Sección~\ref{sec:previo_senal}), mientras que el rango de sensibilidad especificado llega solo hasta $-24{,}1$\,dBm, de modo que el margen real para las señales especificadas es de unos 16\,dB. Para señales más fuertes, que ya llegan comprimidas, el microcontrolador puede deshabilitar el PA si el PE4312 está en su máxima atenuación y el detector sigue indicando un nivel mayor que el objetivo. El segundo es que el control actúa en lazo abierto: el AD8307 mide la señal antes del atenuador, por lo que la potencia de salida depende de que la ganancia de los cascodes, el \emph{driver} y el PA no varíe con la temperatura ni con la alimentación. Con las etapas adoptadas, esa variación se estima en unos pocos décimos de dB (Sección~\ref{sec:sim_cadena_amp}), menor que el margen de 3,8\,dB del PA respecto de su compresión (Tabla~\ref{tab:arq_niveles_salida}). Si la medición sobre la placa mostrara una deriva mayor, una compensación por software, con la temperatura medida, o un segundo detector a la salida del PA cerrarían el lazo (Sección~\ref{sec:mm_control_nivel}).
+Quedan dos aspectos abiertos. El primero es el margen del control de nivel: el PE4312 da 31,6\,dB de rango y el control necesita 31,1\,dB. Los $-8$\,dBm corresponden a la compresión del mezclador de la etapa previa (Sección~\ref{sec:previo_senal}), mientras que el rango de sensibilidad especificado llega solo hasta $-24{,}1$\,dBm, de modo que el margen real para las señales especificadas es de unos 16\,dB. Para señales más fuertes, que ya llegan comprimidas, el microcontrolador puede deshabilitar el PA si el PE4312 está en su máxima atenuación y el detector sigue indicando un nivel mayor que el objetivo. El segundo es que el control actúa en lazo abierto: el AD8307 mide la señal antes del atenuador, por lo que la potencia de salida depende de que la ganancia de los cascodes, el \emph{driver} y el PA no varíe con la temperatura ni con la alimentación. Con las etapas adoptadas, esa variación se estima en unos pocos décimos de dB (Sección~\ref{sec:sim_cadena_amp}), menor que el margen de 3,1\,dB del PA respecto de su compresión (Tabla~\ref{tab:arq_niveles_salida}). Si la medición sobre la placa mostrara una deriva mayor, una compensación por software, con la temperatura medida, o un segundo detector a la salida del PA cerrarían el lazo (Sección~\ref{sec:mm_control_nivel}).
 
 \subsection{Etapa cascode}
 \label{sec:sim_cascode}
@@ -125,12 +125,12 @@ En 435\,MHz el amplificador gana 18,3\,dB, con $S_{11} = -16{,}6$\,dB, $S_{22} =
 \subsection{Cadena completa}
 \label{sec:sim_cadena_amp}
 
-La Figura~\ref{fig:cadena_amp_esquematico} muestra el esquema de la cadena desde la entrada del primer cascode hasta la salida del PA: los dos cascodes, el atenuador de 3,7\,dB, el GVA-84+, el atenuador de 2\,dB y el GRF5710 con sus redes. Los dos cascodes conservan en la cadena el punto de trabajo de la Tabla~\ref{tab:polarizacion_cascode}, con 8,97\,mA cada uno.
+La Figura~\ref{fig:cadena_amp_esquematico} muestra el esquema de la cadena desde la entrada del primer cascode hasta la salida del PA: los dos cascodes, el atenuador de 2,9\,dB, el GVA-84+, el atenuador de 2\,dB y el GRF5710 con sus redes. Los dos cascodes conservan en la cadena el punto de trabajo de la Tabla~\ref{tab:polarizacion_cascode}, con 8,97\,mA cada uno.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{simulacion/cadena_amp_esquematico.png}
-    \caption[Esquema de simulación de la cadena amplificadora.]{Esquema de simulación de la cadena amplificadora: dos cascodes con 2SC3356, atenuador de 3,7\,dB, GVA-84+, atenuador de 2\,dB y GRF5710 con sus redes (Fuente: Propia, simulación en uSimmics)}
+    \caption[Esquema de simulación de la cadena amplificadora.]{Esquema de simulación de la cadena amplificadora: dos cascodes con 2SC3356, atenuador de 2,9\,dB, GVA-84+, atenuador de 2\,dB y GRF5710 con sus redes (Fuente: Propia, simulación en uSimmics)}
     \label{fig:cadena_amp_esquematico}
 \end{figure}
 
@@ -157,20 +157,20 @@ La Tabla~\ref{tab:cadena_amp} compara los resultados en 435,72\,MHz con la suma 
         \toprule
         Magnitud & Suma de bloques & Cadena simulada & Requerido \\
         \midrule
-        Ganancia $S_{21}$ & 70,6\,dB & 70,6\,dB & 69,9\,dB \\
+        Ganancia $S_{21}$ & 71,5\,dB & 71,4\,dB & 69,9\,dB \\
         Adaptación de entrada $S_{11}$ & $-28{,}1$\,dB & $-28{,}2$\,dB & $< -10$\,dB \\
         Adaptación de salida $S_{22}$ & $-6{,}3$\,dB & $-5{,}8$\,dB & --- \\
         Aislación inversa $S_{12}$ & --- & $-177$\,dB & --- \\
-        Factor $\mu$ & --- & 2,03 & $> 1$ \\
+        Factor $\mu$ & --- & 2,02 & $> 1$ \\
         \bottomrule
     \end{tabular}
     \caption[Resultados de la simulación de la cadena amplificadora.]{Resultados de la simulación de la cadena amplificadora en 435,72\,MHz, con bobinas ideales en las redes del PA (Fuente: Propia, simulación en uSimmics)}
     \label{tab:cadena_amp}
 \end{table}
 
-La ganancia de la cadena, 70,6\,dB, coincide con la suma de las de cada bloque, $2 \times 17{,}3 - 3{,}7 + 23{,}5 - 2{,}05 + 18{,}3 = 70{,}65$\,dB (cálculo propio), lo que indica que los atenuadores aíslan bien las etapas y que no hay interacción apreciable entre ellas. Con las pérdidas de las bobinas reales del PA la ganancia baja unos 0,9\,dB, a unos 69,7\,dB, prácticamente igual a los 69,9\,dB requeridos. La adaptación de entrada es la del primer cascode y la de salida, la del PA.
+La ganancia de la cadena, 71,4\,dB, coincide con la suma de las de cada bloque, $2 \times 17{,}3 - 2{,}9 + 23{,}5 - 2{,}05 + 18{,}3 = 71{,}45$\,dB (cálculo propio), lo que indica que los atenuadores aíslan bien las etapas y que no hay interacción apreciable entre ellas. Con las pérdidas de las bobinas reales del PA la ganancia baja unos 0,9\,dB, a unos 70,5\,dB, que cubren los 69,9\,dB requeridos más los 0,6\,dB del filtro de salida (Sección~\ref{sec:sim_lpf_pa}). La adaptación de entrada es la del primer cascode y la de salida, la del PA.
 
-La ganancia de la cadena depende de la temperatura a través de cada etapa: unos $\pm 0{,}02$\,dB por cascode según el modelo, unos $\pm 0{,}15$\,dB para el GVA-84+ \cite{minicircuits_gva84} y una variación del PA que el fabricante no publica para esta banda. Sin el dato del PA, la variación de las otras etapas suma unos $\pm 0{,}2$\,dB, bien por debajo del margen de 3,8\,dB del PA.
+La ganancia de la cadena depende de la temperatura a través de cada etapa: unos $\pm 0{,}02$\,dB por cascode según el modelo, unos $\pm 0{,}15$\,dB para el GVA-84+ \cite{minicircuits_gva84} y una variación del PA que el fabricante no publica para esta banda. Sin el dato del PA, la variación de las otras etapas suma unos $\pm 0{,}2$\,dB, bien por debajo del margen de 3,1\,dB del PA.
 
 \section{Oscilador local de la etapa previa}
 \label{sec:sim_pll}
@@ -259,7 +259,7 @@ El único bloque condicionalmente estable es el GRF5710 sin redes, en baja frecu
 \section{Potencia de salida y eficiencia}
 \label{sec:sim_potencia}
 
-Con la señal más débil en la entrada, el PE4312 en 0\,dB deja unos $-39{,}9$\,dBm en la entrada del primer cascode, y la cadena de 69,7\,dB lleva la salida del PA a unos $+29{,}8$\,dBm, prácticamente 1\,W PEP (Tabla~\ref{tab:arq_niveles_salida}); el filtro de salida resta otros 0,6\,dB (Sección~\ref{sec:sim_lpf_pa}). Para señales más fuertes, el PE4312 mantiene ese nivel.
+Con la señal más débil en la entrada, el PE4312 en 0\,dB deja unos $-39{,}9$\,dBm en la entrada del primer cascode, y la cadena de 70,5\,dB lleva la salida del PA a unos $+30{,}6$\,dBm; después de los 0,6\,dB del filtro de salida, la antena recibe unos 30,0\,dBm, es decir, 1\,W PEP (Tabla~\ref{tab:arq_niveles_salida} y Sección~\ref{sec:sim_lpf_pa}). Para señales más fuertes, el PE4312 mantiene ese nivel.
 
 La Tabla~\ref{tab:consumo_cadena} resume el consumo de continua en reposo de las etapas que siguen al PE4312.
 
@@ -303,9 +303,9 @@ La Figura~\ref{fig:cascode_compresion} muestra que la etapa comprime 1\,dB con $
 \subsection{Intermodulación de la cadena}
 \label{sec:sim_imd}
 
-La intermodulación de la cadena se estimó combinando los puntos de intercepción de cada etapa referidos a la salida del PA. Para el GRF5710 se toma el OIP3 de 49,3\,dBm de la hoja de datos, y para el GVA-84+, unos 36\,dBm \cite{guerrilla_grf5710, minicircuits_gva84}. Para el cascode, que no tiene dato de fabricante, el OIP3 se estimó con la ecuación~\eqref{eq:p1db_ip3} a partir del P$_\text{1dB}$ simulado, en unos 18\,dBm. Referidos a la salida del PA con las ganancias de la Tabla~\ref{tab:arq_reparto}, esos valores son 49,3, 51,4 y 53,2\,dBm, y su combinación da un OIP3 de la cadena de unos 46,2\,dBm (cálculo propio).
+La intermodulación de la cadena se estimó combinando los puntos de intercepción de cada etapa referidos a la salida del PA. Para el GRF5710 se toma el OIP3 de 49,3\,dBm de la hoja de datos, y para el GVA-84+, unos 36\,dBm \cite{guerrilla_grf5710, minicircuits_gva84}. Para el cascode, que no tiene dato de fabricante, el OIP3 se estimó con la ecuación~\eqref{eq:p1db_ip3} a partir del P$_\text{1dB}$ simulado, en unos 18\,dBm. Referidos a la salida del PA con las ganancias de la Tabla~\ref{tab:arq_reparto}, esos valores son 49,3, 51,4 y 54,0\,dBm, y su combinación da un OIP3 de la cadena de unos 46,4\,dBm (cálculo propio).
 
-Con dos tonos de 24\,dBm cada uno, es decir, 1\,W PEP, la ecuación~\eqref{eq:imd3} da productos de tercer orden unos 44\,dB por debajo de cada tono (cálculo propio), 14\,dB mejor que el requisito de $-30$\,dBc propuesto en la Sección~\ref{sec:mm_imd_propuesto}. El PA es la etapa que más contribuye, pero el \emph{driver} y el segundo cascode le restan unos 3\,dB al OIP3 de la cadena, porque trabajan relativamente cerca de su compresión para dar la ganancia necesaria. La estimación supone que los productos de las tres etapas se suman en fase, que es el caso más desfavorable, y debe confirmarse con un ensayo de dos tonos sobre la placa.
+Para entregar 1\,W PEP en la antena, el PA trabaja con unos 30,6\,dBm PEP, es decir, dos tonos de 24,6\,dBm cada uno, y la ecuación~\eqref{eq:imd3} da productos de tercer orden unos 43,5\,dB por debajo de cada tono (cálculo propio), 13,5\,dB mejor que el requisito de $-30$\,dBc propuesto en la Sección~\ref{sec:mm_imd_propuesto}. El PA es la etapa que más contribuye, pero el \emph{driver} y el segundo cascode le restan unos 3\,dB al OIP3 de la cadena, porque trabajan relativamente cerca de su compresión para dar la ganancia necesaria. La estimación supone que los productos de las tres etapas se suman en fase, que es el caso más desfavorable, y debe confirmarse con un ensayo de dos tonos sobre la placa.
 
 \subsection{Armónicos}
 \label{sec:sim_armonicos}
@@ -378,12 +378,12 @@ Los ceros de transmisión se desplazan con las tolerancias, pero como están ubi
 
 Con el GRF5710 y sus redes seguido del filtro, calculados con los parámetros S del dispositivo y bobinas de $Q = 40$, la ganancia en 436\,MHz baja de 17,4 a 16,9\,dB, con $S_{11} = -19{,}3$\,dB y $S_{22} = -8{,}1$\,dB (cálculo propio a partir de \cite{guerrilla_grf5710_s2p}). La adaptación de entrada del PA no cambia, lo que confirma que el filtro le presenta una carga cercana a 50\,$\Omega$.
 
-La potencia en la antena queda, por lo tanto, en unos 29,3\,dBm, 0,6\,dB por debajo de la salida del PA (Tabla~\ref{tab:arq_niveles_salida}). Esa diferencia puede recuperarse reduciendo el atenuador de 3,7\,dB entre el segundo cascode y el \emph{driver}, sin cambiar el rango de control del PE4312 y con apenas 0,6\,dB menos de margen del PA respecto de su compresión.
+La potencia en la antena queda, por lo tanto, 0,6\,dB por debajo de la salida del PA. Para compensarlo, el atenuador entre el segundo cascode y el \emph{driver} se redujo de 3,7 a 2,9\,dB (Tabla~\ref{tab:atenuadores_interetapa}): con la señal más débil, el PA entrega unos 30,6\,dBm y la antena recibe unos 30,0\,dBm (Tabla~\ref{tab:arq_niveles_salida}). El cambio no afecta el rango de control del PE4312 y deja al PA con unos 3,1\,dB de margen respecto de su compresión, por encima de los 3\,dB que pide el requisito de intermodulación.
 
 \subsection{Emisiones en la antena}
 \label{sec:sim_lpf_emisiones}
 
-La Tabla~\ref{tab:lpf_emisiones} combina los niveles de diseño de los armónicos a la salida del PA (Sección~\ref{sec:redes_lpf_requisito}) con la atenuación del filtro para obtener el nivel de cada armónico en la antena, con 1\,W de salida.
+La Tabla~\ref{tab:lpf_emisiones} combina los niveles de diseño de los armónicos a la salida del PA (Sección~\ref{sec:redes_lpf_requisito}) con la atenuación del filtro para obtener el nivel de cada armónico en la antena, con el PA entregando 30,6\,dBm.
 
 \begin{table}[htbp]
     \centering
@@ -392,16 +392,16 @@ La Tabla~\ref{tab:lpf_emisiones} combina los niveles de diseño de los armónico
         \toprule
         Armónico & Nivel a la salida del PA & Nivel en la antena (nominal) & Nivel en la antena (peor caso) \\
         \midrule
-        $2f_0$ & $+15$\,dBm & $-40{,}5$\,dBm & $-36{,}4$\,dBm \\
-        $3f_0$ & $+15$\,dBm & $-41{,}5$\,dBm & $-38{,}8$\,dBm \\
-        $4f_0$ & $+5$\,dBm & $-53{,}5$\,dBm & $-48{,}5$\,dBm \\
-        $5f_0$ & $+5$\,dBm & $-80{,}3$\,dBm & $-56{,}0$\,dBm \\
-        $6f_0$ & $+5$\,dBm & $-77{,}5$\,dBm & $-53{,}6$\,dBm \\
-        $7f_0$ & $+5$\,dBm & $-49{,}8$\,dBm & $-38{,}8$\,dBm \\
+        $2f_0$ & $+15{,}6$\,dBm & $-39{,}9$\,dBm & $-35{,}8$\,dBm \\
+        $3f_0$ & $+15{,}6$\,dBm & $-40{,}9$\,dBm & $-38{,}2$\,dBm \\
+        $4f_0$ & $+5{,}6$\,dBm & $-52{,}9$\,dBm & $-47{,}9$\,dBm \\
+        $5f_0$ & $+5{,}6$\,dBm & $-79{,}7$\,dBm & $-55{,}4$\,dBm \\
+        $6f_0$ & $+5{,}6$\,dBm & $-76{,}9$\,dBm & $-53{,}0$\,dBm \\
+        $7f_0$ & $+5{,}6$\,dBm & $-49{,}2$\,dBm & $-38{,}2$\,dBm \\
         \bottomrule
     \end{tabular}
-    \caption[Nivel de los armónicos en la antena.]{Nivel de los armónicos en la antena con 1\,W de salida, con los niveles de diseño a la salida del PA y la atenuación nominal y de peor caso del filtro (cálculo propio) (Fuente: Propia)}
+    \caption[Nivel de los armónicos en la antena.]{Nivel de los armónicos en la antena con 30,6\,dBm a la salida del PA, con los niveles de diseño a la salida del PA y la atenuación nominal y de peor caso del filtro (cálculo propio) (Fuente: Propia)}
     \label{tab:lpf_emisiones}
 \end{table}
 
-Todos los armónicos quedan por debajo del límite de $-13$\,dBm, con un margen de al menos 23\,dB en el peor caso de tolerancias. La verificación final de las emisiones se hará con el analizador de espectro sobre la placa (Capítulo~\ref{cap:modelo_experimental}).
+Todos los armónicos quedan por debajo del límite de $-13$\,dBm, con un margen de al menos 22\,dB en el peor caso de tolerancias. La verificación final de las emisiones se hará con el analizador de espectro sobre la placa (Capítulo~\ref{cap:modelo_experimental}).
